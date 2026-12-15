@@ -1,0 +1,91 @@
+// A field unit and its companion, both modelled in metres. All surfaces are local.
+function makeRig(){
+  const T=THREE, pi=Math.PI;
+  const canvas=document.createElement('canvas');
+  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
+  if(!gl) return null;
+  const r=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true,preserveDrawingBuffer:true});
+  r.setSize(640,640,false);
+  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1.32,1.32,1.32,-1.32,.1,30);
+  function add(p,o,x=0,y=0,z=0){p.add(o);o.position.set(x,y,z);return o}
+  const group=(p,...a)=>add(p,new T.Group,...a);
+  const mat=(color,metalness=.2,roughness=.53)=>new T.MeshStandardMaterial({color,metalness,roughness});
+  const enamel=mat(0xeae7d9,.13,.39),rim=mat(0xaaa99e),white=mat(0xfffaf0,.12,.31),
+    dark=mat(0x202830,.52),joint=mat(0x313c44,.43),steel=mat(0x798384,.65,.32),
+    black=mat(0x0e171e,.18,.24),orange=mat(0xff6917,.15,.41),band=mat(0xea3f0c,0,.88),
+    cloth=mat(0xff5311,.03,.81),rubber=mat(0x151c20,.02,.8),leather=mat(0x523e30,.08,.8),
+    led=new T.MeshBasicMaterial({color:0x85ffff}),lamp=new T.MeshBasicMaterial({color:0xffbc51});
+  const geom=new Map();
+  function obj(p,g,m,x,y,z){return add(p,new T.Mesh(g,m),x,y,z)}
+  function box(p,m,x,y,z,w,h,d,b=.015){
+    const k=[w,h,d,b].join('/');if(!geom.has(k))geom.set(k,b?new T.RoundedBoxGeometry(w,h,d,b>.07?5:2,b):new T.BoxGeometry(w,h,d));
+    return obj(p,geom.get(k),m,x,y,z)
+  }
+  function cyl(p,m,x,y,z,w,h,axis='y',w2=w){
+    const k='c'+[w,w2,h].join('/'); if(!geom.has(k))geom.set(k,new T.CylinderGeometry(w,w2,h,32));
+    const o=obj(p,geom.get(k),m,x,y,z);
+    if(axis==='z')o.rotation.x=pi/2;if(axis==='x')o.rotation.z=pi/2;return o
+  }
+  function tube(p,m,pts,w){
+    const path=new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a)));
+    return obj(p,new T.TubeGeometry(path,20,w,7,false),m,0,0,0)
+  }
+  function label(p,x,y,z,w,h,str,color){
+    const a=document.createElement('canvas');a.width=384;a.height=192;
+    const c=a.getContext('2d');c.fillStyle=color;c.textBaseline='middle';c.textAlign='center';c.font='900 185px Arial';c.fillText(str,192,103,366);
+    const map=new T.CanvasTexture(a);map.colorSpace=T.SRGBColorSpace;
+    return obj(p,new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map,transparent:true,alphaTest:.18,roughness:.66}),x,y,z)
+  }
+  const sky=add(scene,new T.HemisphereLight(0xf0f8ff,0xc7b59c,1.8));
+  const sun=add(scene,new T.DirectionalLight(0xffefc9,3.65),-3,5,-3.6);
+  const fill=add(scene,new T.DirectionalLight(0xe1f6ff,1.03),4,2,3);
+  const edge=add(scene,new T.DirectionalLight(0xfff7de,2.45),2,3,-4);
+  const {root,move}=makeLin(scene,{T,mat,group,obj,box,tube,label});
+  // Hovering survey assistant, smooth ceramic housing with an optical iris
+  const drone=group(scene);
+  box(drone,enamel,0,0,0,.33,.28,.259,.112);
+  box(drone,orange,0,.013,-.055,.365,.256,.195,.093);
+  box(drone,dark,0,-.012,.085,.305,.213,.149,.071);
+  box(drone,black,0,-.01,.112,.277,.179,.119,.058);
+  for(let s of [-1,1]){
+    box(drone,led,s*.052,-.01,.172,.023,.06,.009,.005);
+    let fin=group(drone,s*.163,.03,0);fin.rotation.z=-s*.56;
+    box(fin,dark,0,.038,0,.045,.2,.08);
+    box(fin,white,0,.098,0,.061,.19,.099,.03);
+    box(fin,orange,0,.178,0,.065,.044,.103,.014);
+  }
+  cyl(drone,dark,0,-.142,0,.087,.054);cyl(drone,led,0,-.172,0,.064,.012);
+  const aim=new T.Vector3();
+  let lastDrone=-1;
+  // The two actors are rendered on transparent layers for water reflections and depth sorting.
+  const bot=document.createElement('canvas');bot.width=bot.height=240;
+  function pose(t,phase,walk,yaw,zone,pitch,scan,light,studio=0){
+    const q=zone===1||zone===5,d=zone===2||zone===4;
+    sky.color.set(q?0x75baff:d?0x9bbebd:0xe6f6ff);
+    sky.groundColor.set(q?0x986fa2:d?0x89614e:0xccbda5);
+    sun.color.set(q?0x88ddff:d?0x99fff5:0xffedbe);sun.intensity=(q?2.7:d?1.65:3.9)*light;
+    fill.color.set(q?0xff7061:d?0xfbb57b:0xe1eeff);fill.intensity=d?.74:.87;
+    edge.color.set(q?0x97eaff:d?0xffb473:0xfffcde);
+    edge.intensity=d?1.5:2.53;sky.intensity=d?1.17:1.8;
+    if(zone===3||zone===4){
+      sky.color.set(0xffddcc);sky.groundColor.set(0xe19383);
+      sun.color.set(0xff9b57);sun.intensity=4.4;
+      fill.color.set(0x94afff);edge.color.set(0xffaa6a);edge.intensity=3.1
+    }
+    if(zone===4)sun.intensity*=light;
+    if(!studio){fill.intensity*=1.18;sky.intensity+=.18}
+    if(studio){sky.intensity=1.61;sun.intensity=1.3;edge.intensity=2;fill.intensity=1.53;fill.color.set(0xfff4f0)}
+    move(t,phase,walk,yaw,scan,studio===2);
+    const c=Math.cos(pitch),sn=Math.sin(pitch);
+    function render(size,y){cam.zoom=1.32/size;cam.updateProjectionMatrix();cam.position.set(0,y+sn*6,c*6);aim.set(0,y,0);cam.lookAt(aim);r.render(scene,cam)}
+    if(studio){drone.visible=false;root.visible=true;render(studio===3?.38:1.025,studio===3?1.56:.94);return}
+    if(t-lastDrone>1/25||lastDrone<0||lastDrone>t){
+      drone.visible=true;root.visible=false;
+      drone.rotation.set(-.095+Math.sin(t*1.65)*.161,-.43+.36*Math.sin(.98*t),Math.sin(t*2.1)*.098);
+      render(.397,0);
+      const ctx=bot.getContext('2d');ctx.clearRect(0,0,240,240);ctx.drawImage(canvas,0,0,240,240);lastDrone=t;
+    }
+    drone.visible=false;root.visible=true;render(1.32,.94);
+  }
+  return {pose,canvas,bot,root,move};
+}

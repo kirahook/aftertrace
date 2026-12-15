@@ -1,0 +1,167 @@
+'use strict';
+let ready=false,drag=null,dragged=false;
+function cmd(name,arg){
+ if(!ready||busy)return;
+ music.sound();
+ if(mode==='lens'){lensCmd(name);return}
+ if(mode==='film'){
+  if(name==='pause'){roll.paused=!roll.paused;$('pause').textContent=roll.paused?'继续':'暂停'}
+  if(['skip','close','settings'].includes(name))stopFilm();
+  return
+ }
+ const i=arg===''||arg==null?undefined:+arg;
+ if(mode==='radio'&&['preset','nudge','seek','receive','voice'].includes(name)){radioCmd(name,i);return}
+ if(['bag','tree','map','settings'].includes(name)){
+   music.cue('tap');if(mode===name&&i==null)closeUI();else openMenu(name,i);return
+ }
+ switch(name){
+  case 'close':closeUI();music.cue('tap');break;
+  case 'talk':talk();break;
+  case 'character':showModel();break;
+  case 'pose':changePose(i);break;
+  case 'rotate':
+    if(mode==='pipes'&&!state.piped){
+      state.pipes[i]=rotating(state.pipes[i]);music.cue('tap');save();drawPipes();
+      $('pipes').children[i].focus({preventScroll:true})
+    }
+    break;
+  case 'repipe':state.pipes=pipesInitial.slice();drawPipes();save();break;
+  case 'register':register();break;
+  case 'sign':if(mode==='ledger')chooseRegister(i);break;
+  case 'water':if(mode==='dispatch')chooseWater(i);break;
+  case 'interact':if(near)interact(near);else say('靠近发光标记，或直接点击它进行调查。');break;
+  case 'scan':scan();break;
+  case 'lens':openLens();break;
+  case 'nextLine':if(mode==='reunion')nextLine();break;
+  case 'logs':showLogs(i);break;
+  case 'findEcho':if(i===state.area)openLens();else travel(i);break;
+  case 'point':go(points.find(p=>p.key===arg));break;
+  case 'view':toggleView();if(mode==='settings')openMenu('settings');break;
+  case 'nextItem':closeUI();if(i===0){music.cue('portal');say('按 R 或点「回溯」　·　寻找旧日的身影',4600)}break;
+  case 'guide':closeUI();go(target);break;
+  case 'route':i===state.area?(closeUI(),go(target)):travel(i);break;
+  case 'locate':{
+   const z=items[i].zone;
+   if(z!==state.area){travel(z);setTimeout(()=>go(points.find(p=>p.id===i)),620)}
+   else {closeUI();go(points.find(p=>p.id===i))}break
+  }
+  case 'inspect':$('hint').textContent=items[i].text;break;
+  case 'answer':{
+    if(mode!=='question')return;
+    const z=modeData;
+    if(i===areas[z].correct)solve(z);
+    else{music.cue('error');$('hint').textContent='苔藓　·　'+areas[z].clue;document.querySelectorAll('.options button')[i].classList.add('wrong')}
+    break
+  }
+  case 'infer':showQuestion(i);break;
+  case 'decode':record(2);showQuestion(2);break;
+  case 'replay':i===2?terminal(true):playFilm(i,true);break;
+  case 'travel':travel(i);break;
+  case 'decide':decision();break;
+  case 'ending':finish(i);break;
+  case 'audio':state.audio=!state.audio;music.apply();music.cue('tap');save();openMenu('settings');break;
+  case 'effects':state.fx=!state.fx;save();openMenu('settings');break;
+  case 'full':
+   (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.catch(()=>say('此窗口不支持全屏'));
+   break;
+  case 'restart':show('<div class="dialogue"><h2>重新开始？</h2><p>这会清除本机的收集记录、推理结论和全部结局。</p>'+cta('reset','确认清除')+markup('settings','取消','','plain')+'</div>','confirm');break;
+  case 'reset':if(mode==='confirm'){state=fresh();closeUI();setScene(0);save();music.apply()}break;
+ }
+}
+document.addEventListener('fullscreenchange',()=>{if(mode==='settings')openMenu('settings')});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(b){cmd(b.dataset.cmd,b.dataset.arg);if(e.detail>0)b.blur()}
+ else if(e.target===$('overlay')&&mode!=='confirm')closeUI();
+});
+document.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(!ready||busy||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k)&&!e.target.matches('input'))e.preventDefault();
+ if(mode==='radio'&&['arrowleft','arrowright'].includes(k)){
+  e.preventDefault();radioCmd('nudge',k==='arrowleft'?-1:1);return
+ }
+ if(mode==='character'&&['arrowleft','arrowright','c'].includes(k)){
+   if(k==='c')cmd('close');else mannequin.yaw+=k==='arrowleft'?-.12:.12;
+   return
+ }
+ if(e.repeat)return;
+ music.sound();
+ if(mode==='lens'){e.preventDefault();lensKey(k);return}
+ if(mode==='radio'&&['q','e','enter'].includes(k)){
+  if(k==='enter'&&e.target.matches('button'))return;
+  e.preventDefault();radioCmd(k==='q'?'seek':'receive');return
+ }
+ if(mode==='reunion'&&['e','enter',' '].includes(k)){e.preventDefault();nextLine();return}
+ if(mode==='film'){if(k==='escape')cmd('skip');if(k===' '||k==='enter')cmd('pause');return}
+ if(mode){
+  if(k==='escape'){cmd('close');return}
+  if(k==='enter'&&e.target.matches('button'))return;
+  if(['1','2','3'].includes(k)&&['question','decision'].includes(mode)){document.querySelectorAll('.options button')[+k-1]?.click();return}
+  if(['b','t','m'].includes(k)&&['bag','tree','map','settings'].includes(mode))cmd(keyMap[k]);
+  if(['e','enter',' '].includes(k)&&['item','result','extra','terminal','talk','end'].includes(mode))document.querySelector('#overlay .primary')?.click();
+  return
+ }
+ keys[k]=true;
+ if(keyMap[k])cmd(keyMap[k]);
+ if(k==='enter'||k===' ')cmd('interact');
+});
+document.addEventListener('keyup',e=>{delete keys[e.key.toLowerCase()];if(lens)delete lens.axis[e.key.toLowerCase()]});
+window.addEventListener('blur',()=>{dropInput();drag=null;if(lens)lens.axis={}});
+window.addEventListener('pagehide',()=>{if(ready)savePos()});
+document.addEventListener('visibilitychange',()=>{music.apply();if(document.hidden&&ready)savePos()});
+window.addEventListener('resize',resize);
+world.addEventListener('pointerdown',e=>{
+ if(mode||busy||!ready||e.button!==0)return;
+ music.sound();drag={x:e.clientX,y:e.clientY,id:e.pointerId};dragged=false;world.setPointerCapture(e.pointerId)
+});
+document.addEventListener('pointermove',e=>{
+ mouse.x=e.clientX/W;mouse.y=e.clientY/H;
+ if(mode==='terminal'){
+  const a=document.querySelector('.crt');a.style.setProperty('--x',mouse.x*100+'%');a.style.setProperty('--y',mouse.y*100+'%');
+  a.style.setProperty('--f',.94+.045*Math.sin(e.clientX/5)+Math.random()*.1);
+ }
+ if(!drag||drag.id!==e.pointerId||mode||busy)return;
+ let dx=e.clientX-drag.x,dy=e.clientY-drag.y,n=Math.hypot(dx,dy);
+ if(n<11&&!dragged)return;
+ dragged=true;stick.x=dx/Math.max(42,n);stick.y=dy/Math.max(42,n);
+ const a=$('pad');a.hidden=false;a.style.left=drag.x+'px';a.style.top=drag.y+'px';
+ a.firstElementChild.style.transform='translate('+stick.x*29+'px,'+stick.y*29+'px)';
+});
+function pointerEnd(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ if(e.type==='pointerup'&&!dragged&&!mode&&!busy){
+  const x=(e.clientX-cam.l)/cam.w,y=unproject((e.clientY-cam.t)/cam.h),p=!high()&&region().portal;
+  let hit=points.find(a=>{const [u,v]=anchor(a);return Math.hypot(X(u)-e.clientX,Y(v)-e.clientY)<Math.max(28,H*.052)});
+  if(p&&Math.hypot((x-p[0])/p[2],(y-p[1])/p[3])<=1.23)hit=points.find(a=>a.kind==='gate');
+  if(hit)go(hit);
+  else{hero.follow=null;hero.dest=bounds(x,y)}
+ }
+ drag=null;stick.x=stick.y=0;$('pad').hidden=true;
+}
+world.addEventListener('pointerup',pointerEnd);world.addEventListener('pointercancel',pointerEnd);
+let prev=0;
+function frame(ms){
+ const dt=clamp((ms-prev)*.001,0,.052);prev=ms;
+ if(!document.hidden){
+  if(!mode&&!busy){time+=dt;walk(dt)}
+  if(mode==='film'&&roll&&!roll.paused){roll.t+=dt;if(roll.t>=17.5)stopFilm()}
+  if(mode==='lens')drawLens(dt);
+  else if(!mode||mode==='film'||busy||firstDraw)paint(time,dt);
+  if(mode==='character')drawDoll(ms);
+  if(mode==='radio')drawRadio(state.fx?ms*.001:0);
+  music.tick();
+ }
+ requestAnimationFrame(frame)
+}
+async function start(){
+ const files=['atrium','rain','vault','objects','past1','past2','atriumHigh','rainHigh','vaultHigh','atriumEcho','rainEcho','vaultEcho','haven','havenHigh','reunion','pump','pumpHigh','pumpEcho','clinic','clinicHigh','clinicEcho'];
+ const generated=new Promise((resolve,reject)=>{new p5(p=>{p.setup=()=>{try{buildCharts(p);resolve()}catch(err){reject(err)}}})});
+ function loadImage(key){return new Promise((ok,bad)=>{const im=img[key]=new Image();im.onload=ok;im.onerror=()=>bad(new Error(key));im.src=window.packagedArt?.[key]||'assets/'+key+'.webp'})}
+ try{rig=makeRig()}catch(e){console.warn('WebGL unavailable',e)}
+ if(!rig)files.push('unit','drone');
+ await Promise.all([generated,...files.map(loadImage)]);
+ resize();setScene(state.area,true);paint(0,0);ready=true;
+ $('loading').classList.add('loaded');requestAnimationFrame(frame);
+}
+start().catch(e=>{console.error(e);$('loading').innerHTML='<h2>加载中断</h2><p>请确认 assets 和 vendor 文件夹完整，再重新打开游戏。</p><button onclick="location.reload()">重新加载</button>'});
