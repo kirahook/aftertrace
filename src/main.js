@@ -42,7 +42,7 @@ function cmd(name,arg){
   case 'route':i===state.area?(closeUI(),go(target)):travel(i);break;
   case 'locate':{
    const z=items[i].zone;
-   if(z!==state.area){travel(z);setTimeout(()=>go(points.find(p=>p.id===i)),620)}
+   if(z!==state.area){travel(z,()=>go(points.find(p=>p.id===i)))}
    else {closeUI();go(points.find(p=>p.id===i))}break
   }
   case 'inspect':$('hint').textContent=items[i].text;break;
@@ -72,7 +72,7 @@ document.addEventListener('fullscreenchange',()=>{if(mode==='settings')openMenu(
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(b){cmd(b.dataset.cmd,b.dataset.arg);if(e.detail>0)b.blur()}
- else if(e.target===$('overlay')&&mode!=='confirm')closeUI();
+ else if(!busy&&e.target===$('overlay')&&mode!=='confirm')closeUI();
 });
 document.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
@@ -154,14 +154,51 @@ function frame(ms){
  }
  requestAnimationFrame(frame)
 }
+// Avoid making the first visit wait for every scene. A failed background
+// request can be retried on demand without losing the current scene.
+const transfers=new Map();
+function loadImage(key,priority='high'){
+ if(img[key])return Promise.resolve();
+ if(transfers.has(key)){
+  const pending=transfers.get(key);
+  if(priority==='high')pending.image.fetchPriority='high';
+  return pending.promise
+ }
+ const image=new Image();image.fetchPriority=priority;
+ const promise=new Promise((ok,bad)=>{
+  image.onload=()=>{img[key]=image;ok()};
+  image.onerror=()=>bad(new Error(key));
+  image.src=window.packagedArt?.[key]||'assets/'+key+'.webp'
+ }).finally(()=>transfers.delete(key));
+ transfers.set(key,{image,promise});return promise
+}
+function waitForArt(names,again){
+ const missing=names.filter(n=>!img[n]);
+ if(!missing.length)return false;
+ busy=true;dropInput();say('正在接收场景数据…',60000);
+ Promise.all(missing.map(n=>loadImage(n))).then(()=>{
+  busy=false;hideToast();again()
+ },()=>{busy=false;say('未能接收场景，检查网络后可再次尝试。')});
+ return true
+}
+async function prefetchArt(files){
+ const name=region().bg;
+ const queue=[...new Set([name,name+'Echo',name+'High',state.area===0?'past1':'past2',...files])].filter(k=>files.includes(k));
+ async function worker(){
+  while(queue.length){try{await loadImage(queue.shift(),'low')}catch{/* retry on use */}}
+ }
+ await Promise.all([worker(),worker()])
+}
 async function start(){
  const files=['atrium','rain','vault','objects','past1','past2','atriumHigh','rainHigh','vaultHigh','atriumEcho','rainEcho','vaultEcho','haven','havenHigh','reunion','pump','pumpHigh','pumpEcho','clinic','clinicHigh','clinicEcho'];
  const generated=new Promise((resolve,reject)=>{new p5(p=>{p.setup=()=>{try{buildCharts(p);resolve()}catch(err){reject(err)}}})});
- function loadImage(key){return new Promise((ok,bad)=>{const im=img[key]=new Image();im.onload=ok;im.onerror=()=>bad(new Error(key));im.src=window.packagedArt?.[key]||'assets/'+key+'.webp'})}
  try{rig=makeRig()}catch(e){console.warn('WebGL unavailable',e)}
  if(!rig)files.push('unit','drone');
- await Promise.all([generated,...files.map(loadImage)]);
+ const initial=location.protocol.startsWith('http')&&!window.packagedArt?
+   [region().bg+(high()?'High':''),'objects',...(!rig?['unit','drone']:[])]:files;
+ await Promise.all([generated,...initial.map(k=>loadImage(k))]);
  resize();setScene(state.area,true);paint(0,0);ready=true;
  $('loading').classList.add('loaded');requestAnimationFrame(frame);
+ if(initial!==files)prefetchArt(files);
 }
 start().catch(e=>{console.error(e);$('loading').innerHTML='<h2>加载中断</h2><p>请确认 assets 和 vendor 文件夹完整，再重新打开游戏。</p><button onclick="location.reload()">重新加载</button>'});

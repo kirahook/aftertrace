@@ -25,6 +25,7 @@ let lens=null;
 function openLens(){
  if(atHaven()){openRadio();return}
  if(!has(0)){say('先找到回溯透镜，把它装进视觉系统。');return}
+ if(waitForArt([region().bg,region().bg+'Echo'],openLens))return;
  closeUI();hideToast();dropInput();
  mode='lens';$('stage').classList.add('watching');scope.hidden=false;
  lens={x:.5,y:.506,t:0,ping:-5,focus:-1,hold:-1,press:null,axis:{},signal:-1};
@@ -289,6 +290,7 @@ const finalReplies=[
 ];
 function reunion(){
  if(state.stations.length!==3||state.ending<0)return;
+ if(waitForArt(['reunion'],reunion))return;
  const lines=[
   ['苔藓','海风里有脚步声。她说，你的左腿走起来，还是比右腿慢半拍。'],
   ['林遥',finalReplies[state.ending]],

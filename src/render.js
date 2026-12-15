@@ -164,7 +164,7 @@ function lampIntensity(t){
 function portal(t){
  const a=region();if(!a.portal||!has(0)||high())return;
  const [x,y,rx,ry]=a.portal,cx=X(x),cy=Y(y),w=rx*cam.w,h=ry*cam.h,s=state.area;
- const frame=img[s?'past2':'past1'];
+ const frame=img[s?'past2':'past1'];if(!frame)return;
  ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,w,h,0,0,TAU);ctx.clip();
  ctx.globalAlpha=watched()?.61:.92;
  ctx.drawImage(frame,s?140:174,40,574,s?808:743,cx-w,cy-h,w*2,h*2);
@@ -401,6 +401,7 @@ function drawCompass(){
  c.globalAlpha=.83;c.beginPath();c.moveTo(-7,57);c.lineTo(7,57);c.lineTo(0,65);c.fill();c.restore()
 }
 function playFilm(z,replay=false){
+ if(waitForArt([z?'past2':'past1'],()=>playFilm(z,replay)))return;
  closeUI();dropInput();mode='film';hideToast();roll={z,t:0,replay,paused:false};music.cue('portal');
  $('stage').classList.add('watching');$('film').hidden=false;
  $('film').innerHTML='<div class="filmWhen">◉　'+areas[z].memo+'　 /　回溯记录 0'+(z+1)+'</div><div id="sub"></div><div class="filmButtons"><button data-cmd="pause" id="pause">暂停</button><button data-cmd="skip">跳过　⟫</button></div><div id="timeline"></div>';

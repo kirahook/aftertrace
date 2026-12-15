@@ -41,10 +41,11 @@ function setScene(id,restore=false){
   ripples=[];scanStart=-30;near=null;energy=100;overheated=false;arrival=time;
   resetCamera();refresh();savePos();
 }
-function travel(id){
+function travel(id,after){
   if(busy||!areas[id]||!allowed(id))return;
+  if(waitForArt([areas[id].bg+(high()?'High':'')],()=>travel(id,after)))return;
   closeUI();busy=true;$('curtain').classList.add('dark');music.cue('travel');
-  setTimeout(()=>{setScene(id);$('curtain').classList.remove('dark');busy=false;},520);
+  setTimeout(()=>{setScene(id);$('curtain').classList.remove('dark');busy=false;after?.();},520);
 }
 function savePos(){state.pos={area:state.area,x:hero.x,y:hero.y};save();lastSave=time}
 function refresh(){
@@ -108,6 +109,8 @@ function solve(z){
   save();refresh();music.cue('find');showResult(z);
 }
 function toggleView(){
+  const next=region().bg+(state.camera===1?'High':'');
+  if(waitForArt([next],()=>{toggleView();if(mode==='settings')openMenu('settings')}))return;
   const old=high();
   state.camera=(state.camera+1)%3;save();music.cue('tap');
   if(old!==high()){
