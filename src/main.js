@@ -209,4 +209,4 @@ async function start(){
  $('loading').classList.add('loaded');requestAnimationFrame(frame);
  if(initial!==files)prefetchArt(files);
 }
-start().catch(e=>{console.error(e);$('loading').innerHTML='<h2>加载中断</h2><p>请确认 assets 和 vendor 文件夹完整，再重新打开游戏。</p><button onclick="location.reload()">重新加载</button>'});
+start().catch(e=>{console.error(e);$('loading').innerHTML='<h2>加载中断</h2><p>'+(location.protocol==='file:'?'请检查游戏文件是否完整。':'未能载入场景，请检查网络后重试。')+'</p><button onclick="location.reload()">重新加载</button>'});

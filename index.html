@@ -3,6 +3,35 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#111c1e"><title>余迹 · AFTERTRACE — 七号线的回声</title>
+<script>
+(() => {
+  // Register before any dependency, so the user can recover even if main.js is missing.
+  let failed = false;
+  function offerRetry() {
+    const screen = document.getElementById('loading');
+    if (!screen || (!failed && screen.classList.contains('loaded'))) return;
+    if (failed) screen.classList.add('interrupted');
+    const hint = document.getElementById('bootHint');
+    if (!hint) return;
+    hint.textContent = failed
+      ? (location.protocol === 'file:' ? '启动文件缺失，请检查游戏目录。' : '部分游戏文件载入中断，请检查网络。')
+      : '仍在接收场景，可以继续等待或重新加载。';
+    document.getElementById('bootRetry').hidden = false;
+  }
+  window.addEventListener('error', event => {
+    const el = event.target;
+    if (el?.tagName === 'SCRIPT' || el?.rel === 'stylesheet') {
+      failed = true;
+      offerRetry();
+    }
+  }, true);
+  document.addEventListener('readystatechange', () => {
+    if (document.readyState !== 'interactive') return;
+    if (failed) offerRetry();
+    else setTimeout(offerRetry, 18000);
+  });
+})();
+</script>
 <link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css">
 <script defer src="vendor/three.min.js"></script><script defer src="vendor/RoundedBoxGeometry.js"></script>
 <script defer src="vendor/p5.min.js"></script>
@@ -44,6 +73,8 @@
 <section id="scope" hidden aria-label="回溯视界"></section>
 <section id="overlay" hidden></section>
 <div id="curtain"></div>
-<div id="loading"><img src="assets/mark.svg" alt=""><h2>余 迹</h2><small>AFTERTRACE</small><span></span></div>
+<div id="loading"><img src="assets/mark.svg" alt=""><h2>余 迹</h2><small>AFTERTRACE</small><span></span>
+  <div id="bootRetry" hidden><p id="bootHint" role="status"></p><button onclick="location.reload()">重新加载</button></div>
+</div>
 </main>
 </body></html>

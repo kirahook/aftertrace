@@ -94,6 +94,10 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:19px
 #curtain.dark,#loading{opacity:1}
 #loading{display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;gap:12px}
 #loading.loaded{opacity:0;pointer-events:none}
+#loading.interrupted{opacity:1;pointer-events:auto}
+#loading.interrupted span{animation:none;background:#cc9a70}
+#bootRetry{text-align:center;color:#cadbd5;font-size:14px}
+#loading button{border:1px solid #d8d2ac88;padding:10px 20px;margin-top:12px;background:#f9f6dd;color:#172427}
 #loading small{letter-spacing:.6em;margin-left:.6em}
 #loading img{width:56px;animation:pulse 2s infinite}
 #loading h2{font-size:36px}
