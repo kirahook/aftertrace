@@ -117,9 +117,9 @@ function toggleView(){
   if(waitForArt([next],()=>{toggleView();if(mode==='settings')openMenu('settings')}))return;
   const old=high();
   state.camera=(state.camera+1)%3;save();music.cue('tap');
-  if(old!==high()){
+  if(old!==high()||matchMedia('(prefers-reduced-motion: reduce)').matches||mode==='settings'){
     resetCamera();lastRigFrame=-1;firstDraw=true;syncMarkers(time);
-    if(!mode&&state.fx)world.animate([{filter:'brightness(1.48) blur(6px)'},{filter:'none'}],{duration:430,easing:'ease-out'});
+    if(!mode&&state.fx&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.animate([{filter:'brightness(1.48) blur(6px)'},{filter:'none'}],{duration:430,easing:'ease-out'});
   }
   say(['探索视角','近景跟随','高位远景'][state.camera],1500);
 }
@@ -128,7 +128,11 @@ function walk(dt){
       dy=(+!!(keys.s||keys.arrowdown))-(+!!(keys.w||keys.arrowup))+stick.y;
   const boost=keys.shift&&!overheated;
   hero.run=mix(hero.run||0,boost?1:0,Math.min(1,dt*7));
-  const speed=(carried()?1-letters[state.job].mass*.018:1)*(boost?.316:.217)*(.8+1.5*(hero.y-.56)),step=speed*dt;
+  // Shorten projected steps in the distance. This is a world-space rule,
+  // so changing lens or camera never changes time to reach a waypoint.
+  const horizon=stageLens[state.area][0],depth=(hero.y-horizon)/(.82-horizon);
+  const pace=clamp(.22+.78*depth,.46,1.21),load=carried()?1-letters[state.job].mass*.018:1;
+  const speed=load*(boost?.366:.252)*pace,step=speed*dt;
   if(dx||dy)hero.dest=hero.follow=null;
   else if(hero.dest){
     dx=(hero.dest.x-hero.x)*1.32;dy=hero.dest.y-hero.y;
@@ -145,7 +149,7 @@ function walk(dt){
     const yaw=Math.atan2(-dx,-dy),err=yaw-hero.yaw;
     hero.yaw+=Math.atan2(Math.sin(err),Math.cos(err))*Math.min(1,dt*14);
     const prev=hero.stride;
-    hero.stride+=dt*(boost?10:6.9)*amp;
+    hero.stride+=dt*(boost?10:6.9)*amp*Math.sqrt(load);
     if(Math.floor(prev/Math.PI)!==Math.floor(hero.stride/Math.PI)){
       ripples.push({x:hero.x+.012*Math.sign(Math.cos(hero.stride)),y:hero.y,t:time});music.step();
     }

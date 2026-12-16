@@ -176,7 +176,7 @@ function loadImage(key,priority='high'){
  const promise=new Promise((ok,bad)=>{
   image.onload=()=>{img[key]=image;ok()};
   image.onerror=()=>bad(new Error(key));
-  image.src=window.packagedArt?.[key]||'assets/'+key+'.webp'
+  image.src=window.packagedArt?.[key]||'assets/'+key+'.webp'+(key==='unit'?'?v=41':'')
  }).finally(()=>transfers.delete(key));
  transfers.set(key,{image,promise});return promise
 }

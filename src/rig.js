@@ -57,9 +57,41 @@ function makeRig(){
   cyl(drone,dark,0,-.142,0,.087,.054);cyl(drone,led,0,-.172,0,.064,.012);
   const aim=new T.Vector3();
   let lastDrone=-1;
+  // Field camera uses the same ground plane and image scale as the plate.
+  // Keep the turntable and sprite bake on their original orthographic lens.
+  const field=new T.PerspectiveCamera(30,1,.08,120),foot=new T.Vector3();
+  const soles=[-1,1].map(s=>({joint:root.getObjectByName('Boot.'+s),x:0,y:0,lift:0}));
+  let footOffset=.94;
+  function renderField(view){
+    const {pitch,side,eye,depth}=view,half=1.32,mid=.94;
+    field.fov=2*Math.atan(half/depth)*180/pi;
+    field.updateProjectionMatrix();
+    if(pitch){
+      const c=Math.cos(pitch),s=Math.sin(pitch);
+      field.position.set(0,mid+s*depth,c*depth);
+      field.lookAt(0,mid,0);
+      footOffset=mid*c*depth/(depth+mid*s);
+    }else{
+      // Asymmetric frustum, cropped to the square actor buffer. For z=0
+      // the origin must project to (0,-mid/half) for all focal lengths.
+      field.position.set(-side*depth,eye,depth);
+      field.rotation.set(0,0,0);
+      field.projectionMatrix.elements[8]=side*depth/half;
+      field.projectionMatrix.elements[9]=(mid-eye)/half;
+      field.projectionMatrixInverse.copy(field.projectionMatrix).invert();
+      footOffset=mid;
+    }
+    r.render(scene,field);
+    for(const contact of soles){
+      foot.set(0,-108,16).applyMatrix4(contact.joint.matrixWorld);
+      contact.lift=Math.max(0,foot.y);
+      foot.y=0;foot.project(field);
+      contact.x=foot.x*half;contact.y=-foot.y*half-footOffset;
+    }
+  }
   // The two actors are rendered on transparent layers for water reflections and depth sorting.
   const bot=document.createElement('canvas');bot.width=bot.height=240;
-  function pose(t,phase,walk,yaw,zone,pitch,scan,light,studio=0,act={}){
+  function pose(t,phase,walk,yaw,zone,pitch,scan,light,studio=0,act={},view=null){
     if(canvas.width!==(studio?1080:640))r.setSize(studio?1080:640,studio?1080:640,false);
     const q=zone===1||zone===5,d=zone===2||zone===4;
     sky.color.set(q?0x75baff:d?0x9bbebd:0xe6f6ff);
@@ -87,7 +119,8 @@ function makeRig(){
       render(.397,0);
       const ctx=bot.getContext('2d');ctx.clearRect(0,0,240,240);ctx.drawImage(canvas,0,0,240,240);lastDrone=t;
     }
-    drone.visible=false;root.visible=true;render(1.32,.94);
+    drone.visible=false;root.visible=true;
+    if(view)renderField(view);else render(1.32,.94);
   }
   // Edge-preserving shading for the five optical memories. The lens
   // shares the actor renderer and reuses the last processed plate.
@@ -126,5 +159,5 @@ function makeRig(){
     echoCanvas.getContext('2d').drawImage(canvas,0,0);lastEcho=photo;return echoCanvas;
    }finally{r.setSize(640,640,false);tex.dispose();plane.dispose();material.dispose()}
   }
-  return {pose,canvas,bot,root,move,memoryPlate};
+  return {pose,canvas,bot,root,move,memoryPlate,soles,get footOffset(){return footOffset}};
 }

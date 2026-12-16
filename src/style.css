@@ -528,3 +528,9 @@ button:disabled{opacity:.52;cursor:default}
  .profile .modelFrame{position:sticky;height:90vh;top:0}
 }
 
+
+/* Make space for a close-up passing behind the HUD. */
+#corner,#sector{transition:opacity .25s}
+#corner.clearView:not(:hover,:focus-within){opacity:.17}
+#sector.clearView:not(:hover,:focus-within){opacity:.46}
+@media (prefers-reduced-motion:reduce){#corner,#sector{transition:none}}

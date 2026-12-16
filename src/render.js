@@ -6,12 +6,10 @@ let lastRigFrame=-1;
 // Positions are saved in the shared walkable plane. The overhead plate has its
 // own vertical projection and inverse so switching cameras keeps the same route.
 const high=()=>state.camera===2;
-const horizon=.535;
-const spread=(y)=>1/(1-(cam.bend||0)*Math.max(0,y-horizon));
-const projection=y=>high()?.245+(y-.56)*1.76:horizon+(y-horizon)*spread(y);
-const unproject=y=>high()?.56+(y-.245)/1.76:horizon+(y-horizon)/(1+(cam.bend||0)*Math.max(0,y-horizon));
-const X=(x,y=0)=>cam.l+((cam.ax||.5)+(x-(cam.ax||.5))*spread(y))*cam.w;
-const floorX=(px,y)=>cam.ax+((px-cam.l)/cam.w-cam.ax)/spread(y);
+const projection=y=>high()?.245+(y-.56)*1.76:y;
+const unproject=y=>high()?.56+(y-.245)/1.76:y;
+const X=x=>cam.l+x*cam.w;
+const floorX=px=>(px-cam.l)/cam.w;
 const rawY=y=>cam.t+y*cam.h,Y=y=>rawY(projection(y));
 const sceneArt=()=>img[region().bg+(high()?'High':'')];
 const anchor=p=>high()?[p.x,p.y]:[p.ax??p.x,p.ay??p.y];
@@ -38,47 +36,70 @@ function resize(){
  viewScale=clamp(Math.min(W/1420,H/830),.74,1.5);
  initCompass();resetCamera();
 }
-// Model a forward dolly on the near plane while increasing the lens angle.
-// The skyline is at infinity. The walkable plane starts at the vanishing line.
+// A level pinhole camera per location. The source image is already a perspective
+// projection. Keep its verticals and rails straight with one crop, even at full zoom.
+// Values are the measured horizon (plate UV) and eye height in model metres.
+const stageLens=[
+ [.461,2.24],[.478,2.16],[.451,2.27],[.447,2.32],
+ [.506,2.08],[.516,2.02],[.508,2.08]
+];
+const plateFocal=.86;  // focal length in units of the full plate height
 function cameraGoal(){
- const z=state.camera,ratio=W/H,pan=mouse.x-.5,v=mouse.y-.5;
- const nearEdge=Math.max(ease((Math.abs(hero.x-.5)-.19)/.218),ease((hero.y-.867)/.063));
- const far=ease((.788-hero.y)/(.785-region().limit));
- const amount=high()||!state.dolly?0:1-(1-nearEdge)*(1-far);
- const base=z===1?34:48;
- const fov=base+amount*(z===1?14:8.4);
+ const far=ease((.796-hero.y)/(.796-region().limit));
+ const edge=ease((Math.abs(hero.x-.5)-.15)/.26);
+ // Don't pull away when walking towards the viewer. Lateral travel uses a
+ // gentler zoom than an approach to the horizon.
+ const amount=high()||!state.dolly?0:far+(1-far)*edge*.74;
+ return {focusX:hero.x,focusY:hero.y,follow:state.camera===1?1:0,pan:(mouse.x-.5)*.012,tilt:(mouse.y-.5)*.009,amount}
+}
+function frameCamera(){
+ const {focusX:fx,focusY:fy,amount,follow}=cam;
+ const base=48-14*follow;
+ const fov=base+amount*(8.4+5.6*follow);
  const lens=Math.tan(base*Math.PI/360)/Math.tan(fov*Math.PI/360);
- const zoom=high()?1:Math.max(1.005,(z===1?1.64:1.22)*lens);
+ const zoom=high()?1:1/(2*plateFocal*Math.tan(fov*Math.PI/360));
  const w=Math.max(W,H*16/9)*zoom,h=w*9/16;
- const ax=clamp(hero.x,.11,.924);
- const bend=amount*(z===1?.52:.4);
- const py=high()?projection(hero.y):horizon+(hero.y-horizon)/(1-bend*(hero.y-horizon));
- const followX=clamp((w-W)/(.42*w),0,1),followY=clamp((h-H)/(.46*h),0,1);
- let left=W*.5-w*(.5+(hero.x-.49)*followX)-pan*w*.017;
- let top=H*.5-h*(.5+(py-.793)*followY)-v*h*.014;
- if(z===1||ratio>2.08)top=H*.818-py*h-v*h*.015;
- if(high())top=H*.5-h*(.5+(py-.5)*followY);
- left=clamp(left,W-w,0);
- const bottom=high()?1:horizon+(1-horizon)/(1-bend*(1-horizon));
- top=clamp(Math.min(top,H*.92-py*h),H-bottom*h+.01,0);
- return {l:left,t:top,w,h,ax,bend,fov,lens,amount};
+ const [horizon,eye]=stageLens[state.area];
+ // The optical zoom and the dolly travel share the same tangent ratio.
+ // Lower the eye as the camera moves in, keeping the projected feet on
+ // the source floor. Never blend the character towards a fixed screen size.
+ const eyeHeight=eye*lens*Math.max(1,W/H/1.91,Math.min(1.17,.65*H/W));
+ const py=projection(fy);
+ const drift=high()?.40:mix(.281,.165,follow);
+ const screenX=.5+drift*Math.tanh((fx-.5)*2.6)-cam.pan;
+ const screenY=high()?.5+(py-.5)*.7: mix(.832,.811,follow)+(fy-.813)*mix(.82,.63,follow)-cam.tilt;
+ let l=W*screenX-fx*w,t=H*screenY-py*h;
+ // Bound the actual foot, not just the smoothed target. This also covers
+ // wide windows and portrait screens during a sprint or direction change.
+ l=clamp(l,W*.092-hero.x*w,W*.908-hero.x*w);
+ t=clamp(t,H*.29-projection(hero.y)*h,H*.925-projection(hero.y)*h);
+ l=clamp(l,W-w,0);t=clamp(t,H-h,0);
+ Object.assign(cam,{l,t,w,h,horizon,eyeHeight,fov,lens,focal:plateFocal*h});
 }
-function drawPlate(){
- const bg=sceneArt(),{w,h,l,t}=cam;
- if(cam.bend<.001){ctx.drawImage(bg,l,t,w,h);return}
- ctx.drawImage(bg,0,0,bg.width,bg.height*horizon,l,t,w,h*horizon+.6);
- const n=120;
- for(let i=0;i<n;i++){
-   const a=horizon+i*(1-horizon)/n,b=horizon+(i+1)*(1-horizon)/n;
-   const y=Y(a);if(y>H)break;
-   const q=(a+b)/2;
-   ctx.drawImage(bg,0,a*bg.height,bg.width,(b-a)*bg.height,X(0,q),y,w*spread(q),Y(b)-y+.72)
- }
+function drawPlate(){ctx.drawImage(sceneArt(),cam.l,cam.t,cam.w,cam.h)}
+function resetCamera(){
+ Object.assign(cam,cameraGoal());frameCamera();firstDraw=true;
 }
-function resetCamera(){Object.assign(cam,cameraGoal())}
 function updateCamera(dt){
- const g=cameraGoal(),a=1-Math.exp(-dt*5.4);
- for(const k of ['l','t','w','h','ax','bend','fov','lens','amount'])cam[k]=mix(cam[k],g[k],a);
+ const g=cameraGoal(),track=1-Math.exp(-dt*8.8),zoom=1-Math.exp(-dt*4.8);
+ for(const key of ['focusX','focusY','pan','tilt'])cam[key]=mix(cam[key],g[key],track);
+ cam.amount=mix(cam.amount,g.amount,zoom);
+ cam.follow=mix(cam.follow,g.follow,track);
+ frameCamera();
+}
+// A metre at the character's depth. At a fixed position dollying keeps
+// subject magnification constant. Walking away still reduces it naturally.
+function groundScale(y){
+ if(high())return cam.h*(.094+.093*(y-.56))/Math.max(1,W/H/2.2);
+ return (y-cam.horizon)*cam.h/cam.eyeHeight
+}
+function fieldView(x,y){
+ const k=groundScale(y);
+ if(high())return {k,pitch:.857,eye:.94,side:0,depth:15};
+ // Decentre the film gate for edge framing, limiting the obliqueness of
+ // the view of the face while maintaining a level camera.
+ const side=.36*Math.tanh((x-W*.5)/(.36*cam.focal));
+ return {k,pitch:0,eye:cam.eyeHeight,side,depth:cam.focal/k}
 }
 function ellipse(x,y,w,h,color,line=1){
  ctx.beginPath();ctx.ellipse(x,y,Math.abs(w),Math.abs(h),0,0,TAU);
@@ -215,7 +236,7 @@ function portal(t){
 function drawObjects(t){
  for(const p of points){
    if(p.kind!=='item')continue;
-   const x=X(p.x,p.y),y=Y(p.y),s=clamp((p.y-.3)*cam.h*.082,20,50);
+   const x=X(p.x),y=Y(p.y),s=clamp(groundScale(p.y)*(high()?.27:.185),13*viewScale,52*viewScale);
    glow(x,y,s,s*.32,'#0b1114',.88);
    ctx.drawImage(img.objects,p.id%3*418,Math.floor(p.id/3)*418,418,418,x-s*.5,y-s*.76,s,s*.85);
    const c=p===target?'#ffce58':'#ddfffc',a=.7+.27*Math.sin(p.id+t*2.67);
@@ -231,19 +252,22 @@ function drawObjects(t){
  }
 }
 function actors(t){
- const x=X(hero.x,hero.y),y=Y(hero.y),z=state.area,depth=(hero.y-.56)/.32;
- const k=cam.h*(high()?.074+.019*depth:mix(.103+.117*depth,state.camera===1?.173:.19,cam.amount)/cam.lens);
- const pitch=high()?.913:.097+(hero.y-.54)*.379;
+ const x=X(hero.x),y=Y(hero.y),z=state.area;
+ const view=fieldView(x,hero.y),{k,pitch}=view;
  const scan=ease((t-scanStart)*5)*ease((1.43-t+scanStart)*2);
  const light=z===4?.55+.74*Math.exp(-(((hero.x-.41)*7)**2)):z===2?.8+lampIntensity(t)*.33:z===0?.78+.22*Math.sin(hero.x*35+hero.y*15):1;
  if(rig&&(firstDraw||t-lastRigFrame>1/(hero.moving>.01?59:30))){
-  rig.pose(t,hero.stride,hero.moving,hero.yaw,z,pitch,scan,light,0,fieldPose());lastRigFrame=t;firstDraw=false
+  const facing=hero.yaw-Math.atan(view.side)*Math.cos(hero.yaw)**2*hero.moving;
+  rig.pose(t,hero.stride,hero.moving,facing,z,pitch,scan,light,0,fieldPose(),view);lastRigFrame=t;firstDraw=false
  }
  const unit=rig?.canvas||img.unit,drone=rig?.bot||img.drone;
  const row=(Math.round(hero.yaw*4/Math.PI)%8+8)%8;
  const col=(carried()?9:0)+(hero.moving<.34?0:1+Math.floor(hero.stride*4/Math.PI)%8);
- const crop=rig?[0,0,rig.canvas.width,rig.canvas.height]:[col*324,row*324,324,324];
- const size=k*2.64,top=-(1.32+.94*Math.cos(pitch))*k;
+ const topView=high()&&!rig&&unit.naturalHeight>2592;
+ const frame=topView?162:324;
+ const crop=rig?[0,0,rig.canvas.width,rig.canvas.height]:[col*frame,row*frame+(topView?2592:0),frame,frame];
+ const anchorY=rig?rig.footOffset:topView?.94*Math.cos(.857)*15/(15+.94*Math.sin(.857)):.94;
+ const size=k*2.64,top=-(1.32+anchorY)*k;
  ctx.save();ctx.translate(x,y);
  // Project silhouette onto the ground and mirror it in wet pavement.
  ctx.save();ctx.transform(1,0,0,high()?-.36:-.63,0,-1);ctx.globalAlpha=(z===1||z===5)?.47:.225;
@@ -259,11 +283,21 @@ function actors(t){
  ctx.restore();
  ctx.save();ctx.transform(1,.04,z===1?.3:-.71,-.51,0,-3);ctx.globalAlpha=z===1?.2:.45;
  ctx.filter='brightness(0.08) blur(1.1px)';ctx.drawImage(unit,...crop,-size/2,top,size,size);ctx.restore();
- glow(0,1,k*.81,k*.189,'#081320',.92);
- for(let s of [-1,1])glow(s*Math.cos(hero.yaw)*k*.222,2-s*Math.sin(hero.yaw)*k*.062,k*.346,k*.103,'#040908',.98);
- ctx.drawImage(unit,...crop,-size/2,top,size,size);ctx.restore();
- const side=x>W-Math.min(k*1.17,W*.5)?-1:1;
- const bx=clamp(x+side*k*(.83+.049*Math.cos(t*1.27)),.31*k+6,W-.31*k-6),by=y-k*(1.559+.083*Math.sin(t*2.56)+scan*.13);
+ glow(0,1,k*.58,k*(high()?.24:.137),'#081320',.75);
+ if(rig){
+   for(const foot of rig.soles){
+     const contact=Math.exp(-foot.lift*9);
+     glow(foot.x*k,foot.y*k,k*.209,k*(high()?.128:.067),'#020506',.88*contact)
+   }
+ }else glow(0,0,k*.298,k*.103,'#040908',.94);
+ ctx.restore();
+ // Slide the companion in an arc over the shoulder instead of teleporting
+ // from one side to the other when the framing reaches the boundary.
+ const assistant=Math.min(k,.39*W,.302*H);
+ const crossStart=W*.654-.26*assistant,crossEnd=W*.826-.12*assistant;
+ const angle=Math.PI*ease((x-crossStart)/(crossEnd-crossStart));
+ const bx=clamp(x+Math.cos(angle)*assistant*(.83+.049*Math.cos(t*1.27)),.31*assistant+6,W-.31*assistant-6);
+ const by=Math.max(.35*assistant+6,y-k*(1.559*Math.cos(pitch)+.083*Math.sin(t*2.56)+scan*.13+.69*Math.sin(angle)));
  const moss=$('moss'),bubble=moss.firstElementChild;
  moss.style.transform='translate('+Math.round(bx)+'px,'+Math.round(by)+'px)';
  const elapsed=t-arrival;
@@ -276,12 +310,18 @@ function actors(t){
    if(bubble.textContent!==phrase)bubble.textContent=phrase;
    bubble.style.left=clamp(25,117-bx,W-75-bx)+'px';
  }
- glow(bx,y,k*.278,k*.05,'#192327',.42);
- glow(bx,by+k*.176,k*.094,k*.126,'#44fff8',.72);
- ctx.drawImage(drone,bx-.397*k,by-.397*k,.794*k,.794*k);
+ glow(bx,y,assistant*.278,assistant*.05,'#192327',.42);
+ glow(bx,by+assistant*.176,assistant*.094,assistant*.126,'#44fff8',.72);
+ ctx.drawImage(drone,bx-.397*assistant,by-.397*assistant,.794*assistant,.794*assistant);
+ // Moss crosses behind the operator. Keep the silhouette in front even
+ // when there isn't room above the head on an ultrawide display.
+ ctx.drawImage(unit,...crop,x-size/2,y+top,size,size);
+ const crown=y-k*1.88*Math.cos(pitch);
+ $('corner').classList.toggle('clearView',x+k*.23>W-Math.min(.24*W,.35*H)&&crown<.35*H);
+ $('sector').classList.toggle('clearView',x-k*.23<Math.min(.32*W,260)&&crown<.34*H);
  if(scan>0&&target){
    ctx.save();ctx.globalAlpha=.55*scan;ctx.strokeStyle='#9efff2';ctx.lineWidth=1;
-   ctx.setLineDash([2,6]);ctx.beginPath();ctx.moveTo(bx,by+k*.2);ctx.lineTo(X(target.x,target.y),Y(target.y));ctx.stroke();ctx.restore();
+   ctx.setLineDash([2,6]);ctx.beginPath();ctx.moveTo(bx,by+assistant*.2);ctx.lineTo(X(target.x,target.y),Y(target.y));ctx.stroke();ctx.restore();
  }
 }
 function scanWave(t){

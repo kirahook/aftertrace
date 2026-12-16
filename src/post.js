@@ -164,7 +164,7 @@ function paintHall(t){
  }
  ctx.setLineDash([4,9]);ctx.lineDashOffset=-clock*19;ctx.lineWidth=1.45;ctx.strokeStyle='#ffcf79af';ctx.stroke();ctx.setLineDash([]);
  for(const [x,y,r] of vortices()){
-  const cx=X(x,y),cy=Y(y),rx=r*cam.w*spread(y)/1.32,ry=r*cam.h*(high()?1.35:.65);
+  const cx=X(x,y),cy=Y(y),rx=r*cam.w/1.32,ry=r*cam.h*(high()?1.35:.65);
   const color=frozen?'#57ffe5':'#ff3939';
   glow(cx,cy,rx*1.3,ry*1.49,color,.67);
   for(let i=0;i<3;i++){
