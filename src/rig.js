@@ -59,7 +59,8 @@ function makeRig(){
   let lastDrone=-1;
   // The two actors are rendered on transparent layers for water reflections and depth sorting.
   const bot=document.createElement('canvas');bot.width=bot.height=240;
-  function pose(t,phase,walk,yaw,zone,pitch,scan,light,studio=0){
+  function pose(t,phase,walk,yaw,zone,pitch,scan,light,studio=0,act={}){
+    if(canvas.width!==(studio?1080:640))r.setSize(studio?1080:640,studio?1080:640,false);
     const q=zone===1||zone===5,d=zone===2||zone===4;
     sky.color.set(q?0x75baff:d?0x9bbebd:0xe6f6ff);
     sky.groundColor.set(q?0x986fa2:d?0x89614e:0xccbda5);
@@ -72,10 +73,11 @@ function makeRig(){
       sun.color.set(0xff9b57);sun.intensity=4.4;
       fill.color.set(0x94afff);edge.color.set(0xffaa6a);edge.intensity=3.1
     }
+    if(zone===6){edge.color.set(0xffbb5a);edge.intensity=4.1;sun.color.set(0xffda8f);fill.color.set(0x80bfcf)}
     if(zone===4)sun.intensity*=light;
     if(!studio){fill.intensity*=1.18;sky.intensity+=.18}
     if(studio){sky.intensity=1.61;sun.intensity=1.3;edge.intensity=2;fill.intensity=1.53;fill.color.set(0xfff4f0)}
-    move(t,phase,walk,yaw,scan,studio===2);
+    move(t,phase,walk,yaw,scan,studio===2,act);
     const c=Math.cos(pitch),sn=Math.sin(pitch);
     function render(size,y){cam.zoom=1.32/size;cam.updateProjectionMatrix();cam.position.set(0,y+sn*6,c*6);aim.set(0,y,0);cam.lookAt(aim);r.render(scene,cam)}
     if(studio){drone.visible=false;root.visible=true;render(studio===3?.38:1.025,studio===3?1.56:.94);return}
@@ -87,5 +89,42 @@ function makeRig(){
     }
     drone.visible=false;root.visible=true;render(1.32,.94);
   }
-  return {pose,canvas,bot,root,move};
+  // Edge-preserving shading for the five optical memories. The lens
+  // shares the actor renderer and reuses the last processed plate.
+  let lastEcho=null,echoCanvas;
+  function memoryPlate(photo){
+   if(location.protocol==='file:'&&!photo.src.startsWith('data:'))return photo;
+   if(lastEcho===photo)return echoCanvas;
+   const tex=new T.Texture(photo);tex.needsUpdate=true;
+   tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;
+   const material=new T.ShaderMaterial({
+    uniforms:{sceneTex:{value:tex},stepUV:{value:new T.Vector2(1/photo.width,1/photo.height)}},
+    vertexShader:'varying vec2 p;void main(){p=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`
+      varying vec2 p;
+      uniform sampler2D sceneTex;
+      uniform vec2 stepUV;
+      float lum(vec3 c){return dot(c, vec3(.24,.62,.14));}
+      void main(){
+        vec3 mid=texture2D(sceneTex,p).rgb;
+        vec2 dx=vec2(stepUV.x,0.), dy=vec2(0.,stepUV.y);
+        vec3 a=texture2D(sceneTex,p-dx).rgb,b=texture2D(sceneTex,p+dx).rgb;
+        vec3 c=texture2D(sceneTex,p-dy).rgb,d=texture2D(sceneTex,p+dy).rgb;
+        float edge=length(vec2(lum(a-b),lum(c-d)));
+        vec3 avg=mix(mid,(a+b+c+d)*.25, .42*(1.-smoothstep(.2,.48,edge)));
+        float l=lum(avg), band=floor(l*9.+.5)/9.;
+        vec3 tone=mix(vec3(l),avg,1.12)+.52*(band-l);
+        tone+=mix(vec3(.012,.018,.041),vec3(.043,.018,.004),l);
+        gl_FragColor=vec4(mix(tone,vec3(.028,.042,.076),.49*smoothstep(.26,.68,edge)),1.);
+      }`
+   });
+   const plane=new T.PlaneGeometry(2,2),quad=new T.Mesh(plane,material);
+   const view=new T.Scene();quad.frustumCulled=false;view.add(quad);
+   try{
+    r.setSize(photo.width,photo.height,false);r.render(view,cam);
+    echoCanvas??=document.createElement('canvas');echoCanvas.width=photo.width;echoCanvas.height=photo.height;
+    echoCanvas.getContext('2d').drawImage(canvas,0,0);lastEcho=photo;return echoCanvas;
+   }finally{r.setSize(640,640,false);tex.dispose();plane.dispose();material.dispose()}
+  }
+  return {pose,canvas,bot,root,move,memoryPlate};
 }

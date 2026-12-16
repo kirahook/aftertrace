@@ -12,9 +12,9 @@ areas.push({
  extra:[.856,.662,.89,.586,'红伞','伞柄上的号牌','伞骨夹着一张取水号。周禾，401 号。背面写着“急诊床上那位，也排在我后面。”','凛把伞撑开。伞面有两种高度的补丁，像是两个人一道缝的。'],
  memo:'2061.09.03',title:'排队的人'
 });
-const onShift=()=>state.area>3;
-const allowed=i=>i<4?i<=state.opened:done(i-4);
-const routeOrder=[0,4,1,5,2,3];
+const onShift=()=>state.area===4||state.area===5;
+const allowed=i=>i===6?has(0):i<4?i<=state.opened:done(i-4);
+const routeOrder=[0,4,1,5,2,6,3];
 const signed=()=>state.register!==-1;
 const sent=()=>state.dispatch!==-1;
 const sideDone=i=>i===4?signed():sent();
@@ -112,7 +112,7 @@ function chooseWater(i){
  note(...outcomes[i],2)
 }
 function addendum(){
- return (signed()?(state.register===0?'七号线的早班广播，开始逐个念出维护员的姓名。':'七号线的档案里，每一笔无名的工时都能被查到。'):'')+(sent()?outcomes[state.dispatch][2]:'')
+ return receipt()+(signed()?(state.register===0?'七号线的早班广播，开始逐个念出维护员的姓名。':'七号线的档案里，每一笔无名的工时都能被查到。'):'')+(sent()?outcomes[state.dispatch][2]:'')
 }
 function sideLink(z){
  if(!done(z)||z>1)return '';
@@ -125,17 +125,17 @@ function itinerary(id=state.area){
  const a=areas[id];
  function caption(i){
   if(!allowed(i))return '路线未解锁';
-  let tag=i===3?'广播 '+state.stations.length+' / 3':i>3?(sideDone(i)?sideName(i):'支线 · 待调查'):'遗物 '+items.filter(o=>o.zone===i&&has(o.id)).length+' / 3';
+  let tag=i===6?'投递 '+countMail()+' / 3':i===3?'广播 '+state.stations.length+' / 3':i>3?(sideDone(i)?sideName(i):'支线 · 待调查'):'遗物 '+items.filter(o=>o.zone===i&&has(o.id)).length+' / 3';
   return (i===state.area?'当前　':'')+tag
  }
  const rows=routeOrder.map(i=>markup('map','<span>'+(i>3?'↳':pad(i+1))+'</span><div><b>'+areas[i].name+'</b><small>'+caption(i)+'</small></div>'+icon(allowed(i)?'pin':'lock',17),i,(i===id?'active ':'')+(i>3?'subStop':''))).join('');
- const action=!allowed(id)?'<p>'+(id===3?'完成一次发信':('完成'+areas[id>3?id-4:id-1].name+'的推理'))+'后开放。</p>':id===state.area?cta('guide','跟随目标'):cta('travel','前往'+a.name,id);
+ const action=!allowed(id)?'<p>'+(id===6?'获得回溯透镜':id===3?'完成一次发信':('完成'+areas[id>3?id-4:id-1].name+'的推理'))+'后开放。</p>':id===state.area?cta('guide','跟随目标'):cta('travel','前往'+a.name,id);
  return '<div class="mapBody"><div class="mapSheet"><canvas id="chart" width="720" height="440"></canvas><div class="keyLine"><i>▲</i> 当前位置　 <i>◆</i> 目标　 ● 线索</div></div><div class="stops">'+rows+action+'</div></div>'
 }
 let mannequin;
 function showModel(){
- const buttons=(rig?['待机','参考姿势','面部','行走']:['待机','行走']).map((s,i)=>markup('pose',s,!rig&&i?3:i)).join('');
- show('<div class="profile">'+dismiss()+'<div class="modelFrame"><div class="axisRing"></div><canvas id="doll" width="640" height="640" aria-label="凛的三维模型，可横向拖动旋转"></canvas><small>←　拖动旋转　→</small></div><article><small>FIELD UNIT　　 /　　 K–07</small><h2>凛　<span>RIN</span></h2><p>水务维护组的仿生巡检员。醒来时，左腿比时钟慢半拍。她记得怎么修一座城，却想不起是谁修好了她。</p><div class="spec"><b>执勤搭档</b>苔藓　/　辅助智能</div><div class="spec"><b>视觉组件</b>'+(has(0)?'回溯透镜　已接入':'等待校准')+'</div><div class="spec"><b>交班记录</b>'+(signed()?ledger[state.register]:'记录缺失')+'</div><div class="modes">'+buttons+'</div><div class="bottomRow">'+cta('close','返回现场')+markup('talk','询问苔藓','','plain')+'</div></article></div>','character');
+ const buttons=(rig?['待机','参考姿势','面部',...linClips.slice(1).map(c=>c[1])]:['待机','行走']).map((s,i)=>markup('pose',s,!rig&&i?3:i)).join('');
+ show('<div class="profile">'+dismiss()+'<div class="modelFrame"><div class="axisRing"></div><canvas id="doll" width="1080" height="1080" aria-label="凛的三维模型，可横向拖动旋转"></canvas><small>←　拖动旋转　→</small></div><article><small>FIELD UNIT　　 /　　 K–07</small><h2>凛　<span>RIN</span></h2><p>水务维护组的仿生巡检员。醒来时，左腿比时钟慢半拍。她记得怎么修一座城，却想不起是谁修好了她。</p><div class="spec"><b>执勤搭档</b>苔藓　/　辅助智能</div><div class="spec"><b>视觉组件</b>'+(has(0)?'回溯透镜　已接入':'等待校准')+'</div><div class="spec"><b>交班记录</b>'+(signed()?ledger[state.register]:'记录缺失')+'</div><div class="modes">'+buttons+'</div><div class="bottomRow">'+cta('close','返回现场')+markup('talk','询问苔藓','','plain')+'</div></article></div>','character');
  const c=$('doll');mannequin={yaw:Math.PI,pose:0,grab:false,tick:0};
  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);mannequin.grab=true;mannequin.start=e.clientX;mannequin.base=mannequin.yaw};
  c.onpointermove=e=>{if(mannequin.grab)mannequin.yaw=mannequin.base+(e.clientX-mannequin.start)*.013};
@@ -143,7 +143,7 @@ function showModel(){
  changePose(0)
 }
 function changePose(i){
- mannequin.pose=i;mannequin.tick=0;mannequin.yaw=Math.PI;
+ mannequin.startMs=performance.now();mannequin.pose=i;mannequin.tick=0;mannequin.yaw=Math.PI;
  for(const b of document.querySelectorAll('.modes button'))b.classList.toggle('current',Number(b.dataset.arg)===i);
  drawDoll(0)
 }
@@ -152,12 +152,14 @@ function drawDoll(ms){
  if(!a||!$('doll')||ms>0&&ms-a.tick<33)return;
  const c=$('doll').getContext('2d'),running=a.pose===3,t=a.pose===1?0:ms*.001;
  a.tick=ms;
- c.clearRect(0,0,640,640);
+ c.clearRect(0,0,1080,1080);
  if(rig){
-  rig.pose(t,t*7,running?1:0,a.yaw,0,0,0,1,[1,2,3,1][a.pose]);c.drawImage(rig.canvas,0,0)
+  const index=Math.max(0,a.pose-2),u=Math.max(0,ms-a.startMs)*.001/linClips[index][2];
+  const f=clipFrame(index,u%1);
+  rig.pose(a.pose<3?t:f.t,f.phase,f.walk,a.yaw,0,0,f.scan,1,[1,2,3][a.pose]||1,f.act);c.drawImage(rig.canvas,0,0)
  }else{
-  const col=running?[1,2,3,2][Math.floor(t*5)%4]:0,row=(Math.round(a.yaw*4/Math.PI)%8+8)%8;
-  c.drawImage(img.unit,432*col,432*row,432,432,-87,-87,814,814)
+  const col=running?1+Math.floor(t*9)%8:0,row=(Math.round(a.yaw*4/Math.PI)%8+8)%8;
+  c.drawImage(img.unit,324*col,324*row,324,324,-147,-147,1374,1374)
  }
  lastRigFrame=-1
 }

@@ -1,6 +1,6 @@
 'use strict';
 const saveKey='aftertrace.op2';
-const fresh=()=>({area:0,bag:[],seen:[],solved:[],opened:0,extras:[],ending:-1,received:[],audio:true,camera:0,fx:true,volume:.55,echoes:[],stations:[],epilogues:[],frequency:880,piped:false,pipes:[],register:-1,ambulance:false,dispatch:-1});
+const fresh=()=>({area:0,bag:[],seen:[],solved:[],opened:0,extras:[],ending:-1,received:[],audio:true,camera:0,fx:true,volume:.55,echoes:[],stations:[],epilogues:[],dolly:!matchMedia("(prefers-reduced-motion: reduce)").matches,frequency:880,piped:false,job:-1,letters:[-1,-1,-1],returnTo:0,balance:100,stamp:0,pipes:[],register:-1,ambulance:false,dispatch:-1});
 let state=fresh(),canSave=true;
 try{const saved=JSON.parse(localStorage.getItem(saveKey)??localStorage.getItem('aftertrace.op1'));if(saved&&areas[saved.area]&&Array.isArray(saved.bag))Object.assign(state,saved)}catch{canSave=false}
 if(state.ending>=0)state.opened=3;
@@ -35,7 +35,8 @@ function bounds(x,y){
   return {x,y:clamp(y,region().limit+Math.max(0,Math.abs(x-.5)-.23)*.242,.926)}
 }
 function setScene(id,restore=false){
-  dropInput();state.area=id;const [x,y]=region().spawn;
+  if(id===6&&state.area!==6)state.returnTo=state.area;
+  freezeEnd=coolEnd=-20;tilt=tension=0;hero.run=0;dropInput();state.area=id;const [x,y]=region().spawn;
   Object.assign(hero,restore&&state.pos?.area===id?bounds(state.pos.x,state.pos.y):{x,y});
   hero.yaw=id===1?.38:-.31;if(id<4)state.opened=Math.max(id,state.opened);
   ripples=[];scanStart=-30;near=null;energy=100;overheated=false;arrival=time;
@@ -50,6 +51,7 @@ function travel(id,after){
 function savePos(){state.pos={area:state.area,x:hero.x,y:hero.y};save();lastSave=time}
 function refresh(){
   const a=region(),z=state.area,[x,y,ax,ay,name]=a.extra;
+  if(inHall()){hallHUD();return}
   if(onShift()){sideRefresh();return}
   if(atHaven()){
     points=havenPoints();
@@ -67,6 +69,7 @@ function refresh(){
   updateHUD();placeMarkers();updatePrompt(true);
 }
 function objective(){
+  if(inHall())return carried()?'投递 · '+target.name:'查看未投递的信件';
   if(onShift())return (target.kind==='exit'?'前往':'调查')+target.name;
   if(atHaven())return state.stations.length===3?(state.epilogues.includes(state.ending)?'在长椅重温相遇':'赴约 · 去海边的长椅'):'接收夜班广播　'+state.stations.length+' / 3';
   if(done())return state.area===2?(state.ending<0?'在发信台做出决定':'发信台 · 可改选或前往海岸'):'前往'+areas[state.area+1].name;
@@ -79,10 +82,11 @@ function go(p){
   if(dist(hero,p)<.085){interact(p);return}
   hero.follow=p;hero.dest=bounds(p.x,p.y);music.cue('tap');
 }
-function interact(p){
+function performInteraction(p){
   if(!p||mode||busy)return;
   dropInput();hideToast();hero.yaw=p.kind==='gate'?0:hero.yaw;
   const i=state.area;
+  if(inHall()){hallUse(p);return}
   if(onShift()){sideUse(p);return}
   if(p.kind==='shift'){travel(i+4);return}
   if(atHaven()){interactHaven(p);return}
@@ -123,7 +127,8 @@ function walk(dt){
   let dx=(+!!(keys.d||keys.arrowright))-(+!!(keys.a||keys.arrowleft))+stick.x,
       dy=(+!!(keys.s||keys.arrowdown))-(+!!(keys.w||keys.arrowup))+stick.y;
   const boost=keys.shift&&!overheated;
-  const speed=(boost?.316:.217)*(.8+1.5*(hero.y-.56)),step=speed*dt;
+  hero.run=mix(hero.run||0,boost?1:0,Math.min(1,dt*7));
+  const speed=(carried()?1-letters[state.job].mass*.018:1)*(boost?.316:.217)*(.8+1.5*(hero.y-.56)),step=speed*dt;
   if(dx||dy)hero.dest=hero.follow=null;
   else if(hero.dest){
     dx=(hero.dest.x-hero.x)*1.32;dy=hero.dest.y-hero.y;
@@ -140,7 +145,7 @@ function walk(dt){
     const yaw=Math.atan2(-dx,-dy),err=yaw-hero.yaw;
     hero.yaw+=Math.atan2(Math.sin(err),Math.cos(err))*Math.min(1,dt*14);
     const prev=hero.stride;
-    hero.stride+=dt*(boost?12:9.4)*amp;
+    hero.stride+=dt*(boost?10:6.9)*amp;
     if(Math.floor(prev/Math.PI)!==Math.floor(hero.stride/Math.PI)){
       ripples.push({x:hero.x+.012*Math.sign(Math.cos(hero.stride)),y:hero.y,t:time});music.step();
     }

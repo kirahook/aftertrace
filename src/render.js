@@ -6,9 +6,13 @@ let lastRigFrame=-1;
 // Positions are saved in the shared walkable plane. The overhead plate has its
 // own vertical projection and inverse so switching cameras keeps the same route.
 const high=()=>state.camera===2;
-const projection=y=>high()?.245+(y-.56)*1.76:y;
-const unproject=y=>high()?.56+(y-.245)/1.76:y;
-const X=x=>cam.l+x*cam.w,rawY=y=>cam.t+y*cam.h,Y=y=>rawY(projection(y));
+const horizon=.535;
+const spread=(y)=>1/(1-(cam.bend||0)*Math.max(0,y-horizon));
+const projection=y=>high()?.245+(y-.56)*1.76:horizon+(y-horizon)*spread(y);
+const unproject=y=>high()?.56+(y-.245)/1.76:horizon+(y-horizon)/(1+(cam.bend||0)*Math.max(0,y-horizon));
+const X=(x,y=0)=>cam.l+((cam.ax||.5)+(x-(cam.ax||.5))*spread(y))*cam.w;
+const floorX=(px,y)=>cam.ax+((px-cam.l)/cam.w-cam.ax)/spread(y);
+const rawY=y=>cam.t+y*cam.h,Y=y=>rawY(projection(y));
 const sceneArt=()=>img[region().bg+(high()?'High':'')];
 const anchor=p=>high()?[p.x,p.y]:[p.ax??p.x,p.ay??p.y];
 const sparkleSeeds=Array.from({length:460},()=>[Math.random(),Math.random(),Math.random(),Math.random()]);
@@ -34,22 +38,47 @@ function resize(){
  viewScale=clamp(Math.min(W/1420,H/830),.74,1.5);
  initCompass();resetCamera();
 }
+// Model a forward dolly on the near plane while increasing the lens angle.
+// The skyline is at infinity. The walkable plane starts at the vanishing line.
 function cameraGoal(){
- const z=state.camera,ratio=W/H,pan=(mouse.x-.5),v=(mouse.y-.5);
- const zoom=[1.115,1.61,1][z]+(z!==2?Math.max(0,.8-hero.y)*.11:0);
- const w=Math.max(W,H*1.77778)*zoom,h=w/1.77778;
+ const z=state.camera,ratio=W/H,pan=mouse.x-.5,v=mouse.y-.5;
+ const nearEdge=Math.max(ease((Math.abs(hero.x-.5)-.19)/.218),ease((hero.y-.867)/.063));
+ const far=ease((.788-hero.y)/(.785-region().limit));
+ const amount=high()||!state.dolly?0:1-(1-nearEdge)*(1-far);
+ const base=z===1?34:48;
+ const fov=base+amount*(z===1?14:8.4);
+ const lens=Math.tan(base*Math.PI/360)/Math.tan(fov*Math.PI/360);
+ const zoom=high()?1:Math.max(1.005,(z===1?1.64:1.22)*lens);
+ const w=Math.max(W,H*16/9)*zoom,h=w*9/16;
+ const ax=clamp(hero.x,.11,.924);
+ const bend=amount*(z===1?.52:.4);
+ const py=high()?projection(hero.y):horizon+(hero.y-horizon)/(1-bend*(hero.y-horizon));
  const followX=clamp((w-W)/(.42*w),0,1),followY=clamp((h-H)/(.46*h),0,1);
  let left=W*.5-w*(.5+(hero.x-.49)*followX)-pan*w*.017;
- let top=H*.5-h*(.5+(hero.y-.794)*followY)-v*h*.014;
- if(z===1||ratio>2.08)top=H*.818-projection(hero.y)*h-v*h*.015;
- if(high())top=H*.5-h*(.5+(projection(hero.y)-.5)*followY);
- left=clamp(left,W-w,0);top=clamp(top,H-h,0);
- return {l:left,t:top,w,h};
+ let top=H*.5-h*(.5+(py-.793)*followY)-v*h*.014;
+ if(z===1||ratio>2.08)top=H*.818-py*h-v*h*.015;
+ if(high())top=H*.5-h*(.5+(py-.5)*followY);
+ left=clamp(left,W-w,0);
+ const bottom=high()?1:horizon+(1-horizon)/(1-bend*(1-horizon));
+ top=clamp(Math.min(top,H*.92-py*h),H-bottom*h+.01,0);
+ return {l:left,t:top,w,h,ax,bend,fov,lens,amount};
+}
+function drawPlate(){
+ const bg=sceneArt(),{w,h,l,t}=cam;
+ if(cam.bend<.001){ctx.drawImage(bg,l,t,w,h);return}
+ ctx.drawImage(bg,0,0,bg.width,bg.height*horizon,l,t,w,h*horizon+.6);
+ const n=120;
+ for(let i=0;i<n;i++){
+   const a=horizon+i*(1-horizon)/n,b=horizon+(i+1)*(1-horizon)/n;
+   const y=Y(a);if(y>H)break;
+   const q=(a+b)/2;
+   ctx.drawImage(bg,0,a*bg.height,bg.width,(b-a)*bg.height,X(0,q),y,w*spread(q),Y(b)-y+.72)
+ }
 }
 function resetCamera(){Object.assign(cam,cameraGoal())}
 function updateCamera(dt){
  const g=cameraGoal(),a=1-Math.exp(-dt*5.4);
- for(const k of ['l','t','w','h'])cam[k]=mix(cam[k],g[k],a);
+ for(const k of ['l','t','w','h','ax','bend','fov','lens','amount'])cam[k]=mix(cam[k],g[k],a);
 }
 function ellipse(x,y,w,h,color,line=1){
  ctx.beginPath();ctx.ellipse(x,y,Math.abs(w),Math.abs(h),0,0,TAU);
@@ -70,21 +99,21 @@ function puddles(t,z){
   if(z!==2){
     const len=.012+.041*c;
     ctx.globalAlpha=.34*amp;
-    ctx.drawImage(bg,x*w,y*h,w*len,1.65,X(x)+Math.sin(d*60+t*2.4)*3,rawY(y),cam.w*len,1.9);
+    ctx.drawImage(bg,x*w,y*h,w*len,1.65,X(x,y)+Math.sin(d*60+t*2.4)*3,high()?rawY(y):Y(y),cam.w*len,1.9);
     ctx.globalAlpha=1
   }
   if(z===1||i%26===0){
     ctx.globalAlpha=(z===1?.54:.19)*amp;
     const r=(4+20*b)*f;
-    ellipse(X(x),rawY(y),r,r*(high()?.59:.22),'#e4f8ff',.88);
+    ellipse(X(x,y),high()?rawY(y):Y(y),r,r*(high()?.59:.22),'#e4f8ff',.88);
     ctx.globalAlpha=1;
   }
-  if(z===0&&i%4===0){const m=Math.pow(amp,9);star(X(x),rawY(y),7*m,'#fffdd9',m*.93)}
+  if(z===0&&i%4===0){const m=Math.pow(amp,9);star(X(x,y),high()?rawY(y):Y(y),7*m,'#fffdd9',m*.93)}
  }
  for(const p of ripples){
    const f=t-p.t;ctx.globalAlpha=Math.max(0,(1-f)*.54);
-   ellipse(X(p.x),Y(p.y),cam.w*.03*f,cam.h*.013*f,'#e4ffe8',1.25);
-   if(f>.16)ellipse(X(p.x),Y(p.y),cam.w*.023*(f-.16),cam.h*.01*(f-.16),'#fff',1);
+   ellipse(X(p.x,p.y),Y(p.y),cam.w*.03*f,cam.h*.013*f,'#e4ffe8',1.25);
+   if(f>.16)ellipse(X(p.x,p.y),Y(p.y),cam.w*.023*(f-.16),cam.h*.01*(f-.16),'#fff',1);
    ctx.globalAlpha=1;
  }
  ripples=ripples.filter(p=>t-p.t<1);
@@ -186,7 +215,7 @@ function portal(t){
 function drawObjects(t){
  for(const p of points){
    if(p.kind!=='item')continue;
-   const x=X(p.x),y=Y(p.y),s=clamp((p.y-.3)*cam.h*.082,20,50);
+   const x=X(p.x,p.y),y=Y(p.y),s=clamp((p.y-.3)*cam.h*.082,20,50);
    glow(x,y,s,s*.32,'#0b1114',.88);
    ctx.drawImage(img.objects,p.id%3*418,Math.floor(p.id/3)*418,418,418,x-s*.5,y-s*.76,s,s*.85);
    const c=p===target?'#ffce58':'#ddfffc',a=.7+.27*Math.sin(p.id+t*2.67);
@@ -202,18 +231,18 @@ function drawObjects(t){
  }
 }
 function actors(t){
- const x=X(hero.x),y=Y(hero.y),z=state.area,depth=(hero.y-.56)/.32;
- const k=cam.h*(high()?.074+.019*depth:.103+.117*depth);
+ const x=X(hero.x,hero.y),y=Y(hero.y),z=state.area,depth=(hero.y-.56)/.32;
+ const k=cam.h*(high()?.074+.019*depth:mix(.103+.117*depth,state.camera===1?.173:.19,cam.amount)/cam.lens);
  const pitch=high()?.913:.097+(hero.y-.54)*.379;
- const scan=clamp(1.65-(t-scanStart)*1.79,0,1);
+ const scan=ease((t-scanStart)*5)*ease((1.43-t+scanStart)*2);
  const light=z===4?.55+.74*Math.exp(-(((hero.x-.41)*7)**2)):z===2?.8+lampIntensity(t)*.33:z===0?.78+.22*Math.sin(hero.x*35+hero.y*15):1;
  if(rig&&(firstDraw||t-lastRigFrame>1/(hero.moving>.01?59:30))){
-  rig.pose(t,hero.stride,hero.moving,hero.yaw,z,pitch,scan,light);lastRigFrame=t;firstDraw=false
+  rig.pose(t,hero.stride,hero.moving,hero.yaw,z,pitch,scan,light,0,fieldPose());lastRigFrame=t;firstDraw=false
  }
  const unit=rig?.canvas||img.unit,drone=rig?.bot||img.drone;
  const row=(Math.round(hero.yaw*4/Math.PI)%8+8)%8;
- const col=hero.moving<.34?0:[1,2,3,2][Math.floor(hero.stride*2/Math.PI)%4];
- const crop=rig?[0,0,640,640]:[col*432,row*432,432,432];
+ const col=(carried()?9:0)+(hero.moving<.34?0:1+Math.floor(hero.stride*4/Math.PI)%8);
+ const crop=rig?[0,0,rig.canvas.width,rig.canvas.height]:[col*324,row*324,324,324];
  const size=k*2.64,top=-(1.32+.94*Math.cos(pitch))*k;
  ctx.save();ctx.translate(x,y);
  // Project silhouette onto the ground and mirror it in wet pavement.
@@ -252,24 +281,24 @@ function actors(t){
  ctx.drawImage(drone,bx-.397*k,by-.397*k,.794*k,.794*k);
  if(scan>0&&target){
    ctx.save();ctx.globalAlpha=.55*scan;ctx.strokeStyle='#9efff2';ctx.lineWidth=1;
-   ctx.setLineDash([2,6]);ctx.beginPath();ctx.moveTo(bx,by+k*.2);ctx.lineTo(X(target.x),Y(target.y));ctx.stroke();ctx.restore();
+   ctx.setLineDash([2,6]);ctx.beginPath();ctx.moveTo(bx,by+k*.2);ctx.lineTo(X(target.x,target.y),Y(target.y));ctx.stroke();ctx.restore();
  }
 }
 function scanWave(t){
  const s=(t-scanStart)/1.52;
  if(s>0&&s<1){
    let r=(1-(1-s)**2)*cam.w*.91;
-   ctx.save();ctx.translate(X(hero.x),Y(hero.y));ctx.scale(1,.485);ctx.globalCompositeOperation='screen';
+   ctx.save();ctx.translate(X(hero.x,hero.y),Y(hero.y));ctx.scale(1,.485);ctx.globalCompositeOperation='screen';
    const grad=ctx.createRadialGradient(0,0,r*.64,0,0,r);
    grad.addColorStop(0,'#61fbea00');grad.addColorStop(.94,'#61fbea57');grad.addColorStop(1,'#d0fffbe6');
    ctx.globalAlpha=(1-s)*.82;ctx.fillStyle=grad;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.restore()
  }
- if(hero.dest){const a=hero.dest;ellipse(X(a.x),Y(a.y),14+Math.sin(6*t)*3,5,'#d8fff4',1.4)}
+ if(hero.dest){const a=hero.dest;ellipse(X(a.x,a.y),Y(a.y),14+Math.sin(6*t)*3,5,'#d8fff4',1.4)}
 }
 function paint(t,dt){
  updateCamera(dt);const z=state.area;
- ctx.drawImage(sceneArt(),cam.l,cam.t,cam.w,cam.h);
- puddles(t,z===5?1:z);portal(t);atmosphere(t,z);drawObjects(t);scanWave(t);actors(t);atmosphere(t,z,true);
+ drawPlate();
+ puddles(t,z===5?1:z);portal(t);atmosphere(t,z);paintHall(t);drawObjects(t);scanWave(t);actors(t);atmosphere(t,z,true);
  if(mode==='film')paintFilm();
  if(!mode){syncMarkers(t);if(t-epoch>.067){drawCompass();drawMap();epoch=t}}
 }
@@ -280,7 +309,7 @@ function buildCharts(p){
  p.noCanvas();p.noLoop();
  for(let z=0;z<areas.length;z++){
   const g=p.createGraphics(720,440);g.pixelDensity(1);p.randomSeed(951+z);p.noiseSeed(72);
-  g.background(['#26362f','#1a313e','#263135','#163846','#293b35','#182e42'][z]);
+  g.background(['#26362f','#1a313e','#263135','#163846','#293b35','#182e42','#453427'][z]);
   g.noStroke();
   for(let x=0;x<720;x+=5)for(let y=0;y<440;y+=5){
    let u=p.noise(x*.024,y*.024);
@@ -310,7 +339,12 @@ function buildCharts(p){
     g.rect(281,94,64,20);g.rect(490,91,73,36);
     g.fill('#415b42');g.rect(598,129,115,221);g.line(598,129,713,350);g.line(598,350,713,129);
   }else{
-    if(z===4){
+    if(z===6){
+     g.fill(stone);g.rect(76,85,570,347);g.stroke(edge);g.strokeWeight(5);
+     for(let x of [62,616])for(let y=0;y<381;y+=52){g.fill(wall);g.rect(x,y,41,32)}
+     g.noFill();for(const r of [42,75,97])g.circle(360,105,r);
+     g.fill('#b14a32');for(const x of [99,591])g.rect(x,170,31,31)
+    }else if(z===4){
      g.fill(stone);g.stroke(edge);g.rect(72,96,582,317,9);
      for(const x of [123,335,554]){g.strokeWeight(5);g.fill(wall);g.circle(x,62,154);g.noFill();g.circle(x,62,129)}
      g.strokeWeight(7);for(let y=220;y<420;y+=52)g.line(0,y,178,y);
@@ -339,7 +373,7 @@ function loc(a){return [a.x*720,90+(a.y-.525)*707]}
 function plot(c,z,miniature=false){
  const sc=miniature?1.31:1;
  c.drawImage(charts[z],0,0);c.lineJoin='round';
- const group=z===state.area?points:z>3?(allowed(z)?sidePoints(z):[]):items.filter(a=>a.zone===z&&!has(a.id));
+ const group=z===state.area?points:z===6?(allowed(z)?routePoints():[]):z>3?(allowed(z)?sidePoints(z):[]):items.filter(a=>a.zone===z&&!has(a.id));
  if(z===state.area){
   const [x,y]=loc(hero),[tx,ty]=loc(target);
   c.strokeStyle='#ffdc87';c.lineWidth=2.95*sc;c.setLineDash([6*sc,9*sc]);c.beginPath();c.moveTo(x,y);c.lineTo((tx+x)*.5,y*.48+ty*.52+18);c.lineTo(tx,ty);c.stroke();c.setLineDash([]);

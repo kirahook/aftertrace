@@ -41,8 +41,8 @@ const music=(()=>{
  }
  function tick(){
   if(!ac||!state.audio||ac.currentTime<clock)return;
-  rain.gain.setTargetAtTime(mode==='radio'?.026:[.012,.14,.021,.045,.038,.14][state.area],ac.currentTime,.8);
-  const root=[146.83,130.81,110,164.81,123.47,98][state.area],step=[0,7,12,14,19,16,7,11,4,7,14,19,12,7,0,2][notes++%16];
+  rain.gain.setTargetAtTime(mode==='radio'?.026:[.012,.14,.021,.045,.038,.14,.031][state.area],ac.currentTime,.8);
+  const root=[146.83,130.81,110,164.81,123.47,98,82.41][state.area],step=[0,7,12,14,19,16,7,11,4,7,14,19,12,7,0,2][notes++%16];
   tone(root*2**(step/12),4,.039);if(notes%3===1){tone(root/2,8,.061);tone(root*.751,7,.041)}
   clock=ac.currentTime+(mode==='film'?.96:1.94);
  }

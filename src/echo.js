@@ -23,6 +23,7 @@ const channelName=z=>(channels[z][0]/10).toFixed(1)+' MHz';
 const scope=$('scope');
 let lens=null;
 function openLens(){
+ if(inHall()){freeze();return}
  if(atHaven()){openRadio();return}
  if(!has(0)){say('先找到回溯透镜，把它装进视觉系统。');return}
  if(waitForArt([region().bg,region().bg+'Echo'],openLens))return;
@@ -31,6 +32,8 @@ function openLens(){
  lens={x:.5,y:.506,t:0,ping:-5,focus:-1,hold:-1,press:null,axis:{},signal:-1};
  scope.innerHTML='<div class="scopeTop"><div class="eyebrow">OPTICAL MEMORY　 /　'+region().memo+'</div><h2>'+icon('lens',27)+'　回溯视界</h2><span id="found"></span></div><button class="scopeExit" data-cmd="close">'+icon('close',25)+' 退出</button><div id="optics"><span id="fix"></span><div class="scopeActions">'+markup('pulse',icon('scan',19)+' 搜索信号　'+keycap('Q'))+markup('capture',icon('view',20)+' 记录回声　'+keycap('E'))+'</div></div><div id="transcript" hidden></div>';
  $('scope').querySelector('[data-cmd="capture"]').disabled=true;
+ const source=img[region().bg+'Echo'];
+ try{lens.photo=rig?.memoryPlate(source)||source}catch{lens.photo=source}
  lensCount();music.cue('portal')
 }
 function lensCount(){
@@ -53,7 +56,7 @@ function listen(id){
  if(!was){state.echoes.push(id);savePos();music.cue('find')}else music.cue('tap');
  lensCount();
  $('optics').hidden=true;const tile=$('transcript');tile.hidden=false;
- tile.innerHTML='<div><small>'+speaker+'</small><h3>'+title+'</h3><p>'+msg+'</p><strong>'+(z>3?(pairs(z)===2?(z===5?'已找到手泵的志愿者':'已查明备用供水路线'):'再找一段现场回声。'):pairs(z)===2?'夜班频道已定位　'+channelName(z):'再记录一段回声，拼出夜班频率。')+'</strong></div><div>'+markup('continueLens','继续观察','','plain')+markup('close','返回遗址','','primary')+'</div>'
+ tile.innerHTML='<div>'+avatar([0,1,2,3,4,5,0,0,5,4,2,3][id])+'<small>'+speaker+'</small><h3>'+title+'</h3><p>'+msg+'</p><strong>'+(z>3?(pairs(z)===2?(z===5?'已找到手泵的志愿者':'已查明备用供水路线'):'再找一段现场回声。'):pairs(z)===2?'夜班频道已定位　'+channelName(z):'再记录一段回声，拼出夜班频率。')+'</strong></div><div>'+markup('continueLens','继续观察','','plain')+markup('close','返回遗址','','primary')+'</div>'
 }
 function aim(e){
  if(!lens||lens.hold>=0)return;
@@ -116,7 +119,7 @@ function drawLens(dt){
  }
  s.t+=dt;
  const {w,h,l,top,x,y,r}=lensBounds(),z=state.area,hit=lensHit(),t=s.t,scanned=t-s.ping<4;
- const c=ctx,now=img[region().bg],then=img[region().bg+'Echo'];
+ const c=ctx,now=img[region().bg],then=lens.photo;
  c.save();
  c.drawImage(now,l,top,w,h);
  c.fillStyle='#03151d87';c.fillRect(0,0,W,H);
@@ -241,7 +244,7 @@ function receive(){
  if(!hasStation(i))state.stations.push(i);
  renderPresets();retune(f);savePos();refresh();music.cue('find');
  music.broadcast(i);
- $('incoming').innerHTML='<b>'+who+'　 /　 '+n+'</b><p>'+quote+'</p>';
+ $('incoming').innerHTML=avatar([0,3,5][i])+'<b>'+who+'　 /　 '+n+'</b><p>'+quote+'</p>';
  const row=document.querySelector('.receiver .bottomRow');
  row.innerHTML=markup('seek',icon('scan',19)+'　搜台　Q','','plain')+markup('receive','重听留言　E','','primary')+(state.stations.length===3?cta('guide','前往长椅'):'')
 }
@@ -286,7 +289,8 @@ function drawRadio(t){
 const finalReplies=[
  '“昨天收音机里有人念了十二个名字。头一回，播报员把我名字里的遥字念对了。”',
  '“我们收到了你的警告。有人提议再把门锁上。我说，先端杯水出来，让门口的人坐下。”',
- '“你连我的杯子都找回来了。列车进站时，我数了数，车上还多了一只红纸鹤。”'
+ '“你连我的杯子都找回来了。列车进站时，我数了数，车上还多了一只红纸鹤。”',
+ '“那张表上明明有十三个签名。五十七年了，你头一回没把自己擦掉。这杯水，算我给你补的夜班津贴。”'
 ];
 function reunion(){
  if(state.stations.length!==3||state.ending<0)return;
@@ -297,6 +301,7 @@ function reunion(){
   ['林遥','“他们问我，既然你早就不记得我了，为什么还要修你。我说，总得有人回去看看，把那一夜的事记准。”'],
   ['K-07','我接过她递来的水杯，把掌心的加热器调到四十度。五十七年前的维修单上，她也写过这个数。']
  ];
+ if(countMail())lines.push(['林遥',['','“那封信送到了。第一次收到你的签名，我才知道你醒了。”','“两个邮筒都响了。凛，还有一份等你自己签字。”','“你有地址了，就不必等着别人派你出门。”'+receipt()][countMail()]]);
  if(signed())lines.push(['林遥',state.register===0?'“广播念到第十三个名字的时候，我差一点跟着喊了声到。”':'“十三下铃，我数过。你还记得给自己也敲一下。”']);
  if(sent())lines.push(['周禾　·　月台广播',['“我每次去队尾解释，都把红伞带上。总有人忘带伞。”','“现在站在队尾抬起头，就知道今天能不能轮到自己了。”','“第一天按泵，我连茶杯都端不起来。第二天替我的人带了根吸管。”'][state.dispatch]]);
  if([0,1,2].every(i=>pairs(i)===2))lines.push(['苔藓　·　恢复的私信','“备用线上一直有电，苔藓。你听见凛，就告诉她，下了班不用立刻回来。带她去看看海。”']);
@@ -323,7 +328,7 @@ function nextLine(){
 function showLogs(z){
  const entries=[2*z,2*z+1].map(id=>{
    const [,,title,who,note]=witnesses[id];
-   return heard(id)?'<article><small>'+who+'</small><h3>'+title+'</h3><p>'+note+'</p></article>':'<article class="unheard">'+icon('lens',21)+'　尚未记录　 /　 '+['左侧','右侧','左侧','右侧','中央','右侧',null,null,'左侧','右侧','左侧','右侧'][id]+'的信号</article>'
+   return heard(id)?'<article>'+avatar([0,1,2,3,4,5,0,0,5,4,2,3][id])+'<small>'+who+'</small><h3>'+title+'</h3><p>'+note+'</p></article>':'<article class="unheard">'+icon('lens',21)+'　尚未记录　 /　 '+['左侧','右侧','左侧','右侧','中央','右侧',null,null,'左侧','右侧','左侧','右侧'][id]+'的信号</article>'
  }).join('');
  show('<div class="inquiry logbook">'+dismiss()+'<div class="eyebrow">回声档案　 /　 '+areas[z].name+'　　 '+pairs(z)+' / 2</div><h2>'+(z>3?areas[z].title:pairs(z)===2?channels[z][1]+'　·　'+channelName(z):'未辨明的频道')+'</h2>'+entries+'<div class="bottomRow">'+cta('findEcho',z===state.area?'打开回溯视界':'前往'+areas[z].name,z)+markup('tree','返回记忆树',z>3?z-4:z,'plain')+'</div></div>','logs')
 }

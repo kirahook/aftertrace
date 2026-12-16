@@ -474,3 +474,53 @@ button:disabled{opacity:.52;cursor:default}
  .power{width:116px}
 }
 
+
+/* The night mail service and recovered witnesses */
+#post{font-size:13px;color:#fff0d4;letter-spacing:.09em;padding:6px 13px 6px 8px;border-left:2px solid var(--gold);background:linear-gradient(90deg,#0a181fba,#0a181f16)}
+#post span{color:var(--gold);font-size:17px}
+#post:hover{background:#0a191faa}
+#gauge{font-size:13px;letter-spacing:.1em;position:relative;width:215px;background:linear-gradient(105deg,#091d23bd,#0a171cd1);padding:9px 12px;margin-top:7px}
+#gauge div{height:3px;background:#ffffff29;margin:6px 0}
+#level{display:block;transform-origin:left;height:100%;background:var(--jade)}
+.danger #level{background:#ff6544}
+#stasis{width:100%;text-align:left;color:var(--gold);padding:3px 0}
+.actorPic{display:block;flex:none;width:80px;aspect-ratio:1;background-size:300% 200%;background-repeat:no-repeat;border:1px solid #ffedb556;box-shadow:0 3px 17px #0002}
+.logbook article,#incoming{display:flow-root}
+:is(.logbook,#incoming,#transcript) .actorPic{float:left;margin:0 18px 4px 0;width:clamp(68px,8vw,115px)}
+#incoming .actorPic{width:66px}
+#overlay .postBoard,#overlay .manifest,#overlay .receipts{width:min(710px,94vw);background:linear-gradient(113deg,#13272af7,#112028f7 55%,#252521f6)}
+#overlay .job{display:flex;align-items:center;width:100%;padding:10px;gap:18px;text-align:left;border:1px solid var(--line);margin:10px 0;transition:.25s}
+#overlay .job:hover{border-color:var(--gold);background:#ebd48616}
+#overlay .job small{margin:0 0 3px}
+.job b{font-weight:500;letter-spacing:.14em;font-size:18px}
+.job .actorPic{width:64px}
+.job em{font:13px var(--mono);color:var(--jade);margin-left:auto}
+.job.locked{opacity:.58}
+.postBoard .bottomRow,.manifest .bottomRow{margin-top:24px}
+.portraitTitle{display:flex;align-items:center;gap:20px}
+#overlay .portraitTitle small{margin-bottom:1px}
+.receipts section{margin:17px 0 21px;border-left:1px solid var(--gold);padding-left:14px}
+.fork{display:grid;grid-template-columns:1fr 1fr;font-size:13px;gap:15px;margin:6px 0;color:#afbfbe}
+.fork .chosen{color:var(--gold)}
+#overlay .receipts p{font-size:13px;margin:6px 0}
+#overlay .modes{gap:5px;margin:12px 0 18px}
+.modes button{font-size:12px;padding:7px 10px}
+#doll{max-width:none}
+@media(max-width:690px),(max-height:535px){
+ #gauge{width:155px;padding:5px 7px;margin-top:2px;font-size:11px;letter-spacing:.02em}
+ #gauge div{margin:3px 0}
+ #post{font-size:11px;padding:2px 5px}
+ .actorPic,.job .actorPic{width:46px}
+ #overlay .job{gap:9px;padding:7px}
+ #overlay .job small{font-size:10px}
+ .job em{max-width:76px;font:11px/1.4 var(--mono)}
+ .job b{font-size:14px}
+ :is(.logbook,#incoming,#transcript) .actorPic{width:56px;margin-right:12px}
+ .modes button{padding:6px 7px}
+ .stops button:not(.primary){padding:6px 12px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #gauge{position:absolute;left:190px;top:9px}
+ .profile .modelFrame{position:sticky;height:90vh;top:0}
+}
+

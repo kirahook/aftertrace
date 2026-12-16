@@ -1,7 +1,7 @@
 'use strict';
 let ready=false,drag=null,dragged=false;
 function cmd(name,arg){
- if(!ready||busy)return;
+ if(!ready||busy||mode==='gesture')return;
  music.sound();
  if(mode==='lens'){lensCmd(name);return}
  if(mode==='film'){
@@ -17,6 +17,13 @@ function cmd(name,arg){
  switch(name){
   case 'close':closeUI();music.cue('tap');break;
   case 'talk':talk();break;
+  case 'orders':board();break;
+  case 'accept':accept(i);break;
+  case 'letter':letter(i);break;
+  case 'freeze':freeze();break;
+  case 'trail':trail();break;
+  case 'seal':seal(i);break;
+  case 'returnJob':state.job=-1;state.stamp=0;state.balance=100;save();refresh();board();break;
   case 'character':showModel();break;
   case 'pose':changePose(i);break;
   case 'rotate':
@@ -60,6 +67,7 @@ function cmd(name,arg){
   case 'decide':decision();break;
   case 'ending':finish(i);break;
   case 'audio':state.audio=!state.audio;music.apply();music.cue('tap');save();openMenu('settings');break;
+  case 'dolly':state.dolly=!state.dolly;resetCamera();firstDraw=true;save();openMenu('settings');break;
   case 'effects':state.fx=!state.fx;save();openMenu('settings');break;
   case 'full':
    (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.catch(()=>say('此窗口不支持全屏'));
@@ -97,7 +105,7 @@ document.addEventListener('keydown',e=>{
  if(mode){
   if(k==='escape'){cmd('close');return}
   if(k==='enter'&&e.target.matches('button'))return;
-  if(['1','2','3'].includes(k)&&['question','decision'].includes(mode)){document.querySelectorAll('.options button')[+k-1]?.click();return}
+  if(['1','2','3','4'].includes(k)&&['question','decision'].includes(mode)){document.querySelectorAll('.options button')[+k-1]?.click();return}
   if(['b','t','m'].includes(k)&&['bag','tree','map','settings'].includes(mode))cmd(keyMap[k]);
   if(['e','enter',' '].includes(k)&&['item','result','extra','terminal','talk','end'].includes(mode))document.querySelector('#overlay .primary')?.click();
   return
@@ -131,8 +139,8 @@ document.addEventListener('pointermove',e=>{
 function pointerEnd(e){
  if(!drag||drag.id!==e.pointerId)return;
  if(e.type==='pointerup'&&!dragged&&!mode&&!busy){
-  const x=(e.clientX-cam.l)/cam.w,y=unproject((e.clientY-cam.t)/cam.h),p=!high()&&region().portal;
-  let hit=points.find(a=>{const [u,v]=anchor(a);return Math.hypot(X(u)-e.clientX,Y(v)-e.clientY)<Math.max(28,H*.052)});
+  const y=unproject((e.clientY-cam.t)/cam.h),x=floorX(e.clientX,y),p=!high()&&region().portal;
+  let hit=points.find(a=>{const [u,v]=anchor(a);return Math.hypot(X(u,v)-e.clientX,Y(v)-e.clientY)<Math.max(28,H*.052)});
   if(p&&Math.hypot((x-p[0])/p[2],(y-p[1])/p[3])<=1.23)hit=points.find(a=>a.kind==='gate');
   if(hit)go(hit);
   else{hero.follow=null;hero.dest=bounds(x,y)}
@@ -144,10 +152,10 @@ let prev=0;
 function frame(ms){
  const dt=clamp((ms-prev)*.001,0,.052);prev=ms;
  if(!document.hidden){
-  if(!mode&&!busy){time+=dt;walk(dt)}
+  if(!mode&&!busy){time+=dt;walk(dt);if(!mode)tickPost(dt)}else if(mode==='gesture'){time+=dt;updateGesture(dt)}
   if(mode==='film'&&roll&&!roll.paused){roll.t+=dt;if(roll.t>=17.5)stopFilm()}
   if(mode==='lens')drawLens(dt);
-  else if(!mode||mode==='film'||busy||firstDraw)paint(time,dt);
+  else if(!mode||mode==='gesture'||mode==='film'||busy||firstDraw)paint(time,dt);
   if(mode==='character')drawDoll(ms);
   if(mode==='radio')drawRadio(state.fx?ms*.001:0);
   music.tick();
@@ -190,13 +198,13 @@ async function prefetchArt(files){
  await Promise.all([worker(),worker()])
 }
 async function start(){
- const files=['atrium','rain','vault','objects','past1','past2','atriumHigh','rainHigh','vaultHigh','atriumEcho','rainEcho','vaultEcho','haven','havenHigh','reunion','pump','pumpHigh','pumpEcho','clinic','clinicHigh','clinicEcho'];
+ const files=['atrium','rain','vault','objects','past1','past2','atriumHigh','rainHigh','vaultHigh','atriumEcho','rainEcho','vaultEcho','haven','havenHigh','reunion','pump','pumpHigh','pumpEcho','clinic','clinicHigh','clinicEcho','portraits','hall','hallHigh'];
  const generated=new Promise((resolve,reject)=>{new p5(p=>{p.setup=()=>{try{buildCharts(p);resolve()}catch(err){reject(err)}}})});
  try{rig=makeRig()}catch(e){console.warn('WebGL unavailable',e)}
  if(!rig)files.push('unit','drone');
  const initial=location.protocol.startsWith('http')&&!window.packagedArt?
    [region().bg+(high()?'High':''),'objects',...(!rig?['unit','drone']:[])]:files;
- await Promise.all([generated,...initial.map(k=>loadImage(k))]);
+ await Promise.all([generated,weave.decode(),...initial.map(k=>loadImage(k))]);
  resize();setScene(state.area,true);paint(0,0);ready=true;
  $('loading').classList.add('loaded');requestAnimationFrame(frame);
  if(initial!==files)prefetchArt(files);

@@ -6,8 +6,8 @@
 <link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css">
 <script defer src="vendor/three.min.js"></script><script defer src="vendor/RoundedBoxGeometry.js"></script>
 <script defer src="vendor/p5.min.js"></script>
-<script defer src="src/portrait.js"></script><script defer src="src/lin.js"></script><script defer src="src/rig.js"></script><script defer src="src/data.js"></script>
-<script defer src="src/audio.js"></script><script defer src="src/shift.js"></script><script defer src="src/game.js"></script>
+<script defer src="src/portrait.js"></script><script defer src="src/weave.js"></script><script defer src="src/lin.js"></script><script defer src="src/rig.js"></script><script defer src="src/data.js"></script>
+<script defer src="src/audio.js"></script><script defer src="src/shift.js"></script><script defer src="src/post.js"></script><script defer src="src/game.js"></script>
 <script defer src="src/render.js"></script><script defer src="src/ui.js"></script>
 <script defer src="src/echo.js"></script><script defer src="src/main.js"></script>
 </head>
@@ -19,6 +19,8 @@
   <header id="sector">
     <div class="sectorHeading"><img src="assets/mark.svg" alt=""><div><h1 id="location"></h1><small id="english"></small></div></div>
     <button id="quest" data-cmd="guide" aria-label="追踪目标"><span id="questMark"></span><span><strong id="chapter"></strong><span id="task"></span></span></button>
+    <button data-cmd="orders" id="post" hidden></button>
+    <div id="gauge" hidden><span id="loadName"></span><div><i id="level"></i></div><button id="stasis" data-cmd="freeze"></button></div>
   </header>
   <div id="heading"><canvas id="compass"></canvas></div>
   <div id="corner">
