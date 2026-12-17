@@ -27,7 +27,7 @@ function openLens(){
  if(atHaven()){openRadio();return}
  if(!has(0)){say('先找到回溯透镜，把它装进视觉系统。');return}
  if(waitForArt([region().bg,region().bg+'Echo'],openLens))return;
- closeUI();hideToast();dropInput();
+ passage('time');closeUI();hideToast();dropInput();
  mode='lens';$('stage').classList.add('watching');scope.hidden=false;
  lens={x:.5,y:.506,t:0,ping:-5,focus:-1,hold:-1,press:null,axis:{},signal:-1};
  scope.innerHTML='<div class="scopeTop"><div class="eyebrow">OPTICAL MEMORY　 /　'+region().memo+'</div><h2>'+icon('lens',27)+'　回溯视界</h2><span id="found"></span></div><button class="scopeExit" data-cmd="close">'+icon('close',25)+' 退出</button><div id="optics"><span id="fix"></span><div class="scopeActions">'+markup('pulse',icon('scan',19)+' 搜索信号　'+keycap('Q'))+markup('capture',icon('view',20)+' 记录回声　'+keycap('E'))+'</div></div><div id="transcript" hidden></div>';
@@ -40,6 +40,7 @@ function lensCount(){
  $('found').textContent=region().name+'　/　已记录 '+pairs(state.area)+' / 2';
 }
 function exitLens(){
+ passage('time',lens?.x??.5,lens?.y??.5);
  lens=null;scope.replaceChildren();scope.hidden=true;mode='';$('stage').classList.remove('watching');
  firstDraw=true;dropInput();resetCamera();refresh();paint(time,0)
 }
@@ -301,6 +302,8 @@ function reunion(){
   ['林遥','“他们问我，既然你早就不记得我了，为什么还要修你。我说，总得有人回去看看，把那一夜的事记准。”'],
   ['K-07','我接过她递来的水杯，把掌心的加热器调到四十度。五十七年前的维修单上，她也写过这个数。']
  ];
+ if(state.line?.finish>=0)lines.push(['林遥　·　旧线来电',state.line.finish?'“钟面上那两把钥匙，我收到一把。另一把，我送去了住户会。”':'“今天有人按了停机键。第一次，他下班时还领到了全额工钱。”']);
+ if(state.line?.rings?.length===5)lines.push(['苔藓','“五份工时都签收了，凛。今天你也可以休息了。”']);
  if(countMail())lines.push(['林遥',['','“那封信送到了。第一次收到你的签名，我才知道你醒了。”','“两个邮筒都响了。凛，还有一份等你自己签字。”','“你有地址了，就不必等着别人派你出门。”'+receipt()][countMail()]]);
  if(signed())lines.push(['林遥',state.register===0?'“广播念到第十三个名字的时候，我差一点跟着喊了声到。”':'“十三下铃，我数过。你还记得给自己也敲一下。”']);
  if(sent())lines.push(['周禾　·　月台广播',['“我每次去队尾解释，都把红伞带上。总有人忘带伞。”','“现在站在队尾抬起头，就知道今天能不能轮到自己了。”','“第一天按泵，我连茶杯都端不起来。第二天替我的人带了根吸管。”'][state.dispatch]]);

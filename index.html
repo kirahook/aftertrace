@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#111c1e"><title>余迹 · AFTERTRACE — 七号线的回声</title>
+<meta name="theme-color" content="#111c1e"><title>余迹 · AFTERTRACE — 停在明天之前</title>
 <script>
 (() => {
   // Register before any dependency, so the user can recover even if main.js is missing.
@@ -32,13 +32,14 @@
   });
 })();
 </script>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css?v=41">
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css?v=5">
 <script defer src="vendor/three.min.js"></script><script defer src="vendor/RoundedBoxGeometry.js"></script>
 <script defer src="vendor/p5.min.js"></script>
-<script defer src="src/portrait.js"></script><script defer src="src/weave.js"></script><script defer src="src/lin.js"></script><script defer src="src/rig.js?v=41"></script><script defer src="src/data.js"></script>
-<script defer src="src/audio.js"></script><script defer src="src/shift.js"></script><script defer src="src/post.js?v=41"></script><script defer src="src/game.js?v=41"></script>
-<script defer src="src/render.js?v=41"></script><script defer src="src/ui.js"></script>
-<script defer src="src/echo.js"></script><script defer src="src/main.js?v=41"></script>
+<script defer src="src/portrait.js"></script><script defer src="src/weave.js"></script><script defer src="src/lin.js?v=5"></script><script defer src="src/rig.js?v=5"></script><script defer src="src/data.js"></script>
+<script defer src="src/audio.js"></script><script defer src="src/shift.js?v=5"></script><script defer src="src/post.js?v=5"></script><script defer src="src/game.js?v=5"></script>
+<script defer src="src/render.js?v=5"></script><script defer src="src/ui.js?v=5"></script>
+<script defer src="src/echo.js?v=5"></script><script defer src="src/rail.js?v=5"></script><script defer src="src/parts.js?v=5"></script>
+<script defer src="src/effects.js?v=5"></script><script defer src="src/stage.js?v=5"></script><script defer src="src/main.js?v=5"></script>
 </head>
 <body>
 <main id="stage">
@@ -49,6 +50,7 @@
     <div class="sectorHeading"><img src="assets/mark.svg" alt=""><div><h1 id="location"></h1><small id="english"></small></div></div>
     <button id="quest" data-cmd="guide" aria-label="追踪目标"><span id="questMark"></span><span><strong id="chapter"></strong><span id="task"></span></span></button>
     <button data-cmd="orders" id="post" hidden></button>
+    <button id="oldLine" data-cmd="railMap">◇　七号旧线　<kbd>J</kbd></button>
     <div id="gauge" hidden><span id="loadName"></span><div><i id="level"></i></div><button id="stasis" data-cmd="freeze"></button></div>
   </header>
   <div id="heading"><canvas id="compass"></canvas></div>
@@ -68,6 +70,15 @@
   <button id="use" hidden></button>
   <div id="pad" hidden><span></span></div>
 </section>
+<section id="strata">
+ <div class="railTop"><small id="lineIndex"></small><h1 id="lineName"></h1><button data-cmd="railGoal">◇　<span id="lineTask"></span></button></div>
+ <div class="railMap"><button data-cmd="railMap">旧线地图　<kbd>M</kbd></button><small id="lineEra"></small></div>
+ <div class="railBar"><div id="lineTrail"></div><b id="lineCursor"></b></div>
+ <div id="linePins"></div>
+ <button data-cmd="railBook" class="railKit"><span id="lineForm"></span>　<kbd>B</kbd></button>
+ <nav class="railTools"><button data-cmd="railScan">扫描 <kbd>Q</kbd></button><button data-cmd="railPhase"><span id="linePhase"></span> <kbd>R</kbd></button><button data-cmd="railFly"><span id="flyAction"></span> <kbd>空格</kbd></button><button data-cmd="railUse"><span id="railAction"></span> <kbd>E</kbd></button></nav>
+</section>
+<canvas id="crossing" hidden></canvas>
 <div id="toast" role="status"></div>
 <div id="film" hidden></div>
 <section id="scope" hidden aria-label="回溯视界"></section>

@@ -235,7 +235,14 @@ function portal(t){
 }
 function drawObjects(t){
  for(const p of points){
-   if(p.kind!=='item')continue;
+   if(p.kind==='oldLine'){
+     const x=X(p.x),y=Y(p.y),s=clamp(groundScale(p.y)*.31,22,78),part=component(p.id);
+     glow(x,y,s*.73,s*.2,'#101918',.83);
+     if(part)ctx.drawImage(part,x-s*.6,y-s*.82,s*1.2,s*.94);
+     else if(img.parts)ctx.drawImage(img.parts,p.id%5*250,Math.floor(p.id/5)*195,250,195,x-s*.6,y-s*.82,s*1.2,s*.94);
+     glow(x,y-s*.33,s*.78,s*.72,'#73ffea',.24+.11*Math.sin(t*3));continue
+   }
+   if(p.kind!=='item'||gesture?.p===p&&gesture.elapsed>.655)continue;
    const x=X(p.x),y=Y(p.y),s=clamp(groundScale(p.y)*(high()?.27:.185),13*viewScale,52*viewScale);
    glow(x,y,s,s*.32,'#0b1114',.88);
    ctx.drawImage(img.objects,p.id%3*418,Math.floor(p.id/3)*418,418,418,x-s*.5,y-s*.76,s,s*.85);
@@ -265,7 +272,8 @@ function actors(t){
  const col=(carried()?9:0)+(hero.moving<.34?0:1+Math.floor(hero.stride*4/Math.PI)%8);
  const topView=high()&&!rig&&unit.naturalHeight>2592;
  const frame=topView?162:324;
- const crop=rig?[0,0,rig.canvas.width,rig.canvas.height]:[col*frame,row*frame+(topView?2592:0),frame,frame];
+ const normal=[col*frame,row*frame+(topView?2592:0),frame,frame];
+ const crop=rig?[0,0,rig.canvas.width,rig.canvas.height]:topView||carried()?normal:fallbackFrame(row,hero.stride,fieldPose(),normal);
  const anchorY=rig?rig.footOffset:topView?.94*Math.cos(.857)*15/(15+.94*Math.sin(.857)):.94;
  const size=k*2.64,top=-(1.32+anchorY)*k;
  ctx.save();ctx.translate(x,y);
@@ -312,10 +320,17 @@ function actors(t){
  }
  glow(bx,y,assistant*.278,assistant*.05,'#192327',.42);
  glow(bx,by+assistant*.176,assistant*.094,assistant*.126,'#44fff8',.72);
- ctx.drawImage(drone,bx-.397*assistant,by-.397*assistant,.794*assistant,.794*assistant);
+ drawCompanion(drone,bx,by,.794*assistant,t,railLevel(),0);
  // Moss crosses behind the operator. Keep the silhouette in front even
  // when there isn't room above the head on an ultrawide display.
  ctx.drawImage(unit,...crop,x-size/2,y+top,size,size);
+ if(gesture?.p.kind==='item'&&gesture.elapsed>.655){
+  const p=gesture.p,u=ease((gesture.elapsed-.655)/.186),s=clamp(groundScale(p.y)*.185,13*viewScale,52*viewScale);
+  const [gx,gy]=rig?rig.palm():[0,-.16-.6*(1-gather(gesture.elapsed/1.45))];
+  const px=mix(X(p.x),x+k*gx,u),py=mix(Y(p.y)-s*.33,y+k*gy,u);
+  const size=s*(1-u*.3);glow(px,py,s,s,'#ffe496',.6);
+  ctx.drawImage(img.objects,p.id%3*418,Math.floor(p.id/3)*418,418,418,px-size*.5,py-size*.49,size,size)
+ }
  const crown=y-k*1.88*Math.cos(pitch);
  $('corner').classList.toggle('clearView',x+k*.23>W-Math.min(.24*W,.35*H)&&crown<.35*H);
  $('sector').classList.toggle('clearView',x-k*.23<Math.min(.32*W,260)&&crown<.34*H);
@@ -337,7 +352,7 @@ function scanWave(t){
 }
 function paint(t,dt){
  updateCamera(dt);const z=state.area;
- drawPlate();
+ drawPlate();layers(t,z,hero.x-.5);
  puddles(t,z===5?1:z);portal(t);atmosphere(t,z);paintHall(t);drawObjects(t);scanWave(t);actors(t);atmosphere(t,z,true);
  if(mode==='film')paintFilm();
  if(!mode){syncMarkers(t);if(t-epoch>.067){drawCompass();drawMap();epoch=t}}

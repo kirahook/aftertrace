@@ -534,3 +534,77 @@ button:disabled{opacity:.52;cursor:default}
 #corner.clearView:not(:hover,:focus-within){opacity:.17}
 #sector.clearView:not(:hover,:focus-within){opacity:.46}
 @media (prefers-reduced-motion:reduce){#corner,#sector{transition:none}}
+
+/* Old line viewport and field journal */
+#crossing{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+#oldLine{display:block;margin-top:12px;letter-spacing:.1em;font-size:14px;color:#d0fff7;padding:5px 12px;background:linear-gradient(100deg,#0a2128a8,transparent)}
+#strata,.onLine #hud{display:none}
+.onLine #strata{display:block;position:absolute;inset:0;pointer-events:none;text-shadow:0 1px 5px #061513,0 1px 14px #061513;transition:opacity .24s}
+.onLine.inUI #strata{opacity:0;visibility:hidden}
+#strata button{pointer-events:auto;text-shadow:inherit;font-size:14px}
+#strata small,.linePanel>small,.fluidCard>small{font:11px var(--mono);letter-spacing:.14em;color:var(--jade)}
+#strata.old small{color:#ffdb97}
+.lineLink{font-size:13px;color:var(--jade);margin-left:14px;white-space:nowrap}
+.railTop,.railMap,.railKit,.railTools{position:absolute;z-index:2}
+.railTop{top:var(--vert);left:var(--edge)}
+.railTop h1{font:600 clamp(24px,2.1vw,40px) var(--serif);margin:3px 0 12px;letter-spacing:.13em}
+.railTop button{color:var(--gold)}
+.railMap{right:var(--edge);top:var(--vert);display:grid;text-align:right;gap:7px}
+.railMap button{text-align:right}
+.railBar{position:absolute;width:min(31vw,540px);top:7%;left:50%;transform:translateX(-50%);height:1px;background:linear-gradient(90deg,transparent,#fff9 15% 85%,transparent)}
+.railBar i,.railBar b{position:absolute;top:-2px;width:5px;height:5px;transform:rotate(45deg);background:#fffbdfb0;box-shadow:0 0 3px #10222b}
+.railBar .live{background:var(--gold);box-shadow:0 0 8px #ffa108}
+.railBar b{top:-5px;border:1px solid #112822;width:10px;height:10px;background:#a3ffef}
+.railKit{left:var(--edge);bottom:var(--vert);border-left:2px solid var(--jade);padding:4px 12px}
+.railTools{bottom:var(--vert);right:var(--edge);display:flex;gap:25px;align-items:center}
+.railTools button{padding:9px 0}
+.railTools button:last-child{padding:9px 16px;background:#112529a8;border:1px solid #ffec9f99;min-width:135px;text-align:center;color:#fff2c4}
+#linePins button{position:absolute;transform:translate(-50%,-50%);min-width:42px;min-height:45px;display:grid;justify-items:center;align-content:center}
+#linePins button b{display:block;width:13px;height:13px;border:1px solid currentColor;transform:rotate(45deg);box-shadow:0 0 8px #09161e,inset 0 0 4px #09161e;background:#10242966}
+#linePins button b:after{content:"";display:block;background:currentColor;width:5px;height:5px;margin:3px}
+#linePins .gold{color:var(--gold)}
+#linePins button span{position:absolute;bottom:88%;text-align:center;white-space:nowrap;font-size:12px;padding:3px 12px;background:linear-gradient(90deg,transparent,#11262ca8 16% 84%,transparent);opacity:0}
+#linePins button:is(.gold,:hover) span{opacity:1}
+.linePanel,.fluidCard{width:min(92vw,640px);max-height:90vh;overflow:auto;position:relative;background:linear-gradient(118deg,#1b3539f7,#0b191ef7);border:1px solid #b1ede045;padding:clamp(20px,3vw,42px);box-shadow:0 35px 90px #08131552;scrollbar-width:thin;touch-action:pan-y}
+.linePanel h2,.fluidCard h2{font:600 clamp(24px,2.2vw,42px) var(--serif);letter-spacing:.09em;margin:7px 0 13px}
+.linePanel p,.fluidCard p{font-size:15px;color:#e1ede6;line-height:1.88;margin-bottom:12px}
+.lineStops button{width:100%;padding:11px 14px;display:grid;grid-template-columns:45px 1fr auto;align-items:center;border-bottom:1px solid #c2dec32b}
+.lineStops button span small{display:block;color:inherit;opacity:.72;font:11px var(--mono);margin-top:4px}
+.lineStops button small,.lineStops em{font:12px var(--mono);font-style:normal}
+.lineStops button:disabled{opacity:.44;cursor:default}
+.linePanel .here,.lineStops button:not(:disabled):hover{color:#ffdf96;background:#a6eddb15}
+.linePanel .bottomRow,.fluidCard .bottomRow{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin:20px 0 4px}
+.linePanel .bottomRow{justify-content:space-between}
+.linePanel strong{font-size:14px;color:var(--gold)}
+.linePanel canvas{display:block;width:min(100%,340px);max-height:29vh;object-fit:contain;touch-action:none;cursor:grab;margin:auto;background:radial-gradient(ellipse,#7ecbcc23,transparent 68%)}
+.catalog{width:min(94vw,780px)}
+.catalogGrid{display:grid;grid-template-columns:.9fr 1fr;align-items:center;gap:28px;margin-bottom:15px}
+.rack{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+.rack button{font-size:13px;padding:13px 6px;text-align:center;border:1px solid #bde3ed26}
+.catalog details{padding:8px 0;border-top:1px solid #fff3}
+.catalog summary{cursor:pointer;color:var(--jade)}
+#overlay.teaching{background:linear-gradient(0deg,#05141eaa,transparent 72%);backdrop-filter:none;align-items:flex-end;justify-content:flex-end}
+.fluidCard{width:min(590px,52vw);border-left:2px solid var(--gold)}
+.fluidCard h2 span{font:14px var(--mono);color:var(--gold);letter-spacing:.05em}
+.fluidCard .bottomRow{margin:12px 0}
+.fluidCard button:not(.primary){padding:9px 14px;border:1px solid #b6dec952;color:var(--gold)}
+.fluidCard button:hover{border-color:var(--jade)}
+@media(max-width:780px),(max-height:550px){
+ .railBar{top:22px;width:25vw}.railTools{gap:10px}.railTools button:last-child{min-width:86px;padding:6px 9px}
+ #strata kbd,#oldLine kbd{display:none}
+ #strata small,.linePanel>small,.fluidCard>small{font-size:9px}
+ #strata button,#oldLine,.lineLink{font-size:12px}
+ .railTop h1{font-size:21px;margin:2px 0}.railKit{padding:0 7px}
+ .fluidCard{width:min(96vw,500px);padding:16px 20px}
+ .fluidCard h2,.linePanel h2{font-size:21px}.fluidCard p,.linePanel p{font-size:14px;line-height:1.65}
+ .lineStops button{padding:9px 4px;grid-template-columns:28px 1fr auto}
+ .linePanel .bottomRow,.fluidCard .bottomRow{gap:9px;font-size:13px}.catalogGrid{gap:9px}
+ .rack{grid-template-columns:1fr}.rack button{padding:6px;font-size:11px}
+ #oldLine{padding:2px 6px;margin-top:5px}
+}
+@media(max-width:620px){
+ .railBar{top:15%;width:84vw}.railKit{bottom:10%}.railTools{width:91%;right:4.5%;justify-content:space-between;bottom:3%}
+ .railMap{right:4vw}.railTop{left:4vw}
+ .fluidCard{max-height:49dvh}
+ .lineLink{font-size:11px;margin-left:7px}
+}

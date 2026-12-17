@@ -10,6 +10,7 @@ function cmd(name,arg){
   return
  }
  const i=arg===''||arg==null?undefined:+arg;
+ if(lineCmd(name,i))return;
  if(mode==='radio'&&['preset','nudge','seek','receive','voice'].includes(name)){radioCmd(name,i);return}
  if(['bag','tree','map','settings'].includes(name)){
    music.cue('tap');if(mode===name&&i==null)closeUI();else openMenu(name,i);return
@@ -80,7 +81,7 @@ document.addEventListener('fullscreenchange',()=>{if(mode==='settings')openMenu(
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(b){cmd(b.dataset.cmd,b.dataset.arg);if(e.detail>0)b.blur()}
- else if(!busy&&e.target===$('overlay')&&mode!=='confirm')closeUI();
+ else if(!busy&&e.target===$('overlay')&&mode!=='confirm'&&mode!=='teacher')closeUI();
 });
 document.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
@@ -95,6 +96,8 @@ document.addEventListener('keydown',e=>{
  }
  if(e.repeat)return;
  music.sound();
+ if(lineKey(k)){e.preventDefault();return}
+ if(!mode&&k==='j'){cmd('railMap');return}
  if(mode==='lens'){e.preventDefault();lensKey(k);return}
  if(mode==='radio'&&['q','e','enter'].includes(k)){
   if(k==='enter'&&e.target.matches('button'))return;
@@ -116,7 +119,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{delete keys[e.key.toLowerCase()];if(lens)delete lens.axis[e.key.toLowerCase()]});
 window.addEventListener('blur',()=>{dropInput();drag=null;if(lens)lens.axis={}});
-window.addEventListener('pagehide',()=>{if(ready)savePos()});
+window.addEventListener('pagehide',()=>{if(ready)onLine()?lineSave():savePos()});
 document.addEventListener('visibilitychange',()=>{music.apply();if(document.hidden&&ready)savePos()});
 window.addEventListener('resize',resize);
 world.addEventListener('pointerdown',e=>{
@@ -139,6 +142,10 @@ document.addEventListener('pointermove',e=>{
 function pointerEnd(e){
  if(!drag||drag.id!==e.pointerId)return;
  if(e.type==='pointerup'&&!dragged&&!mode&&!busy){
+  if(onLine()){
+    if(!track.flight&&!track.action)lineTap(e.clientX);
+    drag=null;stick.x=stick.y=0;$('pad').hidden=true;return
+  }
   const y=unproject((e.clientY-cam.t)/cam.h),x=floorX(e.clientX,y),p=!high()&&region().portal;
   let hit=points.find(a=>{const [u,v]=anchor(a);return Math.hypot(X(u,v)-e.clientX,Y(v)-e.clientY)<Math.max(28,H*.052)});
   if(p&&Math.hypot((x-p[0])/p[2],(y-p[1])/p[3])<=1.23)hit=points.find(a=>a.kind==='gate');
@@ -152,6 +159,12 @@ let prev=0;
 function frame(ms){
  const dt=clamp((ms-prev)*.001,0,.052);prev=ms;
  if(!document.hidden){
+  if(onLine()){
+   if(!busy)railMove(dt);
+   if(!mode||mode==='teacher'||firstDraw){paintLine(dt);firstDraw=false}
+   if(mode==='character')drawDoll(ms);
+   music.tick();requestAnimationFrame(frame);return
+  }
   if(!mode&&!busy){time+=dt;walk(dt);if(!mode)tickPost(dt)}else if(mode==='gesture'){time+=dt;updateGesture(dt)}
   if(mode==='film'&&roll&&!roll.paused){roll.t+=dt;if(roll.t>=17.5)stopFilm()}
   if(mode==='lens')drawLens(dt);
@@ -176,7 +189,7 @@ function loadImage(key,priority='high'){
  const promise=new Promise((ok,bad)=>{
   image.onload=()=>{img[key]=image;ok()};
   image.onerror=()=>bad(new Error(key));
-  image.src=window.packagedArt?.[key]||'assets/'+key+'.webp'+(key==='unit'?'?v=41':'')
+  image.src=window.packagedArt?.[key]||'assets/'+key+'.webp'+(key==='unit'?'?v=5':'')
  }).finally(()=>transfers.delete(key));
  transfers.set(key,{image,promise});return promise
 }
@@ -201,12 +214,15 @@ async function start(){
  const files=['atrium','rain','vault','objects','past1','past2','atriumHigh','rainHigh','vaultHigh','atriumEcho','rainEcho','vaultEcho','haven','havenHigh','reunion','pump','pumpHigh','pumpEcho','clinic','clinicHigh','clinicEcho','portraits','hall','hallHigh'];
  const generated=new Promise((resolve,reject)=>{new p5(p=>{p.setup=()=>{try{buildCharts(p);resolve()}catch(err){reject(err)}}})});
  try{rig=makeRig()}catch(e){console.warn('WebGL unavailable',e)}
- if(!rig)files.push('unit','drone');
+ if(!rig)files.push('unit','drone','parts');
  const initial=location.protocol.startsWith('http')&&!window.packagedArt?
-   [region().bg+(high()?'High':''),'objects',...(!rig?['unit','drone']:[])]:files;
+   [region().bg+(high()?'High':''),'objects',...(!rig?['unit','drone','parts']:[])]:files;
  await Promise.all([generated,weave.decode(),...initial.map(k=>loadImage(k))]);
  resize();setScene(state.area,true);paint(0,0);ready=true;
  $('loading').classList.add('loaded');requestAnimationFrame(frame);
  if(initial!==files)prefetchArt(files);
+ if(onLine()){
+   const previous=state.line.at;state.line.at=-1;enterLine(previous,true)
+ }
 }
 start().catch(e=>{console.error(e);$('loading').innerHTML='<h2>加载中断</h2><p>'+(location.protocol==='file:'?'请检查游戏文件是否完整。':'未能载入场景，请检查网络后重试。')+'</p><button onclick="location.reload()">重新加载</button>'});

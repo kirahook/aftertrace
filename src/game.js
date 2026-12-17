@@ -45,8 +45,8 @@ function setScene(id,restore=false){
 function travel(id,after){
   if(busy||!areas[id]||!allowed(id))return;
   if(waitForArt([areas[id].bg+(high()?'High':'')],()=>travel(id,after)))return;
-  closeUI();busy=true;$('curtain').classList.add('dark');music.cue('travel');
-  setTimeout(()=>{setScene(id);$('curtain').classList.remove('dark');busy=false;after?.();},520);
+  closeUI();busy=true;music.cue('travel');
+  setTimeout(()=>{passage('station');setScene(id);busy=false;paint(time,0);after?.();},gentleMotion()?10:165);
 }
 function savePos(){state.pos={area:state.area,x:hero.x,y:hero.y};save();lastSave=time}
 function refresh(){
@@ -86,6 +86,7 @@ function performInteraction(p){
   if(!p||mode||busy)return;
   dropInput();hideToast();hero.yaw=p.kind==='gate'?0:hero.yaw;
   const i=state.area;
+  if(p.kind==='oldLine'){switchNote();return}
   if(inHall()){hallUse(p);return}
   if(onShift()){sideUse(p);return}
   if(p.kind==='shift'){travel(i+4);return}
@@ -115,11 +116,10 @@ function solve(z){
 function toggleView(){
   const next=region().bg+(state.camera===1?'High':'');
   if(waitForArt([next],()=>{toggleView();if(mode==='settings')openMenu('settings')}))return;
-  const old=high();
+  const old=high();if(old||state.camera===1)passage('station');
   state.camera=(state.camera+1)%3;save();music.cue('tap');
   if(old!==high()||matchMedia('(prefers-reduced-motion: reduce)').matches||mode==='settings'){
     resetCamera();lastRigFrame=-1;firstDraw=true;syncMarkers(time);
-    if(!mode&&state.fx&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.animate([{filter:'brightness(1.48) blur(6px)'},{filter:'none'}],{duration:430,easing:'ease-out'});
   }
   say(['探索视角','近景跟随','高位远景'][state.camera],1500);
 }

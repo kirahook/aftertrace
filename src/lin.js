@@ -1,4 +1,7 @@
 'use strict';
+// Anticipation, settle, contact hold and slower recovery. Shared with live pickups.
+function motionEase(t){t=Math.max(0,Math.min(t,1));return t*t*t*(10+t*(-15+6*t))}
+function gather(u){return motionEase((u-.045)/.437)*(1-motionEase((u-.584)/.416))}
 // Rig dimensions are expressed in coordinates of the supplied front view.
 // Local +Z is forward. A joint's baseline is its rest height in that view.
 const portraitAtlas=document.createElement('canvas');
@@ -68,9 +71,9 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
  // Head loft with UVs following the original eyes, cheeks and mouth.
  const faceMap=new T.CanvasTexture(portraitAtlas);faceMap.colorSpace=T.SRGBColorSpace;
  faceMap.anisotropy=8;
- const face=new T.MeshStandardMaterial({map:faceMap,roughness:.92,emissiveMap:faceMap,emissive:0x928987});
+ const face=new T.MeshStandardMaterial({map:faceMap,roughness:.88,emissiveMap:faceMap,emissive:0xb3a49f});
  const profile=[[126,15,18,0,-6],[141,39,43,0,-8],[166,51,54,0,-5],[186,53,57,0,-1],[204,51,59],[216,49,59],[224,47,60],[232,45,61],[240,42,57],[248,38,54],[255,31,51],[262,22,48],[268,13,46],[272,6,42],[273,.4,39]];
- loft(head,face,profile,72,([x,y,z],a)=>{
+ loft(head,face,profile,112,([x,y,z],a)=>{
     z+=5.7*Math.exp(-x*x/33-((y-232)**2)/29)*Math.max(C(a),0);
     const px=(x*.994+97.8)/196,py=1-(y-108)/228;
     return [x,y,z,px,py]
@@ -127,6 +130,18 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
      L(pivot,bright,.62,...path)
    }
  }
+ // Fine tapered temple hair, ear helix, collar stitching and buckle.
+ for(const s of [-1,1]){
+   loft(head,skin,[[201,1,2,s*49,0],[207,6,8,s*48,0],[222,6,8,s*47,1],[232,2,4,s*46,0]]);
+   L(head,skin,1.5,[s*51,224,6],[s*53,218,7],[s*52,207,4],[s*49,207,3]);
+   for(let j=0;j<6;j++){
+    const x=s*(45+j*1.6),z=42-j*3;
+    ribbon(head,j%3?lock:graphite,[[x,168,z,1.8],[x+s*3,199,z+3,1.5],[x+s*2,232,z-2,1.1],[x+s*(5-j),256+13*j,z+8,.7],[x+s*(j-5),275+16*j,z+18,.055]]);
+   }
+   L(head,ink,.64,[s*36,222,43],[s*32,223,48],[s*28,223,52]);
+   for(let i=0;i<8;i++)B(spine,seam,s*(3+i*2.3),290,29-i*i*.116,.88,.54,.84,.2)
+ }
+ B(spine,metal,17,288,23,5,8,2,.6);B(spine,coal,17,288,24,3,5,1,.35);
  // Dress shirt and folded collar.
  const shirtRows=[[293,27,22],[303,62,40],[313,83,49],[333,94,59],[363,91,67,0,4],[389,88,72,0,7],[407,84,71,0,8],[430,79,63,0,6],[459,70,54,0,3],[477,70,54],[486,74,56],[493,66,53],[499,72,55],[512,65,51]];
  loft(spine,satin,shirtRows,88,([x,y,z],a,j)=>{
@@ -150,6 +165,13 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
  B(tie,metal,1,366,86,21,3,4,.7);
  B(spine,blue,-40,411,73,14,6,3,.5);B(spine,blue,-27,411,77,5,6,2,.4);
  L(spine,web,7,[56,498,50],[68,436,61],[70,355,48],[63,307,4],[60,331,-55],[24,477,-65]);
+ for(let s of [-1,1]){
+  L(spine,shirt,.72,[s*26,292,22],[s*39,321,45],[s*33,347,63]);
+  L(spine,cuff,.76,[s*85,330,29],[s*79,351,37],[s*73,379,45]);
+  for(let j=0;j<8;j++)B(spine,web,64+j*.27,365+j*9,55+j*.93,2,3,1,.4)
+ }
+ L(spine,cuff,.64,[32,386,76],[34,433,65],[57,428,55],[61,383,60],[32,386,76]);
+ B(spine,shirt,46,395,69,3,3,2,1.2);
  const radio=joint(spine,'Comms',68,350,54);radio.rotation.z=.15;
  B(radio,web,0,350,0,23,47,15,3);B(radio,metal,-6,314,-2,3,34,3);
  for(let i=0;i<5;i++)B(radio,seam,0,339+i*4,9,20,2,4,.4);
@@ -293,45 +315,62 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
   B(cargo,light,s*57,495,-48,5,16,3)
  }
  B(cargo,coal,0,369,0,52,9,14,3);
+ // Raised hardware, engraved identification card and harness attachment.
+ for(let s of [-1,1]){
+  L(waist,metal,1.6,[s*9,552,69],[s*7,516,70],[s*14,514,68]);
+  for(let n=0;n<5;n++)B(waist,metal,s*(20+6*n),519,64-n*2,1.5,1.5,1,.6);
+  L(spine,web,3.1,[s*57,324,-42],[s*49,379,-65],[s*38,445,-65],[s*28,495,-59]);
+  L(spine,metal,2.4,[s*36,391,-65],[s*38,403,-71],[s*53,404,-64],[s*55,393,-64],[s*36,391,-65]);
+  for(let j=0;j<5;j++)B(badge,seam,s*9,716+j,6,1,.6,.7,.18);
+ }
+ B(badge,cuff,-3,701,6,8,8,1,2);B(badge,cloth,-4,698,6.5,9,5,1,1.2);
+ for(let n=0;n<9;n++)B(badge,coal,-10+2.6*n,727,6,.66+(n%3)*.34,5,.6,.15);
  // Solve each leg to an ankle contact target. During a planted half-cycle
  // the contact moves at floor speed and during recovery it describes an arc.
  const blend=(a,b,s)=>a+(b-a)*s;
  function move(t,phase,walk,yaw,scan,pose=0,act={}){
-  const {run=0,pick=0,read=0,wave=0,carry=0,brace=0,reach=0,listen=0,lean=0}=act;
+  const {hang=0,jump=0,land=0,run=0,pick=0,read=0,wave=0,carry=0,brace=0,reach=0,listen=0,lean=0}=act;
   const f=S(phase),breathe=pose?0:S(t*1.7),flow=pose?0:S(t*2.3);
-  const swing=walk*(1+run*.4),low=pick*191+brace*57;
+  const air=hang+jump;
+  const swing=walk*(1+run*.4),low=pick*304+brace*57+land*97;
+  const weight=f*f,turn=S(phase-.34);
+  const follow=S(phase-.63)*walk;
   root.rotation.y=pi+yaw;
   cargo.scale.setScalar(carry?1:.00001);
-  const drop=walk*(13+32*f*f-run*(23-12*f*f))+low;
-  waist.position.set(-C(phase)*walk*10,692+1.25*breathe-drop,-pick*110);
-  waist.rotation.set(0,.094*f*walk,.017*C(phase)*walk+.18*lean);
-  spine.rotation.set(.012+walk*(.102+run*.21)+pick*.85+.08*read+.15*brace+.14*carry,-.21*f*walk+.23*pick-.21*reach,-.014*flow-.095*wave+.09*lean);
-  head.rotation.set(-.031+.025*flow-walk*.075+.19*scan+.27*read-.34*pick-.15*carry,.115*S(t*.71)-.38*scan-.39*listen+.12*reach,.024*breathe+.17*listen);
-  skirt.rotation.set(.017*flow+.044*f*walk-pick*.43-.13*brace,.053*S(phase)*walk,.015*walk*C(phase));
+  const drop=walk*(16+24*weight+run*(12-29*weight))+low;
+  waist.position.set(-C(phase-.2)*walk*10-pick*24,692+1.25*breathe-drop,-pick*108-land*40);
+  waist.rotation.set(-.093*hang,.096*turn*walk-.14*pick,.025*C(phase)*walk+.18*lean+.043*hang);
+  spine.rotation.set(.012+walk*(.097+run*.156+.024*S(2*phase-.4))+pick*1.12+.08*read+.15*brace+.14*carry+land*.36-.08*hang+.1*jump,-.23*turn*walk+.23*pick-.21*reach,-.014*flow-.095*wave+.09*lean+.062*pick);
+  head.rotation.set(-.031+.025*flow-walk*.075+.19*scan+.27*read-.48*pick-.15*carry+.105*hang+.15*land,.115*S(t*.71)-.38*scan-.39*listen+.12*reach,.024*breathe+.17*listen);
+  skirt.rotation.set(.017*flow+.044*f*walk-pick*.43-.13*brace,.067*follow,.015*walk*C(phase));
   skirt.scale.z=1+swing*.22+.61*pick+.14*brace;tab.rotation.x=-swing*.21+.047*breathe-pick*.82;
   badge.rotation.x=.046*flow+.22*swing*S(phase+.25)-pick*.54;
   meter.rotation.z=.31+swing*.052*C(phase);meter.rotation.x=-pick*.76;
   tie.rotation.x=-.03-.21*swing*Math.abs(f)+.15*pick;
   for(const {pivot,i,front} of hair){
-    pivot.rotation.x=front?-.018+.022*flow+.07*pick:.024+walk*(.22+.09*S(phase+i*.14))+.043*S(i*.12+t*2)+.12*carry+.08*run;
+    pivot.rotation.x=front?-.018+.022*flow+.07*pick:.024+walk*(.18+.085*S(phase-.65+i*.14))+.043*S(i*.12+t*2)+.12*carry+.109*run+.24*air-.12*land;
     pivot.rotation.z=.026*S(i*.13+t*2)+swing*.059*S(phase+.72)+lean*.12
   }
   for(const {hip,knee,ankle,arm,elbow,hand,s,digits} of limbs){
    const step=s*f,up=Math.max(0,s*C(phase));
-   const lift=walk*(64+run*127)*up*up;
-   const front=walk*(step*(180+47*run)-up*run*98)+pick*(76+s*69)+brace*67*s;
+   const lift=walk*((70+run*96)*up*up+run*73*Math.max(0,s*C(phase+.57))**3)
+      +hang*(116-54*s)+jump*(137+51*s)+land*(s===1?5:17);
+   const front=walk*(step*(177+49*run)-up*run*93)+pick*(100+s*118)+brace*67*s+hang*(104*s-122)+jump*(174*s-51)+land*(59*s+26);
    const height=579-drop-lift;
-   const d=Math.min(578.8,Math.hypot(front,height));
+   const d=Math.max(46,Math.min(578.8,Math.hypot(front,height)));
    const thigh=-Math.atan2(front,height)-Math.acos((d*d+311**2-268**2)/(622*d));
    const shin=pi-Math.acos((311**2+268**2-d*d)/(2*311*268));
-   hip.rotation.set(thigh,0,s*(.02+.12*pick+.077*brace)-lean*.18);
+   hip.rotation.set(thigh,0,s*(.02+.18*pick+.077*brace)-lean*.18);
    knee.rotation.x=shin;
-   ankle.rotation.set(-thigh-shin+walk*up*(.27+.56*run),s*.09,0);
-   let liftArm=.052+walk*step*(.5+.25*run),bend=-.13-.26*walk-.76*run,side=.186+.012*flow+.03*walk;
+   ankle.rotation.set(-thigh-shin+walk*up*(.27+.56*run)+.46*hang+.37*jump,s*.09,0);
+   let liftArm=.052+walk*s*turn*(.46+.16*run)-.27*run,bend=-.13-.26*walk-.79*run-.19*run*s*follow,side=.186+.012*flow+.03*walk;
+   liftArm-=hang*2.34+jump*(.34+s*1.06)+land*.64;
+   side+=hang*.214+jump*.79+land*.29;
+   bend-=.37*hang+.53*jump+.49*land;
    if(s===1){
-    liftArm-=.38*scan+1.03*wave+.87*pick+1.26*reach;
+    liftArm-=.38*scan+1.03*wave+1.085*pick+1.26*reach;
     bend-=1.18*scan+1.32*wave+.18*pick+.31*reach;
-    side+=.87*wave+.25*scan
+    side+=.87*wave+.25*scan-.16*pick
    }else{
     liftArm-=.42*pick+.35*listen+.35*reach;
     bend-=1.1*pick+2.12*listen+.7*reach;
@@ -379,10 +418,16 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
 // Shared clip descriptions drive the model viewer and exported glTF tracks.
 const linClips=[
  ['Idle','待机',5],['Walk','行走',1],['Scan','扫描',2],['Run','奔跑',.75],['Retrieve','拾取',1.65],
- ['Decode','读档',3],['Dispatch','投递',2],['Greet','致意',2.45],['Carry','负重',1.25],['Brace','稳住',2],['Listen','监听',2.6]
+ ['Decode','读档',3],['Dispatch','投递',2],['Greet','致意',2.45],['Carry','负重',1.25],['Brace','稳住',2],['Listen','监听',2.6],['Leap','起跳',1.25],['Tow','悬索',2.5],['Land','落地',1.25],['Drift','滑翔',2.5]
 ];
 function clipFrame(id,u){
  const q=Math.min(1,Math.sin(Math.PI*u)**2*1.64),walk=[1,3,8].includes(id)?1:0;
- const act={};if(id>2)act[['run','pick','read','reach','wave','carry','brace','listen'][id-3]]=walk||q;
+ const act={};if(id>2&&id<=10)act[['run','pick','read','reach','wave','carry','brace','listen'][id-3]]=walk||q;
+ if(id===4)act.pick=gather(u);
+ if(id===11){act.land=gather(u*2.35)*.52;act.jump=motionEase((u-.31)*3.7)*(1-motionEase((u-.72)*3.59))}
+ if(id===12)act.hang=q;
+ if(id===13)act.land=gather(u);
+ if(id===14){act.hang=q*.47;act.jump=q*.53;act.lean=Math.sin(Math.PI*2*u)*.29*q}
+
  return {t:(1-Math.cos(2*Math.PI*u))*linClips[id][2]*.5,phase:Math.PI*2*u,walk,scan:id===2?q:0,act}
 }

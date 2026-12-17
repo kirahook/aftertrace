@@ -32,19 +32,25 @@ const receipt=()=>delivered()?(state.letters[2]?'七号线在门内和门外各�
 let gesture=null,freezeStart=-10,freezeEnd=-2,coolEnd=-8,tension=0,tilt=0,warn=false;
 function interact(p){
  if(mode||busy||!p)return;
- const tag=p.kind==='item'?'pick':p.kind==='parcel'?'reach':p.kind==='extra'?'read':p.kind==='desk'?'listen':'';
- if(!tag||!rig){performInteraction(p);return}
- dropInput();hero.run=0;mode='gesture';gesture={p,tag,elapsed:0,length:tag==='pick'?.86:.68};
+ const tag=p.kind==='item'||p.kind==='oldLine'?'pick':p.kind==='parcel'?'reach':p.kind==='extra'?'read':p.kind==='desk'?'listen':'';
+ if(!tag){performInteraction(p);return}
+ const speed=hero.moving,run=hero.run||0,from=hero.yaw;
+ const delta=Math.atan2((hero.x-p.x)*1.32,hero.y-p.y)-from;
+ dropInput();hero.moving=speed;mode='gesture';gesture={p,tag,speed,run,from,turn:Math.atan2(Math.sin(delta),Math.cos(delta)),elapsed:0,length:tag==='pick'?1.45:.81};
  $('use').hidden=true;
 }
 function updateGesture(dt){
  gesture.elapsed+=dt;
+ const brake=1-motionEase(gesture.elapsed/.245);
+ hero.moving=gesture.speed*brake;hero.run=gesture.run*brake;
+ hero.stride+=dt*hero.moving*5.7;
+ if(gesture.tag==='pick')hero.yaw=gesture.from+gesture.turn*motionEase(gesture.elapsed/.36);
  if(gesture.elapsed<gesture.length)return;
  const p=gesture.p;gesture=null;mode='';updatePrompt();performInteraction(p)
 }
 function fieldPose(){
  const act={run:(hero.run||0)*hero.moving,carry:carried()?1:0,brace:carried()&&time<freezeEnd?.46:0,lean:carried()?tilt:0};
- if(gesture)act[gesture.tag]=Math.sin(Math.PI*gesture.elapsed/gesture.length)**2;
+ act.level=railLevel();if(gesture)act[gesture.tag]=gesture.tag==='pick'?gather(gesture.elapsed/gesture.length):Math.sin(Math.PI*gesture.elapsed/gesture.length)**2;
  if(atHaven()&&state.stations.length===3&&time-arrival<2.6)act.wave=Math.sin(Math.PI*(time-arrival)/2.6)**2;
  return act
 }

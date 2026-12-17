@@ -55,13 +55,34 @@ function makeRig(){
     box(fin,orange,0,.178,0,.065,.044,.103,.014);
   }
   cyl(drone,dark,0,-.142,0,.087,.054);cyl(drone,led,0,-.172,0,.064,.012);
+  const upgrades=Array.from({length:4},()=>group(drone));
+  const discs=[];
+  for(let sign of [-1,1]){
+    const arm=group(upgrades[0],sign*.18,-.02,0);
+    box(arm,steel,sign*.038,0,0,.115,.046,.05,.012);
+    cyl(arm,orange,sign*.079,0,0,.055,.06);
+    const disc=group(arm,sign*.079,.042,0);discs.push(disc);
+    box(disc,steel,0,0,0,.182,.009,.031,.004);box(disc,led,0,.003,0,.027,.02,.023,.006);
+    const wing=group(upgrades[1],sign*.184,.08,-.05);wing.rotation.z=sign*.32;
+    box(wing,white,sign*.077,.008,0,.18,.075,.135,.021);box(wing,orange,sign*.138,.052,0,.054,.07,.12,.013);
+    box(wing,led,sign*.07,.011,.068,.131,.013,.009,.004);
+    tube(upgrades[2],led,[[sign*.14,-.09,.01],[sign*.186,-.14,.01],[sign*.156,-.18,.07],[sign*.12,-.22,.11]],.009);
+    box(upgrades[2],steel,sign*.15,-.132,.006,.078,.107,.065);
+  }
+  obj(upgrades[3],new T.TorusGeometry(.236,.011,8,52),lamp,0,.012,-.14);
+  obj(upgrades[3],new T.TorusGeometry(.26,.004,8,52),led,0,.012,-.14);
   const aim=new T.Vector3();
-  let lastDrone=-1;
+  let lastDrone=-1,level=-1;
   // Field camera uses the same ground plane and image scale as the plate.
   // Keep the turntable and sprite bake on their original orthographic lens.
   const field=new T.PerspectiveCamera(30,1,.08,120),foot=new T.Vector3();
   const soles=[-1,1].map(s=>({joint:root.getObjectByName('Boot.'+s),x:0,y:0,lift:0}));
   let footOffset=.94;
+  const hand=root.getObjectByName('Hand.1'),grip=new T.Vector3();
+  function palm(){
+    grip.set(0,-48,5).applyMatrix4(hand.matrixWorld).project(field);
+    return [grip.x*1.32,-grip.y*1.32-footOffset]
+  }
   function renderField(view){
     const {pitch,side,eye,depth}=view,half=1.32,mid=.94;
     field.fov=2*Math.atan(half/depth)*180/pi;
@@ -113,10 +134,12 @@ function makeRig(){
     const c=Math.cos(pitch),sn=Math.sin(pitch);
     function render(size,y){cam.zoom=1.32/size;cam.updateProjectionMatrix();cam.position.set(0,y+sn*6,c*6);aim.set(0,y,0);cam.lookAt(aim);r.render(scene,cam)}
     if(studio){drone.visible=false;root.visible=true;render(studio===3?.38:1.025,studio===3?1.56:.94);return}
-    if(t-lastDrone>1/25||lastDrone<0||lastDrone>t){
+    if(t-lastDrone>1/25||lastDrone<0||lastDrone>t||level!==(act.level||0)){
+      level=act.level||0;upgrades.forEach((g,i)=>g.visible=i<level);
+      discs.forEach((o,i)=>o.rotation.y=t*(i?1:-1)*(act.hang?58:19));
       drone.visible=true;root.visible=false;
       drone.rotation.set(-.095+Math.sin(t*1.65)*.161,-.43+.36*Math.sin(.98*t),Math.sin(t*2.1)*.098);
-      render(.397,0);
+      render(level?.464:.397,0);
       const ctx=bot.getContext('2d');ctx.clearRect(0,0,240,240);ctx.drawImage(canvas,0,0,240,240);lastDrone=t;
     }
     drone.visible=false;root.visible=true;
@@ -159,5 +182,5 @@ function makeRig(){
     echoCanvas.getContext('2d').drawImage(canvas,0,0);lastEcho=photo;return echoCanvas;
    }finally{r.setSize(640,640,false);tex.dispose();plane.dispose();material.dispose()}
   }
-  return {pose,canvas,bot,root,move,memoryPlate,soles,get footOffset(){return footOffset}};
+  return {pose,canvas,bot,root,move,memoryPlate,soles,palm,get footOffset(){return footOffset}};
 }
