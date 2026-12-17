@@ -34,13 +34,13 @@ function bounds(x,y){
   x=clamp(x,border,1-border*.66);
   return {x,y:clamp(y,region().limit+Math.max(0,Math.abs(x-.5)-.23)*.242,.926)}
 }
-function setScene(id,restore=false){
+function setScene(id,restore=false,persist=true){
   if(id===6&&state.area!==6)state.returnTo=state.area;
   freezeEnd=coolEnd=-20;tilt=tension=0;hero.run=0;dropInput();state.area=id;const [x,y]=region().spawn;
   Object.assign(hero,restore&&state.pos?.area===id?bounds(state.pos.x,state.pos.y):{x,y});
   hero.yaw=id===1?.38:-.31;if(id<4)state.opened=Math.max(id,state.opened);
   ripples=[];scanStart=-30;near=null;energy=100;overheated=false;arrival=time;
-  resetCamera();refresh();savePos();
+  resetCamera();refresh();if(persist)savePos();
 }
 function travel(id,after){
   if(busy||!areas[id]||!allowed(id))return;

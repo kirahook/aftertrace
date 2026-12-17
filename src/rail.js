@@ -63,9 +63,7 @@ function lineSave(){
 }
 function linePanel(){
  track.goal=null;track.v=0;track.walk=0;
- const b=railBook();
- const stops=railStops.map((s,i)=>'<button data-cmd="railEnter" data-arg="'+i+'" '+(i>b.open?'disabled':'')+' class="'+(i===(onLine()?b.at:b.open)?'here':'')+'"><small>0'+(i+1)+'</small><span>'+s.name+'<small>'+s.era+'　/　'+s.role+'</small></span><em>'+(i>b.open?'未接通':b.parts.includes(i*2+1)?'已修复':i===b.at?'所在站':'进入　›')+'</em></button>').join('');
- show('<section class="linePanel">'+dismiss()+'<small>TRANSIT ARCHIVE　/　07–β</small><h2>停在明天之前</h2><p>五座旧站被困在最后一秒。流质者共用一副身体，各自保管一段历史。按左上目标沿铁轨寻访，在断口按空格牵引，落地按 R 寻找旧物。</p><div class="lineStops">'+stops+'</div><div class="bottomRow">'+markup('railBook','零件与口述史　'+b.parts.length+'/10')+(onLine()?markup('railBack','回到'+region().name,'','primary'):cta('railEnter','继续旧线',b.open))+'</div></section>','railPanel')
+ openAtlas(undefined,true)
 }
 function enterLine(i,resume=false){
  const b=railBook();if(!railStops[i]||i>b.open)return;
@@ -190,7 +188,7 @@ function railMove(dt){
   if(q>=1){
    const prev=railLevel();b.parts.push(act.p.id);a.action=null;lineSave();music.cue('find');lineHUD();
    const id=act.p.id;
-   show('<div class="linePanel foundPiece"><small>FIELD SALVAGE　/　'+pad(id+1)+'</small><h2>'+act.p.n+'</h2><canvas id="mechanism" width="500" height="380"></canvas><p>'+railParts[id][1]+'</p><p>'+(act.p.past?stop().past:'')+'</p><div class="bottomRow"><strong>'+(prev!==railLevel()?'苔藓进化　·　'+railForms[railLevel()]:'已装配　'+b.parts.length+' / 10')+'</strong>'+cta('close','继续探索')+'</div></div>','railFound');drawMechanism(id,true)
+   presentParcel(id,true,prev!==railLevel(),act.p.past)
   }
   return
  }

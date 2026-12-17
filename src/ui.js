@@ -72,11 +72,7 @@ function closeUI(){
  if(mode==='film'){stopFilm();return}
  $('stage').classList.remove('inUI');$('overlay').hidden=true;$('overlay').replaceChildren();mode='';modeData=null;dropInput();
 }
-function showItem(i){
- const a=items[i];
- show('<div class="detail discover">'+dismiss()+'<div class="displayArt"><div class="orbit"></div>'+card(i)+'</div><article><div class="eyebrow">拾取成功　 /　 '+a.type+'</div><h2>'+a.name+'</h2><p>'+a.text+'</p><blockquote><b>苔藓</b>'+a.tip+'</blockquote>'+cta('nextItem',i===0?'启用回溯视界':'收进背包',i)+'</article></div>','item');
- modeData=i
-}
+function showItem(i){presentParcel(i,false)}
 function talk(){
  if(inHall()){board();return}
  if(onShift()){shiftTalk();return}
@@ -129,12 +125,12 @@ function treeBody(z){
  return '<div class="treeBody"><div class="branches">'+areas.slice(0,3).map((u,j)=>'<div class="branch '+(z===j?'chosen':'')+'">'+markup('tree','<span>'+ (done(j)?icon('tree',26):watched(j)?icon('view'):icon('lock',20))+'</span><div><small>0'+(j+1)+'　 /　'+u.name+'</small><b>'+(done(j)?u.title:watched(j)?'等待推理':'记忆缺失')+'</b></div>',j,'node')+'<div class="twigs">'+[0,1,2].map(k=>markup('bag',has(j*3+k)?card(j*3+k):'?',j*3+k)).join('')+'</div></div>').join('')+'</div><article class="history"><small>'+a.memo+'　/　'+a.name+'</small><h2>'+a.chapter+'</h2><p>'+(done(z)?a.summary:watched(z)?a.ask:need(z).length?'收集两件关键遗物，重建这段记忆。':'前往'+(z===2?'裁决终端':'回溯之门')+'，提取记录。')+'</p><p class="muted">'+(state.extras.includes(z)?a.extra[7]:'还有一处现场记录未调查。')+'</p>'+(has(0)&&z<=state.opened?markup('logs',icon('lens',20)+'　回声档案　'+pairs(z)+' / 2　　›',z,'logLink'):'')+sideLink(z)+(has(0)?markup('trail','倒悬邮局　·　签收记录　'+countMail()+' / 3','','logLink'):'')+'<div class="bottomRow">'+(watched(z)?markup('replay','重温记录',z,'primary'):'')+(watched(z)&&!done(z)?cta('infer','推理',z):done(z)&&z===2?cta('decide','发信台'):!watched(z)&&z<=state.opened?cta('route','追踪',z):'')+'</div></article></div>';
 }
 function settingsBody(){
- return '<div class="settingsBody"><div><h3>游戏设置</h3>'+markup('view', '镜头视角 <b>'+['探索','近景跟随','高位远景'][state.camera]+'　›</b>')+markup('dolly','边缘变焦 <b>'+(state.dolly?'开启':'关闭')+'</b>')+markup('audio','环境音乐与音效 <b>'+(state.audio?'开启':'关闭')+'</b>')+'<label>音量<input type="range" min="0" max="1" step=".05" value="'+state.volume+'" aria-label="音量" id="volume"></label>'+markup('effects','天气与光效 <b>'+(state.fx?'开启':'关闭')+'</b>')+markup('full','全屏显示 <b>'+(document.fullscreenElement?'退出':'进入')+'</b>')+'</div><div class="help"><h3>操作说明</h3><p>点击地面移动，点击光点自动靠近并调查。触屏拖动方向也能移动。</p>'+[['W A S D','移动　 /　 Shift 加速'],['E','拾取或交互'],['F','与苔藓对话'],['C','查看凛的模型'],['G','查看邮局委托'],['J','七号旧线与飞行'],['Q','扫描周围的信号'],['R','回溯视界或海岸电台'],['V','切换镜头'],['B T M','背包、记忆树、地图'],['Esc','关闭或暂停']].map(([k,txt])=>'<div>'+keycap(k)+txt+'</div>').join('')+'</div></div><div class="save">'+(canSave?'进度自动保存在本机浏览器':'当前浏览器无法持久保存')+markup('restart','重新开始','','plain')+'</div>'
+ return '<div class="settingsBody"><div><h3>游戏设置</h3>'+markup('view', '镜头视角 <b>'+['探索','近景跟随','高位远景'][state.camera]+'　›</b>')+markup('dolly','边缘变焦 <b>'+(state.dolly?'开启':'关闭')+'</b>')+markup('audio','环境音乐与音效 <b>'+(state.audio?'开启':'关闭')+'</b>')+'<label>音量<input type="range" min="0" max="1" step=".05" value="'+state.volume+'" aria-label="音量" id="volume"></label>'+markup('effects','天气与光效 <b>'+(state.fx?'开启':'关闭')+'</b>')+markup('full','全屏显示 <b>'+(document.fullscreenElement?'退出':'进入')+'</b>')+'</div><div class="help"><h3>操作说明</h3><p>点击地面移动，点击光点靠近并调查。地图可拖动和缩放，点站名查看详情。</p>'+[['W A S D','移动　 /　 Shift 加速'],['E','拾取或交互'],['F','与苔藓对话，回溯中穿越'],['C','查看凛的模型'],['G','查看邮局委托'],['J','七号旧线与飞行'],['Q','扫描周围的信号'],['R','回溯视界或海岸电台'],['V','切换镜头'],['B T M','背包、记忆树、地图'],['Esc','关闭或暂停']].map(([k,txt])=>'<div>'+keycap(k)+txt+'</div>').join('')+'</div></div><div class="save">'+(canSave?'进度自动保存在本机浏览器':'当前浏览器无法持久保存')+markup('restart','重新开始','','plain')+'</div>'
 }
 function openMenu(page,i){
+ if(page==='map'){openAtlas(i);return}
  const labels={bag:['遗物背包','COLLECTION',pad(state.bag.length)+' / 09'],tree:['记忆树','MEMORY TREE',pad(state.solved.length)+' / 03'],map:['路线地图','ROUTE MAP',pad(routeOrder.filter(allowed).length)+' / 07'],settings:['系统设置','SYSTEM','']};
  const [label,en,num]=labels[page];
- show('<div class="menu">'+dismiss()+'<div class="tabs">'+Object.entries(labels).map(([name,[n]])=>markup(name,icon(name,19)+n,'',page===name?'selected':'')).join('')+'</div><div class="menuHead"><div><small>'+en+'</small><h2>'+label+'</h2></div><strong>'+num+'</strong>'+(page==='settings'?'':markup(page==='map'?'railMap':'railBook',page==='map'?'七号旧线　›':'旧线档案　›','','lineLink'))+'</div>'+({bag:bagBody,tree:treeBody,map:itinerary,settings:settingsBody}[page])(i)+'</div>',page,'menuOverlay');
- if(page==='map')plot($('chart').getContext('2d'),i??state.area);
+ show('<div class="menu">'+dismiss()+'<div class="tabs">'+Object.entries(labels).map(([name,[n]])=>markup(name,icon(name,19)+n,'',page===name?'selected':'')).join('')+'</div><div class="menuHead"><div><small>'+en+'</small><h2>'+label+'</h2></div><strong>'+num+'</strong>'+(page==='settings'?'':markup('railBook','旧线档案　›','','lineLink'))+'</div>'+({bag:bagBody,tree:treeBody,settings:settingsBody}[page])(i)+'</div>',page,'menuOverlay');
  if(page==='settings')$('volume').oninput=e=>{state.volume=+e.target.value;save();music.apply()}
 }

@@ -608,3 +608,218 @@ button:disabled{opacity:.52;cursor:default}
  .fluidCard{max-height:49dvh}
  .lineLink{font-size:11px;margin-left:7px}
 }
+
+/* Parcel depot */
+#loading{display:block;isolation:isolate;background:#faf9f6;color:#191c1d;font-family:Arial,"Microsoft YaHei",sans-serif;transition:opacity .55s ease,visibility .55s}
+#loading.loaded{pointer-events:none;visibility:hidden}
+#loading #freight{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+.deptBrand,.depotFoot,#loading #unstack{position:absolute;z-index:2}
+.deptBrand{top:5%;left:50%;transform:translateX(-50%);font:bold 15px Arial;letter-spacing:.035em;display:flex;gap:9px;align-items:center}
+.deptBrand svg{width:27px}
+#loading button{cursor:pointer;padding:0;margin:0;background:none;border:0;color:inherit}
+#loading #unstack,.depotFoot{bottom:5%;font:12px var(--mono);letter-spacing:.085em}
+#loading #unstack{right:4%;border-bottom:1px solid;padding:11px 0}
+.depotFoot{left:4%;color:#65635d;pointer-events:none}
+.launchText{position:absolute;left:50%;top:44%;text-align:center;width:min(90vw,360px);transform:translate(-50%,-42%);transition:transform .8s,opacity .7s}
+#loading .launchText small{font-size:11px;letter-spacing:.2em;font-family:var(--mono);color:#7f5a39}
+#loading .launchText h2{font-family:var(--serif);font-weight:700;font-size:clamp(68px,min(9vw,14vh),132px);line-height:1.28;letter-spacing:.14em;padding-left:.14em;color:#131718;margin:14px 0 0}
+.launchText p{font:600 clamp(15px,2vh,22px) var(--serif);letter-spacing:.36em;margin-left:.36em}
+.startPlace{font-size:13px;letter-spacing:.12em;color:#72716b;margin:clamp(22px,6vh,59px) 0 15px}
+.startPlace b{color:#232523}
+#loading #startRide{background:#181b1a;color:#fff;width:min(240px,74vw);border-radius:40px;line-height:52px;text-align:center;font-weight:600;letter-spacing:.16em;transition:transform .23s ease,background .24s}
+#loading #startRide:hover{transform:translateY(-3px);background:#ae491d}
+#loading #startRide span{width:auto;height:auto;animation:none;background:none}
+#loading:not(.reveal) .launchText{opacity:0;transform:translate(-50%,-35%)}
+#loading:not(.reveal) #startRide{pointer-events:none}
+#loading.reveal .launchText{pointer-events:none}
+#loading.reveal #startRide{pointer-events:auto}
+#loading:not(.prepared) #startRide{background:#3e423f;font-size:13px}
+#loading #bootRetry{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);color:#202c2f;z-index:4;padding:15px 20px;border:1px solid #ddd8d1;background:#fffcf4}
+#loading #bootRetry button{margin-top:6px;text-decoration:underline}
+#loading.interrupted #freight{display:none}
+@media(max-width:650px){.depotFoot{font-size:10px;bottom:3%}#loading #unstack{bottom:2%}.launchText{top:43%}}
+@media(max-height:540px){.deptBrand{top:2%}#loading .launchText h2{font-size:55px;margin:0}.startPlace{margin:12px 0}.launchText{top:45%}#loading #startRide{line-height:40px}}
+@media(prefers-reduced-motion:reduce){#loading,#loading .launchText{transition:none}}
+
+
+#loading.loaded *{pointer-events:none!important}
+#overlay.atlasOverlay{padding:0;background:#dde4d8;overflow:hidden;backdrop-filter:none;touch-action:none}
+#atlas,#blocks,#blocks canvas,#paths,.miniature,#cityPins{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#blocks{touch-action:none;cursor:grab}
+#blocks.panning{cursor:grabbing}
+#paths,#cityPins,.miniature{pointer-events:none}
+.miniature{backdrop-filter:blur(6px);background:#f2f7ed22;mask-image:linear-gradient(#000,transparent 23%,transparent 76%,#000)}
+#atlas .dismiss,.atlasNav,.atlasScale,.atlasDock,#district{color:#fcfdf9;border:1px solid #ffffff4d;background:linear-gradient(128deg,#263130ef,#121c1de8);box-shadow:0 10px 32px #0e1e2445,inset 0 1px #ffffff18;backdrop-filter:blur(22px) saturate(1.15)}
+#atlas .dismiss{border-radius:50%;right:3%;top:4%;height:42px;width:42px}
+.atlasNav,.atlasScale,.atlasDock{position:absolute;border-radius:22px;display:flex;align-items:center;gap:4px}
+.atlasNav{left:3%;top:4%;padding:4px}
+.atlasNav button,.atlasScale button{padding:6px 15px;height:34px;font-size:13px;border-radius:21px;white-space:nowrap}
+.atlasNav button:hover,.atlasScale button:hover,.localItems button:hover{background:#ffffff21}
+.atlasNav svg{margin-right:3px}
+.atlasScale{bottom:5%;left:3%;flex-direction:column;padding:3px}
+.atlasScale button{padding:0;text-align:center;width:34px;font:18px Arial}
+.atlasDock{bottom:5%;left:50%;transform:translateX(-50%);padding:15px 17px 15px 24px;gap:35px;white-space:nowrap}
+.atlasDock span,.atlasPhoto span{color:#c4e0ce;display:block;letter-spacing:.14em;font:11px var(--mono);margin:0 0 6px}
+.atlasDock b{font-size:18px;font-weight:500;letter-spacing:.06em}
+#atlas .lineLink,.atlasDock .primary,#district .primary{background:#eff9c6;color:#182629;border-radius:28px;font-weight:600;padding:12px 19px;font-size:14px;margin:0}
+#atlas .lineLink:hover,.atlasDock .primary:hover,#district .primary:hover{background:#fff}
+.atlasTip{position:absolute;bottom:calc(5% + 97px);left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.04em;color:#213739;background:#ffffffdf;padding:5px 15px;border-radius:18px;white-space:nowrap}
+#atlas.zoomed .atlasDock,#atlas.zoomed .atlasTip{display:none}
+.cityPin{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;flex-direction:column;isolation:isolate;width:max-content;min-width:44px;filter:drop-shadow(0 4px 5px #1b303859);padding-bottom:4px}
+.cityPin:after{content:'';width:3px;height:11px;background:#fff}
+.cityPin i{display:grid;place-items:center;width:48px;height:48px;border-radius:100%;border:3px solid white;background:#193f43;font:600 16px var(--mono);color:#e0f9b5;transition:.22s}
+.cityPin span{background:#203332;color:white;padding:4px 11px;border-radius:21px;letter-spacing:.035em;margin-top:-4px;font-size:13px}
+.cityPin.sealed i{width:37px;height:37px;background:#f6f6f2;border-width:2px;color:#526562}
+.cityPin.sealed span{background:#fafcfb;color:#202c2c}
+.cityPin.here{z-index:1}
+.cityPin.here i{background:#ef7038;color:white;outline:2px solid #ef7038;outline-offset:3px}
+.cityPin.here span{background:#152525}
+.cityPin:hover,.cityPin.picked{z-index:2}
+.cityPin:hover i,.cityPin:focus-visible i,.cityPin.picked i{background:#dbff92;color:#10211e;transform:translateY(-6px) scale(1.17)}
+#district{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:clamp(310px,28vw,410px);max-height:76%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;animation:districtIn .4s ease-out;border-radius:24px;scrollbar-width:thin;scrollbar-color:#adc3b888 transparent}
+@keyframes districtIn{from{opacity:0;translate:20px 0}}
+.atlasPhoto{position:relative;height:clamp(130px,21vh,220px);background:#314346}
+.atlasPhoto img{height:100%;width:100%;object-fit:cover;animation:fade .55s}
+.atlasPhoto>div{position:absolute;inset:0;background:linear-gradient(transparent 15%,#092126e8);display:flex;flex-direction:column;justify-content:flex-end;padding:18px 23px}
+#overlay .atlasPhoto h2{font-size:26px;line-height:1.15}
+#district .atlasBack{position:absolute;top:12px;left:15px;z-index:1;border-radius:25px;font-size:13px;padding:6px 12px;background:#142728cf}
+#district article{padding:16px 20px 21px}
+#overlay #district p{font-size:14px;margin:0 0 12px;line-height:1.7}
+#district #chart{display:block;width:100%;height:auto;max-height:24vh;border-radius:11px;cursor:crosshair}
+.localItems{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}
+.localItems>*{display:block;border:1px solid #d7e6d456;border-radius:8px;padding:5px 7px;font-size:12px}
+.needs{border-top:1px solid #ffffff40;padding-top:10px;color:#ffe6b4;font-size:14px}
+#district .primary{width:100%}
+@media(max-width:880px),(max-height:580px){
+ .cityPin i{height:40px;width:40px;font-size:14px}
+ .cityPin.sealed i{height:33px;width:33px}
+ .cityPin span{font-size:11px;padding:2px 6px}
+ .atlasDock{bottom:3%;padding:10px 14px;gap:14px;border-radius:16px}
+ .atlasDock b{font-size:14px}
+ .atlasDock span{font-size:9px}
+ .atlasTip{bottom:calc(3% + 77px)}
+ .atlasScale{bottom:3%}
+ .atlasNav button{font-size:12px;padding:5px 9px}
+ .atlasNav svg{display:none}
+ #atlas .lineLink,.atlasDock .primary{font-size:12px;padding:10px 14px;gap:6px}
+ #atlas .dismiss{width:37px;height:37px}
+}
+@media(max-width:660px) and (min-height:540px){
+ #district{width:94%;right:3%;top:auto;bottom:2%;transform:none;max-height:55%}
+ .atlasPhoto{height:119px}
+ .atlasPhoto>div{padding:10px 20px}
+ #district article{padding:9px 16px 13px}
+ #overlay #district p{margin:2px 0 6px}
+ #district #chart{height:15vh}
+ .atlasDock{left:auto;right:3%;transform:none;gap:8px}
+ .atlasTip{right:3%;left:auto;transform:none}
+ .atlasScale{bottom:3%}
+ .zoomed .atlasScale{top:15%;bottom:auto}
+}
+@media(max-height:590px){
+ .cityPin.sealed:not(:hover,:focus-visible,.picked) span,.atlasTip{display:none}
+ .atlasScale{flex-direction:row}
+ #district{width:42%;max-height:74%;top:56%}
+ .atlasPhoto{height:114px}
+ #district #chart{max-height:35vh}
+ #atlas .dismiss,.atlasNav{top:2%}
+}
+
+
+#overlay.letterStage{padding:0;background:radial-gradient(ellipse at center,#2433369c,#080f14dc);overflow:hidden;backdrop-filter:blur(15px) saturate(.63)}
+.envelope{width:100%;height:100%;display:grid;place-items:center;perspective:1500px;position:relative}
+.stationery{--ink:#174439;--sheet:#94d7aa;--stamp:#fc754f;position:relative;width:min(780px,90vw);transform-origin:center}
+.mailSleeve{display:contents}
+.mailSleeve:before,.bottomFold,.fold,.glassFlap,.postmark,.band{position:absolute;pointer-events:none}
+.mailSleeve:before{content:'';inset:-4%;background:linear-gradient(120deg,#c2dfe7e6,#6298a1f2);border-radius:8px;box-shadow:0 22px 65px #02090bb0}
+.fold,.bottomFold,.glassFlap{inset:-4%;z-index:2;border-radius:8px;backdrop-filter:blur(5px);border:1px solid #edfff8ad}
+.fold{clip-path:polygon(0 0,50% 62%,100% 0,100% 100%,0 100%);background:linear-gradient(20deg,#9ecbd2cc,#cbe5e79c)}
+.bottomFold{clip-path:polygon(0 100%,45% 36%,55% 36%,100% 100%);background:linear-gradient(#d9f3f4cf,#9bc9d3aa)}
+.glassFlap{clip-path:polygon(0 0,100% 0,54% 61%,46% 61%);background:linear-gradient(12deg,#e1ffffc9,#c2dce4be);transform-origin:top;z-index:3}
+.postmark{width:17%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;flex-direction:column;left:41.5%;top:43%;z-index:4;color:#bd4128;transform:rotate(-12deg);border:6px double;border-radius:100%;font:bold clamp(21px,3vw,39px)/1.2 var(--mono);background:#fcdfaf}
+.postmark em{font:600 12px var(--serif);letter-spacing:.17em}
+.mailCard{display:grid;grid-template-columns:43% 57%;position:relative;z-index:1;isolation:isolate;box-shadow:0 24px 95px #040b0c77;max-height:82vh;overflow:auto;background:#fbf5e7;color:var(--ink);border-radius:8px;scrollbar-width:thin;touch-action:pan-y}
+.plate{position:relative;isolation:isolate;display:grid;place-items:center;background:repeating-radial-gradient(ellipse 60% 65% at 44% 50%,transparent 0 12px,#efffd945 13px 14px),var(--sheet);border-right:2px dashed #14352666;overflow:hidden;min-height:320px}
+.plate:before{position:absolute;content:"";inset:10px;border:1px solid #15463766;z-index:-1}
+.serial,.plate .label{position:absolute;left:8%;font:600 12px var(--mono);letter-spacing:.095em}
+.serial{top:7%}
+.plate .label{bottom:7%;font:600 13px var(--serif)}
+.frank{position:absolute;right:6%;bottom:4%;background:var(--stamp);padding:1px 11px;color:#fff0cf;transform:rotate(10deg);font-size:32px;outline:2px dashed #ffefd7;outline-offset:-5px}
+.illustration{width:95%;display:grid;place-items:center}
+.illustration .relic{width:84%;max-width:32vh}
+#mechanism{cursor:grab;touch-action:none;width:100%;height:auto;display:block;max-height:35vh;object-fit:contain}
+#mechanism:active{cursor:grabbing}
+.mailCard article{padding:clamp(28px,4vw,54px) clamp(25px,3.35vw,48px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.copyTag{color:#a64629;font:600 12px var(--mono);letter-spacing:.105em;margin-bottom:9px}
+#overlay .mailCard h2{font-size:clamp(28px,2.7vw,42px);font-weight:700}
+#overlay .mailCard p{color:#36443d;margin:10px 0 16px;line-height:1.85}
+#overlay .mailCard blockquote{font-size:14px;line-height:1.7;color:#4e6056;border-color:#76a693;margin:0 0 26px}
+#overlay .mailCard blockquote b{color:#1f604a}
+.mailCard .primary{color:#fffdee;background:var(--ink);border-radius:24px;gap:24px}
+.mailCard .primary:hover{background:#32674e}
+.envelope .unseal,.envelope .reopen{position:absolute;bottom:3%;font-size:13px;letter-spacing:.09em;padding:6px 15px}
+.envelope:not(.opened) .reopen,.envelope.opened .unseal,.opened .mailSleeve,.opened .band{display:none}
+.opening .mailCard{pointer-events:none;overflow:hidden}
+.opening .mailCard article{visibility:hidden;animation:readLetter 1.92s both}
+.band{z-index:3;inset:0 0 0 43%;background:repeating-linear-gradient(-45deg,#fff1 0 15px,transparent 15px 32px),#ef744e;display:grid;place-items:center;color:#ffe2b0;font:bold clamp(12px,2vw,27px) var(--serif);writing-mode:vertical-rl;letter-spacing:.14em}
+.opening .band{animation:strip 1.92s both}
+.opening .stationery{animation:envelopeMove 1.92s both}
+.opening .glassFlap{animation:breakSeal 1.92s both}
+.opening .postmark{animation:unstamp 1.92s both}
+.opening .mailCard{animation:drawCard 1.92s both}
+.opening .mailSleeve:before,.opening .bottomFold,.opening .fold{animation:dropCover 1.92s both}
+@keyframes envelopeMove{
+ 0%{opacity:0;transform:translateY(30%) rotate(-13deg) scale(.44)}
+ 16%,32%{opacity:1;transform:translateY(5%) rotate(-6deg) scale(.64)}
+ 48%{transform:translateY(21%) rotate(4deg) scale(.59)}
+ 65%{transform:translateY(31%) rotate(1deg) scale(.61)}
+ 100%{transform:none}
+}
+@keyframes unstamp{0%,19%{opacity:1}29%,100%{opacity:0;translate:-25% 50%;scale:1.4}}
+@keyframes breakSeal{
+ 0%,22%{transform:perspective(1100px) rotateX(0);z-index:3}
+ 33%{transform:perspective(1100px) rotateX(90deg);z-index:3}
+ 34%{z-index:0}
+ 46%,58%{transform:perspective(1100px) rotateX(178deg);z-index:0;opacity:1}
+ 76%,100%{transform:translateY(150%) rotateX(180deg);opacity:0;z-index:0}
+}
+@keyframes dropCover{0%,58%{opacity:1;transform:none}82%,100%{opacity:0;transform:translateY(130%) rotate(9deg)}}
+@keyframes drawCard{
+ 0%,37%{transform:translateY(0);z-index:1}
+ 60%{transform:translateY(-104%) rotate(-6deg);z-index:1}
+ 61%{z-index:4}
+ 70%{transform:translateY(-86%) rotate(-9deg)}
+ 86%{transform:translateY(1.5%) rotate(1deg) scale(1.02)}
+ 100%{transform:none;z-index:4}
+}
+@keyframes strip{0%,59%{transform:none;opacity:1}81%,100%{opacity:0;transform:translateX(112%) rotate(12deg)}}
+@keyframes readLetter{0%,58%{visibility:hidden;opacity:0}59%{visibility:visible;opacity:0}80%,100%{opacity:1;visibility:visible}}
+@media(max-width:660px) and (min-height:520px){
+ .stationery{width:min(88vw,395px)}
+ .mailCard{grid-template-columns:1fr}
+ .plate{min-height:clamp(160px,28vh,255px);border:none;border-bottom:2px dashed #14352666}
+ .illustration .relic{width:min(54vw,22vh)}
+ .frank{font-size:22px;bottom:9%}
+ .illustration #mechanism{height:24vh}
+ .mailCard article{padding:21px 25px 24px}
+ #overlay .mailCard blockquote{margin-bottom:17px}
+ .band{inset:43% 0 0 0;writing-mode:horizontal-tb;font-size:16px}
+ .serial,.plate .label{font-size:10px;left:6%}
+ .postmark em{font-size:8px}
+ .envelope .dismiss{right:12px;top:8px}
+}
+@media(max-height:540px){
+ .plate{min-height:238px}
+ .mailCard article{padding:15px 18px}
+ #overlay .mailCard p,#overlay .mailCard blockquote{margin:4px 0 9px;font-size:13px}
+ .copyTag{font-size:10px;margin-bottom:2px}
+ .envelope .unseal,.envelope .reopen{bottom:0}
+ .envelope .dismiss{right:5px;top:3px}
+}
+@media(max-width:590px){
+ .scopeActions{gap:5px}
+ .scopeActions button{padding:9px 10px;white-space:nowrap;font-size:12px;gap:4px}
+ .scopeActions kbd{display:none}
+}
+@media(max-width:355px){.scopeActions svg{display:none}}
+@media(prefers-reduced-motion:reduce){#district,.atlasPhoto img{animation:none}}

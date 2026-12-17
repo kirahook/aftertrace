@@ -8,23 +8,22 @@ function passage(kind='station',cx=.5,cy=.52){
  prev.getContext('2d').drawImage(world,0,0);
  layer.width=prev.width;layer.height=prev.height;layer.hidden=false;
  const g=layer.getContext('2d'),w=layer.width,h=layer.height,x=w*cx,y=h*cy;
- const radial=kind==='time',reduce=gentleMotion()||!state.fx,span=reduce?180:radial?820:980;
- const begin=performance.now();const maxR=Math.hypot(Math.max(x,w-x),Math.max(y,h-y));
+ const radial=kind==='time',reduce=gentleMotion()||!state.fx,span=reduce?180:980;
+ if(radial&&!reduce){drawPortalTravel(layer,prev,n,cx,cy);return}
+ const begin=performance.now();
  function step(ms){
   if(n!==wipeId)return;
-  const u=clamp((ms-begin)/span,0,1),q=ease(u),r=maxR*q;
+  const u=clamp((ms-begin)/span,0,1),q=ease(u);
   g.clearRect(0,0,w,h);
   if(u===1){layer.hidden=true;return}
   g.save();
-  if(radial&&!reduce){g.beginPath();g.rect(0,0,w,h);g.arc(x,y,r,0,TAU);g.clip('evenodd')}
   const s=reduce?1:1+.081*q;
-  g.globalAlpha=1-(radial&&!reduce?q*q:q);
+  g.globalAlpha=1-q;
   g.drawImage(prev,x*(1-s),y*(1-s),w*s,h*s);g.restore();
   if(!reduce){
-   const glow=radial?g.createRadialGradient(x,y,Math.max(0,r-h*.09),x,y,r+h*.09):g.createLinearGradient(w*(q-.55),0,w*(q+.55),0);
-   glow.addColorStop(0,'#8afbeb00');glow.addColorStop(.45,'#9cffeb34');glow.addColorStop(.5,radial?'#e6fffec7':'#ffeacc6a');glow.addColorStop(1,'#aceaff00');
+   const glow=g.createLinearGradient(w*(q-.55),0,w*(q+.55),0);
+   glow.addColorStop(0,'#8afbeb00');glow.addColorStop(.45,'#9cffeb34');glow.addColorStop(.5,'#ffeacc6a');glow.addColorStop(1,'#aceaff00');
    g.save();g.globalAlpha=Math.sin(Math.PI*u);g.fillStyle=glow;g.fillRect(0,0,w,h);
-   if(radial){g.strokeStyle='#ffffea';g.lineWidth=1.4*dpr;for(const mul of [1,.98,1.045]){g.beginPath();g.arc(x,y,r*mul,0,TAU);g.stroke()}}
    g.restore()
   }
   requestAnimationFrame(step)

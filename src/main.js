@@ -10,6 +10,7 @@ function cmd(name,arg){
   return
  }
  const i=arg===''||arg==null?undefined:+arg;
+ if(interfaceCmd(name,i))return;
  if(lineCmd(name,i))return;
  if(mode==='radio'&&['preset','nudge','seek','receive','voice'].includes(name)){radioCmd(name,i);return}
  if(['bag','tree','map','settings'].includes(name)){
@@ -96,6 +97,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.repeat)return;
  music.sound();
+ if(atlasKey(k)){e.preventDefault();return}
  if(lineKey(k)){e.preventDefault();return}
  if(!mode&&k==='j'){cmd('railMap');return}
  if(mode==='lens'){e.preventDefault();lensKey(k);return}
@@ -218,11 +220,12 @@ async function start(){
  const initial=location.protocol.startsWith('http')&&!window.packagedArt?
    [region().bg+(high()?'High':''),'objects',...(!rig?['unit','drone','parts']:[])]:files;
  await Promise.all([generated,weave.decode(),...initial.map(k=>loadImage(k))]);
- resize();setScene(state.area,true);paint(0,0);ready=true;
- $('loading').classList.add('loaded');requestAnimationFrame(frame);
+ const continuing=!!state.pos||state.bag.length>0;
+ resize();setScene(state.area,true,false);paint(0,0);
+ depot.prepare(()=>{
+   ready=true;savePos();music.sound();music.cue('travel');prev=performance.now();requestAnimationFrame(frame);
+   if(onLine()){const previous=state.line.at;state.line.at=-1;enterLine(previous,true)}
+ },onLine()?stop().name:region().name,continuing);
  if(initial!==files)prefetchArt(files);
- if(onLine()){
-   const previous=state.line.at;state.line.at=-1;enterLine(previous,true)
- }
 }
 start().catch(e=>{console.error(e);$('loading').innerHTML='<h2>加载中断</h2><p>'+(location.protocol==='file:'?'请检查游戏文件是否完整。':'未能载入场景，请检查网络后重试。')+'</p><button onclick="location.reload()">重新加载</button>'});

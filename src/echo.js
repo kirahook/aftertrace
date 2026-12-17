@@ -30,7 +30,7 @@ function openLens(){
  passage('time');closeUI();hideToast();dropInput();
  mode='lens';$('stage').classList.add('watching');scope.hidden=false;
  lens={x:.5,y:.506,t:0,ping:-5,focus:-1,hold:-1,press:null,axis:{},signal:-1};
- scope.innerHTML='<div class="scopeTop"><div class="eyebrow">OPTICAL MEMORY　 /　'+region().memo+'</div><h2>'+icon('lens',27)+'　回溯视界</h2><span id="found"></span></div><button class="scopeExit" data-cmd="close">'+icon('close',25)+' 退出</button><div id="optics"><span id="fix"></span><div class="scopeActions">'+markup('pulse',icon('scan',19)+' 搜索信号　'+keycap('Q'))+markup('capture',icon('view',20)+' 记录回声　'+keycap('E'))+'</div></div><div id="transcript" hidden></div>';
+ scope.innerHTML='<div class="scopeTop"><div class="eyebrow">OPTICAL MEMORY　 /　'+region().memo+'</div><h2>'+icon('lens',27)+'　回溯视界</h2><span id="found"></span></div><button class="scopeExit" data-cmd="close">'+icon('close',25)+' 退出</button><div id="optics"><span id="fix"></span><div class="scopeActions">'+markup('pulse',icon('scan',19)+' 搜索信号　'+keycap('Q'))+markup('crossLens','<span>穿越</span>'+keycap('F'))+markup('capture',icon('view',20)+' 记录回声　'+keycap('E'))+'</div></div><div id="transcript" hidden></div>';
  $('scope').querySelector('[data-cmd="capture"]').disabled=true;
  const source=img[region().bg+'Echo'];
  try{lens.photo=rig?.memoryPlate(source)||source}catch{lens.photo=source}
@@ -66,7 +66,7 @@ function aim(e){
 function visibleSignal(e){
  const {w,h,l,top}=lensBounds(),z=state.area*2;
  return [z,z+1].find(i=>{
-   if(lens.t-lens.ping>=4&&!heard(i))return false;
+   if(!lens.deep&&lens.t-lens.ping>=4&&!heard(i))return false;
    const dx=clamp(l+w*witnesses[i][0],22,W-22);
    const dy=clamp(top+h*witnesses[i][1],85,H-92);
    return Math.hypot(dx-e.clientX,dy-e.clientY)<=28
@@ -91,6 +91,7 @@ scope.addEventListener('pointerup',e=>{
 scope.addEventListener('pointercancel',()=>{if(lens)lens.press=null});
 function lensCmd(k){
  if(k==='close'||k==='lens'){exitLens();return}
+ if(k==='crossLens')crossLens();
  if(k==='pulse')pulseLens();
  if(k==='continueLens')resetFocus();
  if(k==='capture'){const i=lensHit();if(i>=0)listen(i);else pulseLens()}
@@ -98,6 +99,7 @@ function lensCmd(k){
 function lensKey(k){
  if(['escape','r'].includes(k)){exitLens();return}
  if(['enter',' ','e'].includes(k)){lensCmd(lens.hold>=0?'continueLens':'capture');return}
+ if(k==='f'){crossLens();return}
  if(k==='q')pulseLens();
  else lens.axis[k]=1
 }
@@ -125,36 +127,13 @@ function drawLens(dt){
  c.drawImage(now,l,top,w,h);
  c.fillStyle='#03151d87';c.fillRect(0,0,W,H);
  const phase=state.fx?t:0,accent=hit>=0?'#ffdb8d':'#b4fff1';
- c.save();c.beginPath();c.arc(x,y,r,0,TAU);c.clip();
- c.drawImage(then,l,top,w,h);
- const flare=c.createRadialGradient(x,y,r*.59,x,y,r);
- flare.addColorStop(0,'#fcf3ac00');flare.addColorStop(.92,'#f7ffff1c');flare.addColorStop(1,'#fffde4af');
- c.fillStyle=flare;c.fillRect(x-r,y-r,r*2,r*2);
- c.fillStyle='rgba(15,55,51,.109)';
- for(let j=y-r+phase*10%4;j<y+r;j+=4)c.fillRect(x-r,j,r*2,1);
- c.restore();
- c.save();c.translate(x,y);c.strokeStyle=accent;c.shadowColor='#175052';c.shadowBlur=8;
- for(const ring of [0,5,16]){
-  c.lineWidth=ring===0?2:1;c.globalAlpha=ring===16?.58:.94;
-  c.beginPath();c.arc(0,0,r+ring,0,TAU);c.stroke();
- }
- c.shadowBlur=0;
- for(let j=0;j<120;j++){
-  c.rotate(TAU/120);c.fillStyle=accent;c.globalAlpha=j%5?.55:1;
-  c.fillRect(-.72,r+6,j%5?1.05:1.7,j%5?4:9)
- }
- for(let j=0;j<4;j++){
-  c.rotate(Math.PI/2);
-  c.fillStyle=accent;c.globalAlpha=1;c.fillRect(-1,r-11,2,34);c.fillRect(-.7,6,1.4,11);
-  c.beginPath();c.arc(0,0,r+19,phase*.23,phase*.23+.32);c.lineWidth=2.4;c.stroke();
- }
- c.restore();
+ renderTear(c,s,then,l,top,w,h,x,y,r,phase,accent);
  let strength=0;
  for(let i=2*z;i<2*z+2;i++){
   const [cx,cy]=witnesses[i],dx=l+w*cx,dy=top+h*cy,d=Math.hypot(dx-x,dy-y);
   if(!heard(i)||pairs(z)===2)strength=Math.max(strength,1-Math.min(1,d/(w*.44)));
   const on=hit===i,known=heard(i),color=known?'#84ffdc':'#ffe198';
-  if(d<r||scanned||known){
+  if(s.deep||d<r||scanned||known){
    const px=clamp(dx,22,W-22),py=clamp(dy,85,H-92);
    c.save();c.translate(px,py);c.rotate(Math.PI/4);
    const a=on?11:known?6:8;
@@ -170,7 +149,7 @@ function drawLens(dt){
  s.focus=hit;
  if(s.hold<0){
    const btn=scope.querySelector('[data-cmd="capture"]');btn.disabled=hit<0;
-   const hint=hit>=0?((heard(hit)?'已收录　':'发现回声　')+witnesses[hit][2]):scanned?'将镜心移至菱形信号处':'移动镜片或用方向键搜索　·　信号 '+Math.round(strength*100)+'%';
+   const hint=hit>=0?((heard(hit)?'已收录　':'发现回声　')+witnesses[hit][2]):scanned?'将镜心移至菱形信号处':(s.deep?'已穿越　·　对准回声　':'移动镜片或用方向键搜索　·　信号 ')+Math.round(strength*100)+'%';
    if($('fix').textContent!==hint)$('fix').textContent=hint;
  }
 }
@@ -178,8 +157,7 @@ function drawLens(dt){
 
 // The coastal platform is open after any main ending. Listening is always possible,
 // matching optical memories supply convenient radio presets but are optional.
-function havenPoints(){
- const a=region();
+function havenPoints(a=region()){
  return [
   {x:.767,y:.63,ax:.765,ay:.465,key:'radio',kind:'radio',name:'夜班电台'},
   {x:.434,y:.57,ax:.434,ay:.548,key:'bench',kind:'bench',name:'海边长椅'},

@@ -425,10 +425,18 @@ function buildCharts(p){
  }
 }
 function loc(a){return [a.x*720,90+(a.y-.525)*707]}
+function mappedSignals(z){
+ if(z===state.area)return points;
+ if(!allowed(z))return [];
+ if(z===6)return routePoints();
+ if(z>3)return sidePoints(z);
+ if(z===3)return havenPoints(areas[z]);
+ return items.filter(a=>a.zone===z&&!has(a.id))
+}
 function plot(c,z,miniature=false){
  const sc=miniature?1.31:1;
  c.drawImage(charts[z],0,0);c.lineJoin='round';
- const group=z===state.area?points:z===6?(allowed(z)?routePoints():[]):z>3?(allowed(z)?sidePoints(z):[]):items.filter(a=>a.zone===z&&!has(a.id));
+ const group=mappedSignals(z);
  if(z===state.area){
   const [x,y]=loc(hero),[tx,ty]=loc(target);
   c.strokeStyle='#ffdc87';c.lineWidth=2.95*sc;c.setLineDash([6*sc,9*sc]);c.beginPath();c.moveTo(x,y);c.lineTo((tx+x)*.5,y*.48+ty*.52+18);c.lineTo(tx,ty);c.stroke();c.setLineDash([]);

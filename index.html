@@ -9,7 +9,7 @@
   let failed = false;
   function offerRetry() {
     const screen = document.getElementById('loading');
-    if (!screen || (!failed && screen.classList.contains('loaded'))) return;
+    if (!screen || (!failed && screen.classList.contains('prepared'))) return;
     if (failed) screen.classList.add('interrupted');
     const hint = document.getElementById('bootHint');
     if (!hint) return;
@@ -32,14 +32,15 @@
   });
 })();
 </script>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css?v=5">
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css?v=6">
 <script defer src="vendor/three.min.js"></script><script defer src="vendor/RoundedBoxGeometry.js"></script>
+<script defer src="src/depot.js?v=6"></script>
 <script defer src="vendor/p5.min.js"></script>
-<script defer src="src/portrait.js"></script><script defer src="src/weave.js"></script><script defer src="src/lin.js?v=5"></script><script defer src="src/rig.js?v=5"></script><script defer src="src/data.js"></script>
-<script defer src="src/audio.js"></script><script defer src="src/shift.js?v=5"></script><script defer src="src/post.js?v=5"></script><script defer src="src/game.js?v=5"></script>
-<script defer src="src/render.js?v=5"></script><script defer src="src/ui.js?v=5"></script>
-<script defer src="src/echo.js?v=5"></script><script defer src="src/rail.js?v=5"></script><script defer src="src/parts.js?v=5"></script>
-<script defer src="src/effects.js?v=5"></script><script defer src="src/stage.js?v=5"></script><script defer src="src/main.js?v=5"></script>
+<script defer src="src/portrait.js"></script><script defer src="src/weave.js"></script><script defer src="src/lin.js?v=6"></script><script defer src="src/rig.js?v=6"></script><script defer src="src/data.js"></script>
+<script defer src="src/audio.js"></script><script defer src="src/shift.js?v=6"></script><script defer src="src/post.js?v=6"></script><script defer src="src/game.js?v=6"></script>
+<script defer src="src/render.js?v=6"></script><script defer src="src/ui.js?v=6"></script>
+<script defer src="src/echo.js?v=6"></script><script defer src="src/rail.js?v=6"></script><script defer src="src/parts.js?v=6"></script>
+<script defer src="src/effects.js?v=6"></script><script defer src="src/stage.js?v=6"></script><script defer src="src/interface.js?v=6"></script><script defer src="src/atlas.js?v=6"></script><script defer src="src/main.js?v=6"></script>
 </head>
 <body>
 <main id="stage">
@@ -84,7 +85,14 @@
 <section id="scope" hidden aria-label="回溯视界"></section>
 <section id="overlay" hidden></section>
 <div id="curtain"></div>
-<div id="loading"><img src="assets/mark.svg" alt=""><h2>余 迹</h2><small>AFTERTRACE</small><span></span>
+<div id="loading">
+  <div class="deptBrand"><svg viewBox="0 0 40 26" width="40" height="26" fill="currentColor"><path d="M0 24 12 2h8L8 24zm11 0L23 2h8L19 24zm11 0L34 2h6L28 24z"/></svg> AFTERTRACE</div>
+  <div class="launchText"><small>第七号线　／　档案 07 β</small><h2>余迹</h2><p>停在明天之前</p><div class="startPlace">始发站　 <b id="routeStart">穹顶车站</b></div>
+    <button id="startRide">正在接通线路…</button>
+  </div>
+  <canvas id="freight" aria-hidden="true"></canvas>
+  <button id="unstack">移开包裹　↗</button>
+  <div class="depotFoot">七号线邮运局　·　2118</div>
   <div id="bootRetry" hidden><p id="bootHint" role="status"></p><button onclick="location.reload()">重新加载</button></div>
 </div>
 </main>

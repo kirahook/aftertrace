@@ -121,17 +121,6 @@ function sideLink(z){
  markup('logs',icon('lens',17)+'　支线回声　'+pairs(s)+' / 2　›',s,'logLink')
 }
 
-function itinerary(id=state.area){
- const a=areas[id];
- function caption(i){
-  if(!allowed(i))return '路线未解锁';
-  let tag=i===6?'投递 '+countMail()+' / 3':i===3?'广播 '+state.stations.length+' / 3':i>3?(sideDone(i)?sideName(i):'支线 · 待调查'):'遗物 '+items.filter(o=>o.zone===i&&has(o.id)).length+' / 3';
-  return (i===state.area?'当前　':'')+tag
- }
- const rows=routeOrder.map(i=>markup('map','<span>'+(i>3?'↳':pad(i+1))+'</span><div><b>'+areas[i].name+'</b><small>'+caption(i)+'</small></div>'+icon(allowed(i)?'pin':'lock',17),i,(i===id?'active ':'')+(i>3?'subStop':''))).join('');
- const action=!allowed(id)?'<p>'+(id===6?'获得回溯透镜':id===3?'完成一次发信':('完成'+areas[id>3?id-4:id-1].name+'的推理'))+'后开放。</p>':id===state.area?cta('guide','跟随目标'):cta('travel','前往'+a.name,id);
- return '<div class="mapBody"><div class="mapSheet"><canvas id="chart" width="720" height="440"></canvas><div class="keyLine"><i>▲</i> 当前位置　 <i>◆</i> 目标　 ● 线索</div></div><div class="stops">'+rows+action+'</div></div>'
-}
 let mannequin;
 function showModel(){
  const buttons=(rig?['待机','参考姿势','面部',...linClips.slice(1).map(c=>c[1])]:['待机','行走']).map((s,i)=>markup('pose',s,!rig&&i?3:i)).join('');
