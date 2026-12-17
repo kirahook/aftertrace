@@ -1,5 +1,7 @@
 'use strict';
 function interfaceCmd(name,i){
+ if(mode==='character'&&name==='animPlay'){mannequin.playing=!mannequin.playing;document.querySelector('[data-cmd=animPlay]').textContent=mannequin.playing?'暂停':'播放';return true}
+ if(mode==='character'&&name==='animSpeed'){const m=mannequin;m.speed=m.speed===1?.5:m.speed===.5?.25:1;document.querySelector('[data-cmd=animSpeed]').textContent=m.speed+' ×';return true}
  if(atlas?.root.isConnected){
   switch(name){
    case 'map':if(i==null)return false;focusDistrict(i);return true;

@@ -1,7 +1,7 @@
 'use strict';
 // Anticipation, settle, contact hold and slower recovery. Shared with live pickups.
 function motionEase(t){t=Math.max(0,Math.min(t,1));return t*t*t*(10+t*(-15+6*t))}
-function gather(u){return motionEase((u-.045)/.437)*(1-motionEase((u-.584)/.416))}
+function gather(u){return motionEase((u-.022)/.428)*(1-motionEase((u-.535)/.465))}
 // Rig dimensions are expressed in coordinates of the supplied front view.
 // Local +Z is forward. A joint's baseline is its rest height in that view.
 const portraitAtlas=document.createElement('canvas');
@@ -78,29 +78,72 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
     const px=(x*.994+97.8)/196,py=1-(y-108)/228;
     return [x,y,z,px,py]
  });
- for(let s of [-1,1]){
-    // Eyelash ridge with separate tapered outer lashes, small glass catchlights.
-    L(head,ink,1.22,[s*15,212,57.6],[s*22,210,54.6],[s*31,210,48],[s*39,208,39.6]);
-    for(let i=0;i<3;i++)L(head,ink,.64,[s*(31+2*i),211,47-2*i],[s*(37+i*2),207-i,42-1.6*i]);
-    B(head,new T.MeshBasicMaterial({color:0xffefd4}),s*26-2,213,55-s*-.7,2.35,2.3,2.2,1)
+ // Curved cornea, painted amber irises and upper lids. Eyelids close on
+ // separate pivots so the projected face and silhouette stay registered.
+ const lids=[],lashInk=mat(0x1a0f1c,0,.76);
+ const silk=mat(0x292b40,.16,.42);silk.side=T.DoubleSide;
+ for(const s of [-1,1]){
+   const a=document.createElement('canvas');a.width=320;a.height=180;
+   const g=a.getContext('2d');
+   const grad=g.createLinearGradient(0,32,0,138);
+   grad.addColorStop(0,'#946866');grad.addColorStop(1,'#dcb7a8');g.fillStyle=grad;g.fillRect(0,0,320,180);
+   g.save();g.translate(150,79);g.scale(.88,1.07);
+   const iris=g.createLinearGradient(0,-62,0,60);iris.addColorStop(0,'#170e28');iris.addColorStop(.45,'#74271a');iris.addColorStop(.85,'#ef8028');iris.addColorStop(1,'#ffd991');
+   const spot=(x,y,r,q)=>{g.beginPath();g.arc(x,y,r,0,2*pi);g.fillStyle=q;g.fill()};
+   spot(0,0,78,'#311325');spot(0,0,70,iris);
+   for(let j=0;j<46;j++){
+    const b=pi*j/23;g.strokeStyle=j%2?'#ffd08851':'#4d120d40';g.lineWidth=1.8;
+    g.beginPath();g.moveTo(S(b)*41,C(b)*41);g.lineTo(S(b)*(53+j%13),C(b)*(53+j%13));g.stroke()
+   }
+   spot(0,-6,35,'#210e1e');spot(s*-34,-27,14,'#fff7db');spot(s*43,22,6,'#ffecb0');spot(s*31,38,3.5,'#fff');g.restore();
+   const tex=new T.CanvasTexture(a);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+   const spec=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide});
+   const eyeDepth=x=>60*Math.sqrt(1-(x/50)**2)+1.04;
+   const arc=(u,v)=>{const x=14.1+24.7*u,k=S(pi*u)**.66;
+    return [s*x,215.7-3.9*u-4.5*k+10.42*k*v,eyeDepth(x)+.97*k, u,1-v]};
+   surface(head,spec,38,12,arc);
+   const pivot=joint(head,'Lid.'+s,0,207);
+
+   const shade=mat(0xcc998a,0,.81);shade.side=T.DoubleSide;
+   surface(pivot,shade,34,6,(u,v)=>{
+    const [x,y,z]=arc(u,1);return [x,207+v*(y-205.8),z+.64]
+   });
+   const fringe=joint(head,'Lash.'+s,0,207);
+   lids.push([pivot,fringe]);
+   surface(fringe,lashInk,36,4,(u,v)=>{
+    const [x,y,z]=arc(u,0);return [x,y+(v-.72)*(.61+S(u*pi)*2.1+u),z+1.61]
+   });
+   for(let k=0;k<3;k++)L(fringe,lashInk,.57,[s*(33+k*1.4),211,eyeDepth(33+k*1.4)+1.3],[s*(37+k*1.2),209-k*.8,eyeDepth(37+k*1.2)+1],[s*(41+k),208-k,eyeDepth(41+k)]);
+   if(s<0)continue;
+   const lip=mat(0x995852,0,.8);
+   ribbon(head,lip,[[0,250.7,53,2],[0,251.2,53.26,8.3],[0,251.75,53,5],[0,252.3,53,1]])
  }
  loft(spine,skin,[[243,20,25],[274,19,22],[296,23,27],[329,43,49],[341,25,27]]);
  loft(spine,coal,[[282,23,27],[283,24,29],[292,24,29],[293,23,28]]);
  // Crown, fringe and layered locks. Each rear lock pivots independently.
  const hair=[];
  const graphite=mat(0x0d0e1b,.17,.35);graphite.side=T.DoubleSide;
- const cap=[[116,.15,.15],[118,21,22],[124,35,38],[134,46,50],[150,56,60],[168,61,66],[189,64,68],[193,64,68]];
+ const cap=[[116,.15,.15],[118,18,20],[124,32,35],[134,44,49],[150,54,58],[168,59,63],[189,62,67],[193,62,67]];
  loft(head,ink,cap,96,([x,y,z],a)=>[x,y,z-4]);
  for(let i=0;i<57;i++){
    const a=(i-28)*2*pi/57;
    const fringe=Math.abs(a)<.81;
-   const rows=[...cap.slice(0,7),[fringe?197+(i*11%8):207,64,69]];
+   const rows=[...cap.slice(0,7),[fringe?199+(i*11%7):207,62,68]];
    const m=[graphite,lock,ink,graphite,ink][i%5];
    surface(head,m,6,rows.length-1,(u,v,k,j)=>{
-    const [y,x,z]=rows[j],b=a+(u-.5)*.121+.14*(1-v)+.05*S(i*6.1+v*3)*(1-v);
-    const ridge=1.1*S(u*pi)*v+1.05;
-    return [(x+ridge)*S(b),y+(fringe&&j===7?1.7*S(u*pi):0),(z+ridge)*C(b)-3]
+    const [y,x,z]=rows[j],b=a+(u-.5)*.124+.096*(1-v)+.05*S(i*6.1+v*3)*(1-v);
+    const ridge=(.25+.31*C(i*2.7))*S(u*pi)*v+.79+.36*C(i*.81);
+    return [(x+ridge)*S(b),y+(fringe&&j===7?.79*S(u*pi):0),(z+ridge)*C(b)-3]
    })
+ }
+ // Short specular filaments break up the broad crown and part at the fringe.
+ for(let j=0;j<118;j++){
+   const a=pi*2*j/118,b=.62*S(j*362.13),w=.126+.13*Math.abs(S(j*3.73));
+   const path=cap.slice(1,7).map(([y,x,z],k)=>{
+    const q=a+.083*(1-k/6)+.027*S(j*.3+k*.74);
+    return [(x+1.63)*S(q),y+b,(z+1.38)*C(q)-3,w*(1-Math.abs(k-2.5)*.34)]
+   });
+   ribbon(head,j%7?silk:lock,path)
  }
  const fall=joint(head,'Hair lining',0,188,-3);
  hair.push({pivot:fall,i:12,front:false});
@@ -111,19 +154,19 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
  });
  for(let i=0;i<43;i++){
    const angle=.789+i*(2*pi-1.578)/42,front=i<4||i>38,side=i<21?1:-1;
-   const tip=(front?365:485)+21*S(47*i+7);
+   const tip=(front?361:484)+19*S(47*i+7);
    const pivot=joint(head,'Hair.'+i,0,188,-3);hair.push({pivot,i,front});
-   const rows=[[185,64,68,0],[205,66,70,-2],[235,67,70,-7],[275,69,front?71:62,front?-2:-26],[306,70,front?88:57,front?0:-53],[tip-18,76,front?100:42,front?1:-80],[tip,76,front?105:42,front?2:-80]];
+   const rows=[[185,62,66,0],[205,63,69,-2],[235,64,69,-7],[275,65,front?71:62,front?-2:-26],[306,70,front?88:57,front?0:-53],[tip-18,76,front?100:42,front?1:-80],[tip,76,front?105:42,front?2:-80]];
    surface(pivot,i%3?ink:lock,7,6,(u,v,k,j)=>{
     const [y,x,z,offset]=rows[j],taper=j===6?.02:j===5?.55:1;
     const a=angle+(u-.5)*(front?.154:.176)*taper+.05*S(i+v*6)*v;
-    const d=1.7*S(u*pi);
-    const dx=front?-v*v*side*6:0;
+    const d=.81*S(u*pi);
+    const dx=front?v*v*side*(.4+i%4):0;
     return [(x+d)*S(a)+dx,y,offset+(z+d)*C(a)]
    });
    if(front||i%2===0){
-     const points=rows.slice(1).map(([y,x,z,o],j)=>[(x+2.3)*S(angle+.018*j)+side*(j===5?-5:1),y+1.25*j,o+(z+3)*C(angle+.018*j)]);
-     L(pivot,i%3?lock:graphite,.76,...points);
+     const points=rows.slice(1).map(([y,x,z,o],j)=>[(x+2.3)*S(angle+.018*j)+side*(j===5?1:2),y+1.25*j,o+(z+3)*C(angle+.018*j)]);
+     L(pivot,i%3?lock:graphite,.45,...points);
    }
    if(!front&&i%4===0){
      const path=rows.slice(1).map(([y,x,z,o],j)=>[(x+2)*S(angle),y,o+(z+2)*C(angle)]);
@@ -138,12 +181,12 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
     const x=s*(45+j*1.6),z=42-j*3;
     ribbon(head,j%3?lock:graphite,[[x,168,z,1.8],[x+s*3,199,z+3,1.5],[x+s*2,232,z-2,1.1],[x+s*(5-j),256+13*j,z+8,.7],[x+s*(j-5),275+16*j,z+18,.055]]);
    }
-   L(head,ink,.64,[s*36,222,43],[s*32,223,48],[s*28,223,52]);
+
    for(let i=0;i<8;i++)B(spine,seam,s*(3+i*2.3),290,29-i*i*.116,.88,.54,.84,.2)
  }
  B(spine,metal,17,288,23,5,8,2,.6);B(spine,coal,17,288,24,3,5,1,.35);
  // Dress shirt and folded collar.
- const shirtRows=[[293,27,22],[303,62,40],[313,83,49],[333,94,59],[363,91,67,0,4],[389,88,72,0,7],[407,84,71,0,8],[430,79,63,0,6],[459,70,54,0,3],[477,70,54],[486,74,56],[493,66,53],[499,72,55],[512,65,51]];
+ const shirtRows=[[293,27,22],[303,62,40],[313,79,49],[333,87,59],[363,83,67,0,4],[389,83,72,0,7],[407,77,71,0,8],[430,72,63,0,6],[459,65,54,0,3],[477,64,54],[486,68,56],[493,62,53],[499,66,55],[512,64,51]];
  loft(spine,satin,shirtRows,88,([x,y,z],a,j)=>{
    const d=S(11*a+j*.17)*2+S(7*a-j*.32)*2.8;
    const amp=j>=8?1.38:j>4?.54:.26;
@@ -196,7 +239,7 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
  label(waist,0,65,-84,55,21,'K-07','#eeeae1').rotation.y=pi;
  B(waist,light,0,558,-84,37,3,2);B(waist,light,91,524,37,8,11,6);
  L(waist,web,5,[-69,556,51],[-112,610,66],[-119,665,70],[-66,627,88],[-54,563,66]);
- const badge=joint(waist,'Badge',-111,666,68);
+ const badge=joint(waist,'Badge',-118,666,68);
  B(badge,metal,0,707,0,31,62,5);B(badge,shirt,0,707,4,26,53,1);
  B(badge,blue,-3,701,5,15,18,1);B(badge,buckle,0,718,5,27,6,1);
  const tab=joint(waist,'Tab',-31,572,79);
@@ -209,7 +252,7 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
    return m===skirtMat?tex(point,423+S(a)*33,Math.min(726,Math.max(y,578))):point
   })
  }
- pleats(skirtMat,[[558,80,65],[581,94,74],[647,107,93],[701,122,103],[728,128,108],[731,127,106]]);
+ pleats(skirtMat,[[558,80,65],[581,94,74],[647,107,93],[701,119,103],[728,125,108],[731,125,106]]);
  pleats(seam,[[717,127,108],[721,128,109]]);
  pleats(coal,[[729,128,108],[734,127,107],[732,60,40],[729,.1,.1]]);
  // Utility belt, radio cable, dual sensor case, stitching and articulated lanyard.
@@ -229,7 +272,7 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
    B(waist,web,s*33,541,-81,6,47,6);
    for(let i=0;i<4;i++)B(waist,seam,s*(38+i*8),548,-72,4,17,6);
  }
- const meter=joint(waist,'Spectrometer',91,530,24);
+ const meter=joint(waist,'Spectrometer',96,530,24);
  B(meter,web,0,597,0,29,143,44,6);B(meter,coal,0,600,21,23,117,12,4);
  B(meter,seam,0,616,29,18,78,4);B(meter,boot,0,616,32,13,69,5);
  B(meter,violet,-5,596,35,3,36,3);
@@ -244,20 +287,44 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
  for(let i=0;i<5;i++)B(badge,coal,6,694+3*i,6,6,1,1,.2);
  L(waist,web,3,[-85,581,65],[-92,619,67],[-110,664,70]);
  B(badge,web,0,671,1,10,17,7);B(badge,metal,0,678,5,14,5,5);
+ // Woven strap edges, snap fasteners and an articulated tag on the rear harness.
+ const copper=mat(0xaf7842,.68,.32);
+ const swingTag=joint(waist,'Key fob',-71,552,-78);
+ B(swingTag,metal,0,555,0,15,15,5,3);
+ B(swingTag,coal,0,556,-3,8,9,1,1);
+ B(swingTag,web,0,590,-1,12,65,3,1);
+ B(swingTag,violet,0,635,-2,11,58,2,1);
+ B(swingTag,metal,0,660,-3,12,6,3,.4);
+ for(let i=0;i<3;i++)B(swingTag,shirt,0,636+i*6,-4,6,2,1,.3);
+ for(const d of [-1,1]){
+  for(let j=0;j<12;j++){
+   B(waist,seam,d*(32+j*3.9),504,-53+j*2,2.3,.87,1,.23);
+   B(spine,seam,66+d*4-j*.65,383+j*8,61-j*.19,1.1,3.1,.97,.2)
+  }
+  L(waist,metal,1.4,[d*42,567,-86],[d*42,581,-87],[d*52,581,-87],[d*52,567,-83]);
+  for(const y of [525,558]){
+   B(waist,copper,d*27,y,-85,2.7,2.7,2.5,1);
+   B(waist,metal,d*49,y,84,3,3,2,1)
+  }
+  B(waist,web,d*84,528,-15,20,44,35,3);
+  B(waist,metal,d*83,531,-34,17,5,3,1);
+  for(let i=0;i<3;i++)B(waist,jade,d*83,518+i*3,-34,14-i*4,.7,1,.16);
+ }
+ label(badge,0,1,6.6,19,5,'K07','#212c32');
  const limbs=[];
  for(let s of [-1,1]){
   const hip=joint(waist,'Thigh.'+s,51*s,617),knee=joint(hip,'Knee.'+s,0,928,4),ankle=joint(knee,'Boot.'+s,0,1191,-5);
   const arm=joint(spine,'Shoulder.'+s,s*83,337),elbow=joint(arm,'Elbow.'+s,0,508,-3),hand=joint(elbow,'Hand.'+s,0,696);
   limbs.push({hip,knee,ankle,arm,elbow,hand,s});
-  loft(hip,tights,[[615,38,36],[662,47,53],[709,48,53],[748,46,49],[790,40,42],[848,32,34],[887,29,31],[918,29,31,0,3],[937,28,26,0,4],[950,12,12]]);
-  for(const [y,r,h] of [[733,49,11],[765,46,19],[795,43,7]]){
+  loft(hip,tights,[[615,38,36],[662,46,51],[709,46,53],[748,45,48],[790,39,41],[820,35,38],[848,31,34],[873,28,31],[902,25,29],[918,25,28,0,3],[934,24,26,0,4],[944,21,22],[950,12,12]]);
+  for(const [y,r,h] of (s===1?[[735,48,9],[757,46,15],[778,44,6],[813,39,6]]:[[734,48,11],[769,45,18]])){
    loft(hip,boot,[[y,r,r+5],[y+h,r-2,r+3]]);
    B(hip,metal,s*(r-1),y+h*.5,10,7,h+2,21)
   }
   B(hip,pack,s*52,769,2,26,65,52,5);
   B(hip,web,s*65,763,1,5,47,50,2);B(hip,seam,s*68,763,11,2,4,20);
   if(s===1)B(hip,web,s*55,817,-13,7,59,17);
-  loft(knee,tights,[[900,13,13],[914,26,26],[929,29,31],[945,28,30],[972,31,32,0,-4],[1001,33,38,0,-9],[1040,30,35,0,-12],[1118,19,20,0,-8],[1156,16,18,0,-4],[1208,18,21,0,-5],[1226,14,13]]);
+  loft(knee,tights,[[900,12,13],[914,23,25],[929,25,29],[945,24,28],[960,25,28,1*s,-3],[982,27,31,2*s,-7],[1004,28,35,2*s,-10],[1025,27,34,2*s,-11],[1051,24,30,1*s,-10],[1091,19,23,0,-9],[1120,16,19,0,-7],[1156,15,17,0,-4],[1208,17,20,0,-5],[1226,13,13]]);
   loft(knee,boot,[[1160,19,22,0,-4],[1174,19,22,0,-5]]);
   B(knee,metal,s*17,1168,4,5,12,10);
   // Last and welt built around an asymmetric toe and an indented arch.
@@ -273,7 +340,11 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
    B(ankle,metal,s*24,y+12,21,4,9,12);
   }
   for(let a=0;a<9;a++)B(ankle,web,0,1299,-26+a*14,36,4,5);
-  B(hip,web,s*58,794,-5,15,82,31,4);
+  for(let k=0;k<9;k++){
+    B(hip,seam,s*49,742+k*5,31,1.3,3,2,.3);
+    B(hip,coal,s*66,748+k*5,-7,3,1.5,29,.34)
+  }
+  B(hip,web,s*58,794,-5,15,s===1?46:82,31,4);
   B(hip,metal,s*60,819,-5,16,4,32);
   B(hip,coal,s*60,831,-5,12,24,23);
   B(hip,seam,s*69,745,0,4,6,36);
@@ -285,7 +356,7 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
    const w=x*.67;
    return tex(point,419+s*(76+len*.55)+w*.64,346+len*.54-s*w*.65)
   };
-  loft(arm,satin,[[312,4,5],[318,20,21],[333,29,30],[357,33,36],[379,31,34],[399,35,35],[409,31,32],[417,35,34],[449,31,32],[471,31,33],[489,26,27],[501,30,32],[519,24,23]],42,rumple);
+  loft(arm,satin,[[313,4,5],[320,17,18],[333,27,29],[357,33,36],[379,31,34],[399,35,35],[409,31,32],[417,35,34],[449,31,32],[471,31,33],[489,26,27],[501,30,32],[519,24,23]],42,rumple);
   loft(elbow,satin,[[489,20,21],[498,29,29],[516,31,34],[528,27,29],[543,36,35],[551,31,33],[566,36,36],[592,31,32],[603,33,32],[614,28,29],[622,31,30],[632,22,23],[641,22,22]],42,rumple);
   loft(elbow,cuff,[[629,23,24],[641,23,23],[660,18,19]]);
   loft(elbow,skin,[[654,15,17],[684,13,15],[702,15,16]]);
@@ -297,7 +368,14 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
    loft(finger,skin,[[727,4.7,4.9],[742,4.5,4.5],[tip-6,4,4,-3*s],[tip-2,3.2,3.6,-5*s],[tip,.7,.7,-6*s]],14);
    B(hand,seam,s*11,726,-14+i*9,4,9,6,2)
   }
-  L(hand,skin,6,[-7*s,713,12],[-13*s,728,23],[-13*s,735,23]);
+  L(hand,skin,5.8,[-7*s,708,10],[-14*s,723,20],[-17*s,736,29]);
+  L(hand,web,6.4,[-6*s,709,10],[-12*s,720,18],[-15*s,725,21]);
+  loft(elbow,coal,[[680,15,17],[685,15,17]]);
+  B(hand,cloth,s*14,706,1,3,16,25,1);
+  for(let j=0;j<4;j++)B(hand,seam,s*14,718,-12+j*8,2.3,6,5,1);
+  for(const y of [636,652])loft(elbow,seam,[[y,22-(y-636)*.18,23-(y-636)*.18],[y+1,22-(y-636)*.18,23-(y-636)*.18]]);
+  B(elbow,metal,20*s,644,8,4,5,5,1);
+  B(elbow,cuff,22*s,644,8,2,2,2,1);
  }
  const cargo=joint(spine,'Satchel',0,444,-137);
  const rust=mat(0xb14d2b,.18,.42);
@@ -327,43 +405,68 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
  for(let n=0;n<9;n++)B(badge,coal,-10+2.6*n,727,6,.66+(n%3)*.34,5,.6,.15);
  // Solve each leg to an ankle contact target. During a planted half-cycle
  // the contact moves at floor speed and during recovery it describes an arc.
- const blend=(a,b,s)=>a+(b-a)*s;
  function move(t,phase,walk,yaw,scan,pose=0,act={}){
   const {hang=0,jump=0,land=0,run=0,pick=0,read=0,wave=0,carry=0,brace=0,reach=0,listen=0,lean=0}=act;
   const f=S(phase),breathe=pose?0:S(t*1.7),flow=pose?0:S(t*2.3);
-  const air=hang+jump;
-  const swing=walk*(1+run*.4),low=pick*304+brace*57+land*97;
-  const weight=f*f,turn=S(phase-.34);
+  const {burst=0,conduct=0,rest=0,twist=0}=act;
+  const air=hang+jump+burst;
+  const cycle=((t+.77)%4.24),blink=pose?0:motionEase((cycle-.05)/.073)*(1-motionEase((cycle-.13)/.098));
+  for(const [lid,lash] of lids){
+    lid.scale.y=.0001+blink;
+    lash.position.y=72-blink*8.25;lash.rotation.z=0
+  }
+  swingTag.rotation.x=.14+.07*flow+.36*walk+.2*S(phase-.98)*walk+.17*air;
+  swingTag.rotation.z=-.15+.09*flow+.26*walk*C(phase-.64)+.32*lean;
+  const scoop=pick*(.68+.32*pick);
+  const arc=walk*(.52-.52*C(phase*2+.23));
+  const rush=run*walk;
+  const swing=walk*(1+run*.4),low=scoop*288+brace*57+land*97+burst*42+rest*11;
+  const turn=S(phase-.22);
   const follow=S(phase-.63)*walk;
   root.rotation.y=pi+yaw;
   cargo.scale.setScalar(carry?1:.00001);
-  const drop=walk*(16+24*weight+run*(12-29*weight))+low;
-  waist.position.set(-C(phase-.2)*walk*10-pick*24,692+1.25*breathe-drop,-pick*108-land*40);
-  waist.rotation.set(-.093*hang,.096*turn*walk-.14*pick,.025*C(phase)*walk+.18*lean+.043*hang);
+  const drop=walk*10+arc*26+rush*(31*C(2*phase-.61)+20)+low;
+  waist.position.set(-C(phase-.27)*walk*(14-4*run)-pick*24+flow*2.4,692+1.17*breathe-drop,-pick*102-land*40+burst*22);
+  waist.rotation.set(-.093*hang+.18*burst,.124*turn*walk-.14*pick+.27*twist,.039*C(phase-.48)*walk+.13*lean+.043*hang);
   spine.rotation.set(.012+walk*(.097+run*.156+.024*S(2*phase-.4))+pick*1.12+.08*read+.15*brace+.14*carry+land*.36-.08*hang+.1*jump,-.23*turn*walk+.23*pick-.21*reach,-.014*flow-.095*wave+.09*lean+.062*pick);
   head.rotation.set(-.031+.025*flow-walk*.075+.19*scan+.27*read-.48*pick-.15*carry+.105*hang+.15*land,.115*S(t*.71)-.38*scan-.39*listen+.12*reach,.024*breathe+.17*listen);
-  skirt.rotation.set(.017*flow+.044*f*walk-pick*.43-.13*brace,.067*follow,.015*walk*C(phase));
+  spine.rotation.x+=.28*burst-.078*rest+.095*conduct+.029*rush*S(phase*2-.48);
+  spine.rotation.y+=-.42*twist-.28*conduct+.085*rest+.04*S(t*.88)*breathe;
+  spine.rotation.z+=-.065*walk*C(phase-.46)+.12*burst;
+  head.rotation.x+=-.21*burst-.12*run-.06*rest+.075*conduct;
+  head.rotation.y+=.37*lean-.055*C(phase-.29)*walk+.08*twist-.16*conduct;
+  head.rotation.z-=.065*lean+.036*rest;
+  skirt.rotation.set(.017*flow+.044*f*walk-pick*.43-.13*brace-.19*burst,.067*follow,.015*walk*C(phase));
   skirt.scale.z=1+swing*.22+.61*pick+.14*brace;tab.rotation.x=-swing*.21+.047*breathe-pick*.82;
   badge.rotation.x=.046*flow+.22*swing*S(phase+.25)-pick*.54;
   meter.rotation.z=.31+swing*.052*C(phase);meter.rotation.x=-pick*.76;
-  tie.rotation.x=-.03-.21*swing*Math.abs(f)+.15*pick;
+  tie.rotation.x=-.03-.16*swing*(1-C(phase*2-.51))-.16*burst+.15*pick;
   for(const {pivot,i,front} of hair){
     pivot.rotation.x=front?-.018+.022*flow+.07*pick:.024+walk*(.18+.085*S(phase-.65+i*.14))+.043*S(i*.12+t*2)+.12*carry+.109*run+.24*air-.12*land;
-    pivot.rotation.z=.026*S(i*.13+t*2)+swing*.059*S(phase+.72)+lean*.12
+    pivot.rotation.z=.021*S(i*.13+t*2)+swing*.069*S(phase-i*.011)+lean*.21+.065*burst*C(i*.14+t*3);
+    pivot.rotation.x+=front?-.075*run+.026*conduct:.33*burst+.026*S(phase*2-i*.16)*walk+.038*rest
   }
   for(const {hip,knee,ankle,arm,elbow,hand,s,digits} of limbs){
-   const step=s*f,up=Math.max(0,s*C(phase));
-   const lift=walk*((70+run*96)*up*up+run*73*Math.max(0,s*C(phase+.57))**3)
-      +hang*(116-54*s)+jump*(137+51*s)+land*(s===1?5:17);
-   const front=walk*(step*(177+49*run)-up*run*93)+pick*(100+s*118)+brace*67*s+hang*(104*s-122)+jump*(174*s-51)+land*(59*s+26);
-   const height=579-drop-lift;
+   const step=s*Math.asin(.925*f)/1.181,up=Math.max(0,s*C(phase));
+   const heel=walk*(-.155*Math.max(0,step)**3+.34*Math.max(0,-step)**3);
+   const tilt=heel+walk*up*(.24+.51*run)+.46*hang+.37*jump+.35*burst;
+   const rise=walk*(heel>0?Math.max(0,76*heel-44*heel*heel):Math.abs(heel)*30);
+
+   const lift=walk*((72+run*80)*up*up+run*97*Math.max(0,s*C(phase+.75))**3)
+      +hang*(116-54*s)+jump*(137+51*s)+land*(s===1?5:17)+burst*(111-63*s)+rise;
+   const front=walk*(step*(179+59*run)-up*run*72)+pick*(100+s*118)+brace*67*s+hang*(104*s-122)+jump*(174*s-51)+land*(59*s+26)+burst*(138*s-136)+rest*s*83;
+   const height=574-drop-lift;
    const d=Math.max(46,Math.min(578.8,Math.hypot(front,height)));
    const thigh=-Math.atan2(front,height)-Math.acos((d*d+311**2-268**2)/(622*d));
    const shin=pi-Math.acos((311**2+268**2-d*d)/(2*311*268));
-   hip.rotation.set(thigh,0,s*(.02+.18*pick+.077*brace)-lean*.18);
-   knee.rotation.x=shin;
-   ankle.rotation.set(-thigh-shin+walk*up*(.27+.56*run)+.46*hang+.37*jump,s*.09,0);
-   let liftArm=.052+walk*s*turn*(.46+.16*run)-.27*run,bend=-.13-.26*walk-.79*run-.19*run*s*follow,side=.186+.012*flow+.03*walk;
+   hip.rotation.set(pose?0:thigh,0,s*((pose?.012:.021)+.16*pick+.077*brace-.038*walk*up)-lean*.11);
+   knee.rotation.x=pose?0:shin;
+   knee.rotation.z=pose?s*.027:0;
+   ankle.rotation.set(pose?0:-thigh-shin+tilt,s*(pose?.014:.09),pose?-s*.04:0);
+   let liftArm=.048+walk*s*turn*(.484+.35*run)+.17*run,bend=-.135-.24*walk-1.02*run+.2*run*s*follow,side=.169+.012*flow+.037*walk;
+   liftArm+=burst*(.47-.42*s)-rest*(.32+.13*s)-conduct*(.65+.29*s);
+   bend-=.27*burst+rest*(.62+.33*s)+.31*conduct;
+   side+=burst*(.56+.14*s)+.49*conduct+.14*rest;
    liftArm-=hang*2.34+jump*(.34+s*1.06)+land*.64;
    side+=hang*.214+jump*.79+land*.29;
    bend-=.37*hang+.53*jump+.49*land;
@@ -378,10 +481,12 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
    }
    liftArm-=.28*read+.26*brace;
    bend-=1.52*read+1.08*brace;
-   arm.scale.y=pose?.94:1;
-   arm.rotation.set(pose?0:liftArm,0,s*(pose?.757:side));
-   elbow.rotation.set(pose?0:bend,0,-s*(pose?-.01:.055+.29*read+.21*reach)+wave*S(t*9)*.28);
-   hand.rotation.set(.06*S(t*1.4+s)-.49*read+.24*scan,read*s*.77,pose?0:.16*s+wave*.35*S(t*9));
+   arm.scale.set(.915,pose?.901:.975,.95);
+   arm.position.set(s*(pose?73:80),511-(pose?350:335),0);
+   hand.scale.set(pose?1.11:1,pose?1.225:1.05,1.02);
+   arm.rotation.set(pose?0:liftArm,0,s*(pose?.733:side));
+   elbow.rotation.set(pose?0:bend,0,-s*(pose?-.113:.055+.29*read+.21*reach+.14*run)+wave*S(t*9)*.28);
+   hand.rotation.set(.06*S(t*1.4+s)-.49*read+.24*scan+.12*walk*s*S(phase-.96)-.33*conduct,read*s*.77,pose?0:.16*s+wave*.35*S(t*9));
    for(let j=0;j<digits.length;j++)digits[j].rotation.z=-s*(pose?0:.1+.04*j+.49*run+.62*pick+.43*read+.61*brace);
   }
  }
@@ -418,7 +523,7 @@ function makeLin(parent,{T,mat,group,obj,box,tube,label}){
 // Shared clip descriptions drive the model viewer and exported glTF tracks.
 const linClips=[
  ['Idle','待机',5],['Walk','行走',1],['Scan','扫描',2],['Run','奔跑',.75],['Retrieve','拾取',1.65],
- ['Decode','读档',3],['Dispatch','投递',2],['Greet','致意',2.45],['Carry','负重',1.25],['Brace','稳住',2],['Listen','监听',2.6],['Leap','起跳',1.25],['Tow','悬索',2.5],['Land','落地',1.25],['Drift','滑翔',2.5]
+ ['Decode','读档',3],['Dispatch','投递',2],['Greet','致意',2.45],['Carry','负重',1.25],['Brace','稳住',2],['Listen','监听',2.6],['Leap','起跳',1.25],['Tow','悬索',2.5],['Land','落地',1.25],['Drift','滑翔',2.5],['Surge','踏浪',1.24],['Chime','击钟',1.5],['Attune','共鸣',3.2],['Pivot','转身',1.94]
 ];
 function clipFrame(id,u){
  const q=Math.min(1,Math.sin(Math.PI*u)**2*1.64),walk=[1,3,8].includes(id)?1:0;
@@ -429,5 +534,9 @@ function clipFrame(id,u){
  if(id===13)act.land=gather(u);
  if(id===14){act.hang=q*.47;act.jump=q*.53;act.lean=Math.sin(Math.PI*2*u)*.29*q}
 
+ if(id===15){act.burst=motionEase(u*4)*(1-motionEase((u-.48)*3.1));act.land=.58*gather((u-.67)*3.1)}
+ if(id===16){act.conduct=Math.sin(Math.PI*u)**2;act.rest=.65*q}
+ if(id===17){act.rest=q;act.conduct=q*Math.max(0,Math.sin(6*Math.PI*u))}
+ if(id===18){act.twist=Math.sin(Math.PI*2*u)*q;act.lean=act.twist*.56;act.listen=q*.5}
  return {t:(1-Math.cos(2*Math.PI*u))*linClips[id][2]*.5,phase:Math.PI*2*u,walk,scan:id===2?q:0,act}
 }

@@ -124,28 +124,48 @@ function sideLink(z){
 let mannequin;
 function showModel(){
  const buttons=(rig?['待机','参考姿势','面部',...linClips.slice(1).map(c=>c[1])]:['待机','行走']).map((s,i)=>markup('pose',s,!rig&&i?3:i)).join('');
- show('<div class="profile">'+dismiss()+'<div class="modelFrame"><div class="axisRing"></div><canvas id="doll" width="1080" height="1080" aria-label="凛的三维模型，可横向拖动旋转"></canvas><small>←　拖动旋转　→</small></div><article><small>FIELD UNIT　　 /　　 K–07</small><h2>凛　<span>RIN</span></h2><p>水务维护组的仿生巡检员。醒来时，左腿比时钟慢半拍。她记得怎么修一座城，却想不起是谁修好了她。</p><div class="spec"><b>执勤搭档</b>苔藓　/　辅助智能</div><div class="spec"><b>视觉组件</b>'+(has(0)?'回溯透镜　已接入':'等待校准')+'</div><div class="spec"><b>交班记录</b>'+(signed()?ledger[state.register]:'记录缺失')+'</div><div class="modes">'+buttons+'</div><div class="bottomRow">'+cta('close','返回现场')+markup('talk','询问苔藓','','plain')+'</div></article></div>','character');
- const c=$('doll');mannequin={yaw:Math.PI,pose:0,grab:false,tick:0};
+ show('<div class="profile">'+dismiss()+'<div class="modelFrame"><div class="axisRing"></div><canvas id="doll" width="1080" height="1080" aria-label="凛的三维模型，可横向拖动旋转"></canvas><small>拖动旋转　·　滚轮缩放</small></div><article><small>FIELD UNIT　　 /　　 K–07</small><h2>凛　<span>RIN</span></h2><p>水务维护组的仿生巡检员。醒来时，左腿比时钟慢半拍。她记得怎么修一座城，却想不起是谁修好了她。</p><div class="spec"><b>执勤搭档</b>苔藓　/　辅助智能</div><div class="spec"><b>视觉组件</b>'+(has(0)?'回溯透镜　已接入':'等待校准')+'</div><div class="spec"><b>交班记录</b>'+(signed()?ledger[state.register]:'记录缺失')+'</div><div class="modes">'+buttons+'</div>'+(rig?'<div class="playbar">'+markup('animPlay','暂停')+markup('animSpeed','1.0 ×')+'<input aria-label="动作进度" type="range" min="0" max="1000" value="0" id="playPosition"></div>':'')+'<div class="bottomRow">'+cta('close','返回现场')+markup('talk','询问苔藓','','plain')+'</div></article></div>','character');
+ const c=$('doll');mannequin={yaw:Math.PI,pose:0,grab:false,tick:0,speed:1,playing:true,play:0,zoom:1};
+ if(rig){
+  c.onwheel=e=>{e.preventDefault();mannequin.zoom=clamp(mannequin.zoom*Math.exp(-e.deltaY*.001),.76,2.35)};
+  $('playPosition').oninput=e=>{mannequin.play=+e.target.value/1000;mannequin.playing=false;document.querySelector('[data-cmd=animPlay]').textContent='播放';mannequin.previous=null}
+ }
  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);mannequin.grab=true;mannequin.start=e.clientX;mannequin.base=mannequin.yaw};
  c.onpointermove=e=>{if(mannequin.grab)mannequin.yaw=mannequin.base+(e.clientX-mannequin.start)*.013};
  c.onpointerup=c.onpointercancel=()=>mannequin.grab=false;
  changePose(0)
 }
 function changePose(i){
- mannequin.startMs=performance.now();mannequin.pose=i;mannequin.tick=0;mannequin.yaw=Math.PI;
+ const m=mannequin;
+ if(rig&&m.startMs&&!gentleMotion()&&i>2&&m.pose!==2){
+  m.previous=[];rig.root.traverse(n=>{if(n.isGroup&&n!==rig.root)m.previous.push([n,n.position.clone(),n.quaternion.clone(),n.scale.clone()])})
+ }else m.previous=null;
+ m.startMs=performance.now();m.pose=i;m.tick=0;m.play=0;
+ if(i<3){m.yaw=Math.PI;m.zoom=1}
+ m.playing=true;
+ if(rig)document.querySelector('[data-cmd=animPlay]').textContent='暂停';
  for(const b of document.querySelectorAll('.modes button'))b.classList.toggle('current',Number(b.dataset.arg)===i);
  drawDoll(0)
 }
 function drawDoll(ms){
  const a=mannequin;
- if(!a||!$('doll')||ms>0&&ms-a.tick<33)return;
+ if(!a||!$('doll')||ms>0&&ms-a.tick<11)return;
  const c=$('doll').getContext('2d'),running=a.pose===3,t=a.pose===1?0:ms*.001;
- a.tick=ms;
+ const delta=a.tick?Math.min(.065,(ms-a.tick)*.001):0;a.tick=ms;
  c.clearRect(0,0,1080,1080);
  if(rig){
-  const index=Math.max(0,a.pose-2),u=Math.max(0,ms-a.startMs)*.001/linClips[index][2];
-  const f=clipFrame(index,u%1);
-  rig.pose(a.pose<3?t:f.t,f.phase,f.walk,a.yaw,0,0,f.scan,1,[1,2,3][a.pose]||1,f.act);c.drawImage(rig.canvas,0,0)
+  const index=Math.max(0,a.pose-2);
+  if(a.playing)a.play=(a.play+delta*a.speed/linClips[index][2])%1;
+  const f=clipFrame(index,a.play);
+  $('playPosition').value=Math.round(a.play*1000);
+  f.act.zoom=a.zoom;
+  f.act.elevation=clamp(a.zoom-1,0,1)*.42;
+  if(a.previous){
+   const fraction=motionEase((ms-a.startMs)*3.6);
+   if(fraction<1)f.act.transition={bones:a.previous,progress:fraction};
+   else a.previous=null
+  }
+  rig.pose(a.pose===1?0:f.t,f.phase,f.walk,a.yaw,0,0,f.scan,1,[1,2,3][a.pose]||1,f.act);c.drawImage(rig.canvas,0,0)
  }else{
   const col=running?1+Math.floor(t*9)%8:0,row=(Math.round(a.yaw*4/Math.PI)%8+8)%8;
   c.drawImage(img.unit,324*col,324*row,324,324,-147,-147,1374,1374)

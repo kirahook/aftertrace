@@ -263,7 +263,7 @@ function actors(t){
  const view=fieldView(x,hero.y),{k,pitch}=view;
  const scan=ease((t-scanStart)*5)*ease((1.43-t+scanStart)*2);
  const light=z===4?.55+.74*Math.exp(-(((hero.x-.41)*7)**2)):z===2?.8+lampIntensity(t)*.33:z===0?.78+.22*Math.sin(hero.x*35+hero.y*15):1;
- if(rig&&(firstDraw||t-lastRigFrame>1/(hero.moving>.01?59:30))){
+ if(rig&&(firstDraw||t-lastRigFrame>1/(hero.moving>.01||gesture||scan>.01?90:41))){
   const facing=hero.yaw-Math.atan(view.side)*Math.cos(hero.yaw)**2*hero.moving;
   rig.pose(t,hero.stride,hero.moving,facing,z,pitch,scan,light,0,fieldPose(),view);lastRigFrame=t;firstDraw=false
  }
@@ -353,7 +353,7 @@ function scanWave(t){
 function paint(t,dt){
  updateCamera(dt);const z=state.area;
  drawPlate();layers(t,z,hero.x-.5);
- puddles(t,z===5?1:z);portal(t);atmosphere(t,z);paintHall(t);drawObjects(t);scanWave(t);actors(t);atmosphere(t,z,true);
+ puddles(t,z===5?1:z);portal(t);atmosphere(t,z);paintHall(t);drawObjects(t);scanWave(t);fieldTraces(t);actors(t);atmosphere(t,z,true);
  if(mode==='film')paintFilm();
  if(!mode){syncMarkers(t);if(t-epoch>.067){drawCompass();drawMap();epoch=t}}
 }

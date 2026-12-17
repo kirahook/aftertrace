@@ -157,9 +157,11 @@ const depot=(()=>{
   leaving=true;start.disabled=true;gate.classList.add('loaded');
   callback();setTimeout(()=>{dispose();gate.hidden=true},reduce?40:610)
  }
+ const moon=document.getElementById('launchMoon');
+ listen(moon,'click',e=>{e.stopPropagation();moon.dataset.play='yes';enter()});
  listen(start,'click',enter);listen(skip,'click',()=>clear(true));
  listen(window,'keydown',e=>{if(leaving||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
-  if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();enter()}
+  if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();if(e.target===moon)moon.dataset.play='yes';enter()}
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();clear(true)}
  },{capture:true});
  try{build()}catch{disposeVisual()}

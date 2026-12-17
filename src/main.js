@@ -3,6 +3,8 @@ let ready=false,drag=null,dragged=false;
 function cmd(name,arg){
  if(!ready||busy||mode==='gesture')return;
  music.sound();
+ if(mode==='tide'){tideCmd(name,+arg);return}
+ if(name==='moon'&&!mode){enterTide();return}
  if(mode==='lens'){lensCmd(name);return}
  if(mode==='film'){
   if(name==='pause'){roll.paused=!roll.paused;$('pause').textContent=roll.paused?'继续':'暂停'}
@@ -97,6 +99,8 @@ document.addEventListener('keydown',e=>{
  }
  if(e.repeat)return;
  music.sound();
+ if(mode==='tide'){e.preventDefault();tideKey(k);return}
+ if(!mode&&k==='h'){enterTide();return}
  if(atlasKey(k)){e.preventDefault();return}
  if(lineKey(k)){e.preventDefault();return}
  if(!mode&&k==='j'){cmd('railMap');return}
@@ -161,6 +165,7 @@ let prev=0;
 function frame(ms){
  const dt=clamp((ms-prev)*.001,0,.052);prev=ms;
  if(!document.hidden){
+  if(mode==='tide'){frameTide(dt);music.tick();requestAnimationFrame(frame);return}
   if(onLine()){
    if(!busy)railMove(dt);
    if(!mode||mode==='teacher'||firstDraw){paintLine(dt);firstDraw=false}
@@ -191,7 +196,7 @@ function loadImage(key,priority='high'){
  const promise=new Promise((ok,bad)=>{
   image.onload=()=>{img[key]=image;ok()};
   image.onerror=()=>bad(new Error(key));
-  image.src=window.packagedArt?.[key]||'assets/'+key+'.webp'+(key==='unit'?'?v=5':'')
+  image.src=window.packagedArt?.[key]||'assets/'+key+'.webp'+(['unit','drone'].includes(key)?'?v=7':'')
  }).finally(()=>transfers.delete(key));
  transfers.set(key,{image,promise});return promise
 }
@@ -222,9 +227,12 @@ async function start(){
  await Promise.all([generated,weave.decode(),...initial.map(k=>loadImage(k))]);
  const continuing=!!state.pos||state.bag.length>0;
  resize();setScene(state.area,true,false);paint(0,0);
+ $('launchMoon').hidden=carried();
  depot.prepare(()=>{
    ready=true;savePos();music.sound();music.cue('travel');prev=performance.now();requestAnimationFrame(frame);
-   if(onLine()){const previous=state.line.at;state.line.at=-1;enterLine(previous,true)}
+   if($('launchMoon').dataset.play==='yes'&&!carried()){
+     enterTide(true)
+   }else if(onLine()){const previous=state.line.at;state.line.at=-1;enterLine(previous,true)}
  },onLine()?stop().name:region().name,continuing);
  if(initial!==files)prefetchArt(files);
 }

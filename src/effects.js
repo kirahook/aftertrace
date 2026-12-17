@@ -94,3 +94,79 @@ function layers(t,z,drift=0){
  }
  ctx.restore()
 }
+
+// Trail particles are stored in floor coordinates. They follow the scene camera
+// when the player turns or changes focal length, rather than drifting with the HUD.
+const traces={zone:-1,time:0,pool:[],next:0};
+function fieldTraces(t){
+ if(!state.fx||gentleMotion())return;
+ const z=state.area,g=ctx,f=traces;
+ if(f.zone!==z||t<f.time||t-f.time>.35){f.pool=[];f.next=t;f.zone=z}
+ f.time=t;
+ if(hero.moving>.14&&t>=f.next){
+  f.next=t+.023;
+  for(let j=0;j<(hero.run>.32?4:2);j++){
+   const q=Math.random(),d=(q-.5)*.019;
+   f.pool.push({x:hero.x+d,y:hero.y+.006*(Math.random()-.5),dx:d*2,dy:Math.random()*.02-.01,t,duration:.32+q*.69,seed:q})
+  }
+ }
+ g.save();g.globalCompositeOperation='lighter';
+ const tone=[0xa4efff,0x79c7fb,0xfed992,0x87ebfe,0x72fce9,0xadaeff,0xffde96][z];
+ const tint='#'+tone.toString(16);
+ f.pool=f.pool.filter(p=>{
+   const u=(t-p.t)/p.duration;
+   if(u>=1)return false;
+   const k=groundScale(p.y),y=p.y+p.dy*u;
+   const x=X(p.x+p.dx*u),py=Y(y)-k*(.03+u*(.064+p.seed*.21)+Math.sin(u*Math.PI)*.115);
+   const r=Math.max(.54,k*.011)*(1-u*.63);
+   g.fillStyle=tint;g.globalAlpha=(1-u)*.87;g.fillRect(x-r,py-r,r*2,r*2);
+   glow(x,py,r*6,r*5,tint,.64*(1-u));return true
+ });
+ // The marked relic sheds a stream of gold sparks into the open hand.
+ if(gesture?.tag==='pick'){
+  const b=gesture.p,k=groundScale(hero.y),a=clamp((gesture.elapsed-.34)/.89,0,1);
+  for(let j=0;j<79;j++){
+   const [q,w,d]=sparkleSeeds[j+30],u=clamp((a-q*.47)*1.95,0,1),fade=Math.sin(u*Math.PI);
+   if(!fade)continue;
+   const dx=Math.cos(j*23+u*5)*k*.28*fade;
+   const x=mix(X(b.x),X(hero.x),u)+dx;
+   const y=mix(Y(b.y),Y(hero.y)-k*.8,u)-k*fade*(.12+d*.47);
+   glow(x,y,3+6*w,4+8*w,'#ffce63',fade*.62);
+   g.fillStyle='#fff3b6';g.globalAlpha=fade;g.fillRect(x-1,y-1,1+w*1.8,1+w*1.8)
+  }
+ }
+ const u=(t-scanStart)/2.45;
+ if(u>=0&&u<=1&&target){
+  const ax=X(hero.x),ay=Y(hero.y)-groundScale(hero.y)*1.28,bx=X(target.x),by=Y(target.y)-12;
+  const fade=Math.sin(Math.PI*u);
+  for(let j=0;j<145;j++){
+   const [q,w,h]=sparkleSeeds[j];
+   const v=(q+u*1.32)%1,phase=TAU*(v*1.7-u*2+w*.17)+Math.PI*(j%2);
+   const r=(17+16*h)*Math.sin(Math.PI*v);
+   const x=mix(ax,bx,v)+Math.cos(phase)*r,y=mix(ay,by,v)+r*Math.sin(phase)-47*Math.sin(v*Math.PI);
+   glow(x,y,6,6,tint,fade*.53);
+   g.globalAlpha=fade;g.fillStyle=j%2?tint:'#ffedb1';g.fillRect(x,y,w*2+1,w*2+1)
+  }
+  for(const p of points){
+   const x=X(p.x),y=Y(p.y);
+   for(let j=0;j<30;j++){
+    const angle=j*TAU/30+t*.71,r=14+12*(1-u);
+    const xx=x+r*Math.cos(angle),yy=y+r*.32*Math.sin(angle);
+    g.fillStyle=tint;g.globalAlpha=fade;g.fillRect(xx,yy,1.6,2+(j%5?0:6))
+   }
+  }
+ }
+ g.restore()
+}
+function moonOrbit(size,t){
+ const color=state.tide.end?'#a7ffec':'#ffda8e',g=ctx;
+ g.save();g.globalCompositeOperation='lighter';g.rotate(-.24+.17*Math.sin(t*.53));
+ g.strokeStyle=color;g.globalAlpha=.79;
+ for(let i=0;i<2;i++){
+  const r=size*(.57+i*.046);
+  g.beginPath();g.ellipse(0,0,r,r*.34,0,t*.34+i*3,t*.34+i*3+4.8);g.lineWidth=i?.62:1.23;g.stroke();
+  const a=t*1.6+i*Math.PI,x=r*Math.cos(a),y=r*.34*Math.sin(a);
+  glow(x,y,size*.25,size*.25,color,.82);star(x,y,size*.067,color,.89)
+ }
+ g.restore()
+}

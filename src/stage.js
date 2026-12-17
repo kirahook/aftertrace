@@ -246,5 +246,7 @@ function drawCompanion(d,x,y,size,t,level,hang){
   }
  }
  if(hang>.1||level>=3)for(let sign of [-1,1])glow(sign*size*.31,size*.12,.086*size,size*(.16+hang*.28),'#7de9e4',.38+.27*hang);
- ctx.drawImage(d,-s/2,-s/2,s,s);ctx.restore()
+ ctx.drawImage(d,-s/2,-s/2,s,s);
+ if(state.tide?.end>=0)moonOrbit(size,t);
+ ctx.restore()
 }

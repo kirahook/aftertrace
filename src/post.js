@@ -49,7 +49,7 @@ function updateGesture(dt){
  const p=gesture.p;gesture=null;mode='';updatePrompt();performInteraction(p)
 }
 function fieldPose(){
- const act={run:(hero.run||0)*hero.moving,carry:carried()?1:0,brace:carried()&&time<freezeEnd?.46:0,lean:carried()?tilt:0};
+ const act={run:(hero.run||0)*hero.moving,carry:carried()?1:0,brace:carried()&&time<freezeEnd?.46:0,lean:carried()?tilt:(hero.lean||0)*hero.moving};
  act.level=railLevel();if(gesture)act[gesture.tag]=gesture.tag==='pick'?gather(gesture.elapsed/gesture.length):Math.sin(Math.PI*gesture.elapsed/gesture.length)**2;
  if(atHaven()&&state.stations.length===3&&time-arrival<2.6)act.wave=Math.sin(Math.PI*(time-arrival)/2.6)**2;
  return act

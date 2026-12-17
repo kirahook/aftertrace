@@ -127,12 +127,13 @@ function walk(dt){
   let dx=(+!!(keys.d||keys.arrowright))-(+!!(keys.a||keys.arrowleft))+stick.x,
       dy=(+!!(keys.s||keys.arrowdown))-(+!!(keys.w||keys.arrowup))+stick.y;
   const boost=keys.shift&&!overheated;
-  hero.run=mix(hero.run||0,boost?1:0,Math.min(1,dt*7));
+  hero.run=mix(hero.run||0,boost?1:0,1-Math.exp(-dt*7.4));
   // Shorten projected steps in the distance. This is a world-space rule,
   // so changing lens or camera never changes time to reach a waypoint.
   const horizon=stageLens[state.area][0],depth=(hero.y-horizon)/(.82-horizon);
   const pace=clamp(.22+.78*depth,.46,1.21),load=carried()?1-letters[state.job].mass*.018:1;
-  const speed=load*(boost?.366:.252)*pace,step=speed*dt;
+  const accelerate=.47+.53*hero.moving;
+  const speed=load*(.252+.114*hero.run)*pace*accelerate,step=speed*dt;
   if(dx||dy)hero.dest=hero.follow=null;
   else if(hero.dest){
     dx=(hero.dest.x-hero.x)*1.32;dy=hero.dest.y-hero.y;
@@ -141,21 +142,24 @@ function walk(dt){
       if(p){interact(p);return}
     }
   }
-  let amp=0;
+  let amp=0,turning=0;
   if(dx||dy){
     const norm=Math.hypot(dx,dy),next=bounds(hero.x+dx/norm*step/1.32,hero.y+dy/norm*step);
     amp=dist(hero,next)>.000001?1:0;
     hero.x=next.x;hero.y=next.y;
     const yaw=Math.atan2(-dx,-dy),err=yaw-hero.yaw;
-    hero.yaw+=Math.atan2(Math.sin(err),Math.cos(err))*Math.min(1,dt*14);
+    const turn=Math.atan2(Math.sin(err),Math.cos(err));
+    turning=clamp(turn,-1,1)*amp;hero.yaw+=turn*(1-Math.exp(-dt*14));
     const prev=hero.stride;
-    hero.stride+=dt*(boost?10:6.9)*amp*Math.sqrt(load);
-    if(Math.floor(prev/Math.PI)!==Math.floor(hero.stride/Math.PI)){
-      ripples.push({x:hero.x+.012*Math.sign(Math.cos(hero.stride)),y:hero.y,t:time});music.step();
+    hero.stride+=dt*(6.9+3.1*hero.run)*amp*Math.sqrt(load)*(.69+.31*accelerate);
+    if(Math.floor((prev-1.46)/Math.PI)!==Math.floor((hero.stride-1.46)/Math.PI)){
+      ripples.push({x:hero.x+.012*Math.sign(Math.cos(hero.stride)),y:hero.y,t:time});music.step(Math.sign(Math.sin(hero.stride)));
     }
     if(time-lastSave>1)savePos();
   }
-  hero.moving=mix(hero.moving,amp,Math.min(1,dt*16));
+  hero.moving=mix(hero.moving,amp,1-Math.exp(-dt*(amp?11:8.9)));
+  hero.lean=mix(hero.lean||0,turning,1-Math.exp(-dt*9));
+  if(!amp)hero.stride+=dt*4.72*hero.moving;
   if(boost&&amp)charge(energy-dt*11);
   else if(energy<100&&time-scanStart>1.1)charge(energy+dt*8);
   const closest=points.filter(p=>dist(p,hero)<.089).sort((a,b)=>dist(a,hero)-dist(b,hero))[0];

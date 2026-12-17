@@ -32,15 +32,15 @@
   });
 })();
 </script>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css?v=6">
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css?v=7">
 <script defer src="vendor/three.min.js"></script><script defer src="vendor/RoundedBoxGeometry.js"></script>
-<script defer src="src/depot.js?v=6"></script>
+<script defer src="src/depot.js?v=7"></script>
 <script defer src="vendor/p5.min.js"></script>
-<script defer src="src/portrait.js"></script><script defer src="src/weave.js"></script><script defer src="src/lin.js?v=6"></script><script defer src="src/rig.js?v=6"></script><script defer src="src/data.js"></script>
-<script defer src="src/audio.js"></script><script defer src="src/shift.js?v=6"></script><script defer src="src/post.js?v=6"></script><script defer src="src/game.js?v=6"></script>
-<script defer src="src/render.js?v=6"></script><script defer src="src/ui.js?v=6"></script>
-<script defer src="src/echo.js?v=6"></script><script defer src="src/rail.js?v=6"></script><script defer src="src/parts.js?v=6"></script>
-<script defer src="src/effects.js?v=6"></script><script defer src="src/stage.js?v=6"></script><script defer src="src/interface.js?v=6"></script><script defer src="src/atlas.js?v=6"></script><script defer src="src/main.js?v=6"></script>
+<script defer src="src/portrait.js"></script><script defer src="src/weave.js"></script><script defer src="src/lin.js?v=7"></script><script defer src="src/rig.js?v=7"></script><script defer src="src/data.js"></script>
+<script defer src="src/audio.js?v=7"></script><script defer src="src/shift.js?v=7"></script><script defer src="src/post.js?v=7"></script><script defer src="src/game.js?v=7"></script>
+<script defer src="src/render.js?v=7"></script><script defer src="src/ui.js?v=7"></script>
+<script defer src="src/echo.js?v=7"></script><script defer src="src/rail.js?v=7"></script><script defer src="src/parts.js?v=7"></script>
+<script defer src="src/effects.js?v=7"></script><script defer src="src/stage.js?v=7"></script><script defer src="src/interface.js?v=7"></script><script defer src="src/atlas.js?v=7"></script><script defer src="src/lunar.js?v=7"></script><script defer src="src/tide.js?v=7"></script><script defer src="src/main.js?v=7"></script>
 </head>
 <body>
 <main id="stage">
@@ -52,6 +52,7 @@
     <button id="quest" data-cmd="guide" aria-label="追踪目标"><span id="questMark"></span><span><strong id="chapter"></strong><span id="task"></span></span></button>
     <button data-cmd="orders" id="post" hidden></button>
     <button id="oldLine" data-cmd="railMap">◇　七号旧线　<kbd>J</kbd></button>
+    <button data-cmd="moon" id="tideDoor">☾　月潮回廊　<kbd>H</kbd></button>
     <div id="gauge" hidden><span id="loadName"></span><div><i id="level"></i></div><button id="stasis" data-cmd="freeze"></button></div>
   </header>
   <div id="heading"><canvas id="compass"></canvas></div>
@@ -83,12 +84,14 @@
 <div id="toast" role="status"></div>
 <div id="film" hidden></div>
 <section id="scope" hidden aria-label="回溯视界"></section>
+<section id="tide" hidden aria-label="月潮回廊"></section>
 <section id="overlay" hidden></section>
 <div id="curtain"></div>
 <div id="loading">
   <div class="deptBrand"><svg viewBox="0 0 40 26" width="40" height="26" fill="currentColor"><path d="M0 24 12 2h8L8 24zm11 0L23 2h8L19 24zm11 0L34 2h6L28 24z"/></svg> AFTERTRACE</div>
   <div class="launchText"><small>第七号线　／　档案 07 β</small><h2>余迹</h2><p>停在明天之前</p><div class="startPlace">始发站　 <b id="routeStart">穹顶车站</b></div>
     <button id="startRide">正在接通线路…</button>
+    <button id="launchMoon">☾　月潮回廊　·　音律挑战　↗</button>
   </div>
   <canvas id="freight" aria-hidden="true"></canvas>
   <button id="unstack">移开包裹　↗</button>

@@ -131,9 +131,16 @@ function makeRig(){
     if(!studio){fill.intensity*=1.18;sky.intensity+=.18}
     if(studio){sky.intensity=1.61;sun.intensity=1.3;edge.intensity=2;fill.intensity=1.53;fill.color.set(0xfff4f0)}
     move(t,phase,walk,yaw,scan,studio===2,act);
+    if(studio&&act.transition){
+     const {bones,progress}=act.transition;
+     for(const [bone,p,q,s] of bones){
+      bone.quaternion.slerp(q,1-progress);
+      bone.position.lerp(p,1-progress);bone.scale.lerp(s,1-progress)
+     }
+    }
     const c=Math.cos(pitch),sn=Math.sin(pitch);
     function render(size,y){cam.zoom=1.32/size;cam.updateProjectionMatrix();cam.position.set(0,y+sn*6,c*6);aim.set(0,y,0);cam.lookAt(aim);r.render(scene,cam)}
-    if(studio){drone.visible=false;root.visible=true;render(studio===3?.38:1.025,studio===3?1.56:.94);return}
+    if(studio){drone.visible=false;root.visible=true;render((studio===3?.38:1.025)/(act.zoom||1),studio===3?1.56:.94+(act.elevation||0));return}
     if(t-lastDrone>1/25||lastDrone<0||lastDrone>t||level!==(act.level||0)){
       level=act.level||0;upgrades.forEach((g,i)=>g.visible=i<level);
       discs.forEach((o,i)=>o.rotation.y=t*(i?1:-1)*(act.hang?58:19));
@@ -182,5 +189,5 @@ function makeRig(){
     echoCanvas.getContext('2d').drawImage(canvas,0,0);lastEcho=photo;return echoCanvas;
    }finally{r.setSize(640,640,false);tex.dispose();plane.dispose();material.dispose()}
   }
-  return {pose,canvas,bot,root,move,memoryPlate,soles,palm,get footOffset(){return footOffset}};
+  return {renderer:r,scene,drone,upgrades,pose,canvas,bot,root,move,memoryPlate,soles,palm,get footOffset(){return footOffset}};
 }

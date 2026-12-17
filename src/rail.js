@@ -213,7 +213,7 @@ function railMove(dt){
  a.walk=mix(a.walk,m,1-Math.exp(-dt*14));a.run=mix(a.run,keys.shift?m:0,1-Math.exp(-dt*7));
  if(dx||dy){const d=Math.atan2(-dx,-dy)-a.yaw;a.yaw+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*14));a.yaw=Math.atan2(Math.sin(a.yaw),Math.cos(a.yaw))}
  const phase=a.phase;a.phase+=dt*(6.9+a.run*3.5)*m;
- if(Math.floor(a.phase/Math.PI)!==Math.floor(phase/Math.PI))music.step();
+ if(Math.floor((a.phase-1.46)/Math.PI)!==Math.floor((phase-1.46)/Math.PI))music.step(Math.sign(Math.sin(a.phase)),[0,1,3].includes(b.at));
  if(Math.floor((a.clock-dt)*2)!==Math.floor(a.clock*2))lineSave()
 }
 function lineHUD(){
