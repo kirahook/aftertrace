@@ -154,7 +154,7 @@ function openAtlas(id,rail=false){
  const coords=rail?sidings:districts,places=rail?railStops:areas,b=railBook(),current=rail?b.at:state.area;
  const enabled=i=>rail?i<=b.open:allowed(i),active=rail&&current<0?b.open:current;
  const pins=places.map((v,i)=>markup(rail?'railPin':'map',
-  '<i>'+(enabled(i)?(i===current?icon('mark',22):pad(i+1)):icon('lock',17))+'</i><span>'+v.name+'</span>',i,
+  '<i>'+(enabled(i)?(stamp8(rail?[1,7,3,8,6][i]:[1,2,5,7,0,4,3][i])):icon('lock',17))+'</i><span>'+v.name+'</span>',i,
   'cityPin'+(i===current?' here':'')+(enabled(i)?'':' sealed'))).join('');
  const tabs=rail?markup('railBook','零件与口述史　'+b.parts.length+'/10')+ (onLine()?markup('railBack','返回'+region().name):markup('map','城市地图')):
    [['bag','背包'],['tree','记忆树'],['settings','设置']].map(([k,n])=>markup(k,icon(k,17)+' '+n)).join('');

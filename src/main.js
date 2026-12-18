@@ -3,6 +3,9 @@ let ready=false,drag=null,dragged=false;
 function cmd(name,arg){
  if(!ready||busy||mode==='gesture')return;
  music.sound();
+ if(name==='deck'&&!mode){openDeck(1);return}
+ if(name==='leaves'&&!onLine()){closeUI();shelf8();return}
+ if(name==='fold'&&has(+arg)){closeUI();volume8(+arg);return}
  if(mode==='tide'){tideCmd(name,+arg);return}
  if(name==='moon'&&!mode){enterTide();return}
  if(mode==='lens'){lensCmd(name);return}
@@ -100,6 +103,7 @@ document.addEventListener('keydown',e=>{
  if(e.repeat)return;
  music.sound();
  if(mode==='tide'){e.preventDefault();tideKey(k);return}
+ if(!mode&&k==='l'&&!onLine()){openDeck(1);return}
  if(!mode&&k==='h'){enterTide();return}
  if(atlasKey(k)){e.preventDefault();return}
  if(lineKey(k)){e.preventDefault();return}
@@ -165,6 +169,7 @@ let prev=0;
 function frame(ms){
  const dt=clamp((ms-prev)*.001,0,.052);prev=ms;
  if(!document.hidden){
+  if(mode==='archive8'){music.tick();requestAnimationFrame(frame);return}
   if(mode==='tide'){frameTide(dt);music.tick();requestAnimationFrame(frame);return}
   if(onLine()){
    if(!busy)railMove(dt);
@@ -196,7 +201,7 @@ function loadImage(key,priority='high'){
  const promise=new Promise((ok,bad)=>{
   image.onload=()=>{img[key]=image;ok()};
   image.onerror=()=>bad(new Error(key));
-  image.src=window.packagedArt?.[key]||'assets/'+key+'.webp'+(['unit','drone'].includes(key)?'?v=7':'')
+  image.src=window.packagedArt?.[key]||'assets/'+key+'.webp'+(['unit','drone'].includes(key)?'?v=8':'')
  }).finally(()=>transfers.delete(key));
  transfers.set(key,{image,promise});return promise
 }
@@ -228,9 +233,12 @@ async function start(){
  const continuing=!!state.pos||state.bag.length>0;
  resize();setScene(state.area,true,false);paint(0,0);
  $('launchMoon').hidden=carried();
- depot.prepare(()=>{
+ (parcelIntro||deckIntro).prepare((entry=0)=>{
    ready=true;savePos();music.sound();music.cue('travel');prev=performance.now();requestAnimationFrame(frame);
-   if($('launchMoon').dataset.play==='yes'&&!carried()){
+   if(typeof entry!=='number')entry=0;
+   if(!onLine()&&entry!==0){dispatch8(entry);return}
+   if(entry!==0&&onLine()){state.line.at=-1;save();dispatch8(entry);return}
+   if($('launchMoon')?.dataset.play==='yes'&&!carried()){
      enterTide(true)
    }else if(onLine()){const previous=state.line.at;state.line.at=-1;enterLine(previous,true)}
  },onLine()?stop().name:region().name,continuing);

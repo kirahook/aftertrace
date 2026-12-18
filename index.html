@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#111c1e"><title>余迹 · AFTERTRACE — 停在明天之前</title>
 <script>
 (() => {
+  if(new URLSearchParams(location.search).get('intro')!=='post')document.documentElement.classList.add('tapeBoot');
   // Register before any dependency, so the user can recover even if main.js is missing.
   let failed = false;
   function offerRetry() {
@@ -32,15 +33,15 @@
   });
 })();
 </script>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css?v=7">
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css?v=8">
 <script defer src="vendor/three.min.js"></script><script defer src="vendor/RoundedBoxGeometry.js"></script>
-<script defer src="src/depot.js?v=7"></script>
+<script defer src="src/depot.js?v=8"></script>
 <script defer src="vendor/p5.min.js"></script>
-<script defer src="src/portrait.js"></script><script defer src="src/weave.js"></script><script defer src="src/lin.js?v=7"></script><script defer src="src/rig.js?v=7"></script><script defer src="src/data.js"></script>
-<script defer src="src/audio.js?v=7"></script><script defer src="src/shift.js?v=7"></script><script defer src="src/post.js?v=7"></script><script defer src="src/game.js?v=7"></script>
-<script defer src="src/render.js?v=7"></script><script defer src="src/ui.js?v=7"></script>
-<script defer src="src/echo.js?v=7"></script><script defer src="src/rail.js?v=7"></script><script defer src="src/parts.js?v=7"></script>
-<script defer src="src/effects.js?v=7"></script><script defer src="src/stage.js?v=7"></script><script defer src="src/interface.js?v=7"></script><script defer src="src/atlas.js?v=7"></script><script defer src="src/lunar.js?v=7"></script><script defer src="src/tide.js?v=7"></script><script defer src="src/main.js?v=7"></script>
+<script defer src="src/portrait.js"></script><script defer src="src/weave.js"></script><script defer src="src/lin.js?v=8"></script><script defer src="src/rig.js?v=8"></script><script defer src="src/data.js"></script>
+<script defer src="src/audio.js?v=8"></script><script defer src="src/shift.js?v=8"></script><script defer src="src/post.js?v=8"></script><script defer src="src/game.js?v=8"></script>
+<script defer src="src/render.js?v=8"></script><script defer src="src/ui.js?v=8"></script>
+<script defer src="src/echo.js?v=8"></script><script defer src="src/rail.js?v=8"></script><script defer src="src/parts.js?v=8"></script>
+<script defer src="src/effects.js?v=8"></script><script defer src="src/stage.js?v=8"></script><script defer src="src/interface.js?v=8"></script><script defer src="src/atlas.js?v=8"></script><script defer src="src/lunar.js?v=8"></script><script defer src="src/tide.js?v=8"></script><script defer src="src/witness.js?v=8"></script><script defer src="src/covers.js?v=8"></script><script defer src="src/deck.js?v=8"></script><script defer src="src/fold.js?v=8"></script><script defer src="src/street.js?v=8"></script><script defer src="src/main.js?v=8"></script>
 </head>
 <body>
 <main id="stage">
@@ -58,7 +59,7 @@
   <div id="heading"><canvas id="compass"></canvas></div>
   <div id="corner">
     <button id="radar" data-cmd="map" aria-label="打开路线地图 M"><canvas id="minimap"></canvas><b>N</b></button>
-    <div id="climate"></div>
+    <div id="climate"></div><button id="spool" data-cmd="deck" aria-label="磁带任务台 L"></button>
   </div>
   <div id="beacons"></div>
   <button id="moss" data-cmd="talk" aria-label="询问苔藓 F"><span hidden></span></button>
@@ -87,7 +88,8 @@
 <section id="tide" hidden aria-label="月潮回廊"></section>
 <section id="overlay" hidden></section>
 <div id="curtain"></div>
-<div id="loading">
+<section id="archive8" hidden></section>
+<div id="loading"><div id="loading8">AFTERTRACE　/　正在读取磁带<i></i></div>
   <div class="deptBrand"><svg viewBox="0 0 40 26" width="40" height="26" fill="currentColor"><path d="M0 24 12 2h8L8 24zm11 0L23 2h8L19 24zm11 0L34 2h6L28 24z"/></svg> AFTERTRACE</div>
   <div class="launchText"><small>第七号线　／　档案 07 β</small><h2>余迹</h2><p>停在明天之前</p><div class="startPlace">始发站　 <b id="routeStart">穹顶车站</b></div>
     <button id="startRide">正在接通线路…</button>

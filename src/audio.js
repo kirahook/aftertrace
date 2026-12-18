@@ -66,6 +66,8 @@ const music=(()=>{
  }
  function cue(k){
   if(!ac||!state.audio)return;
+  if(k==='paper'){airBrush(1060,6400,.19,.24,-.52);airBrush(5430,880,.36,.22,.56,.085);return}
+  if(k==='spool'){tone(145,.14,.095,0,'triangle',48);airBrush(350,3700,.27,.13,.14);tone(652,.066,.04,.13,'triangle',110);return}
   if(k==='dash'){airBrush(360,6410,.6,.34,-.52);airBrush(6100,170,.57,.23,.53,.12);tone(162,.68,.11,0,'triangle',46);return}
   if(k==='tap'){airBrush(4310,710,.076,.074,.06);tone(760,.13,.038,.013,'sine',544);return}
   if(k==='portal'){

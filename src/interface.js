@@ -128,7 +128,7 @@ function presentParcel(id,part,upgrade=false,past=false){
  const itemAction=part?cta('close','继续探索'):cta('nextItem',id===0?'启用回溯视界':'收进背包',id);
  const back='<div class="mailSleeve" aria-hidden="true"><div class="glassFlap"></div><div class="fold"></div><div class="bottomFold"></div><div class="postmark">07<em>夜班邮运</em></div></div>';
  const face='<div class="mailCard"><div class="plate"><div class="serial">AFTERTRACE　 /　'+serial+'</div><div class="illustration">'+art+'</div><div class="label">'+station+'　·　七号线</div><div class="frank">✳</div></div>'+
-  '<article><div class="copyTag">'+(part?'机械零件':'现场遗物')+'　 /　'+status+'</div><h2>'+name+'</h2><p>'+note+'</p><blockquote><b>'+(past?'旧日':'苔藓')+'</b>'+hint+'</blockquote>'+itemAction+'</article><div class="band">夜班邮运　　 07　 ✳　 AFTERTRACE</div></div>';
+  '<article><div class="copyTag">'+(part?'机械零件':'现场遗物')+'　 /　'+status+'</div><h2>'+name+'</h2><p>'+note+'</p><blockquote><b>'+(past?'旧日':'苔藓')+'</b>'+hint+'</blockquote>'+(!part?markup('fold','翻开夹页　'+pageCount8(id)+' / 3　↗',id,'leafLink'):'')+itemAction+'</article><div class="band">夜班邮运　　 07　 ✳　 AFTERTRACE</div></div>';
  show('<section class="envelope">'+dismiss()+'<div class="stationery">'+back+face+'</div>'+markup('unseal','跳过拆封　›','','unseal')+markup('reopen','↺　重播拆封','','reopen')+'</section>',part?'railFound':'item','letterStage');
  modeData=id;
  if(part)drawMechanism(id,true);

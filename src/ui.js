@@ -15,12 +15,15 @@ function updateHUD(){
  $('charge').innerHTML=icon('bolt',16)+' <b id="powerValue"></b><span> %</span>';
  charge(energy);
  $('tideDoor').hidden=carried();
+ $('oldLine').innerHTML=stamp8(7)+'　七号旧线　'+keycap('J');
+ $('tideDoor').innerHTML=stamp8(10)+'　月潮回廊　'+keycap('H');
+ $('spool').innerHTML=stamp8(5)+'磁带任务台　'+keycap('L');
  $('post').hidden=!has(0);
- $('post').innerHTML='<span>✉</span>　'+(state.job>=0?letters[state.job].title:'倒悬邮局')+'　'+countMail()+'/3　'+keycap('G');
+ $('post').innerHTML=stamp8(3)+'　'+(state.job>=0?letters[state.job].title:'倒悬邮局')+'　'+countMail()+'/3　'+keycap('G');
  $('gauge').hidden=!carried();
  const tools=actions.slice();
  if(has(0))tools.splice(1,0,['lens',inHall()?'定相':atHaven()?'电台':'回溯','R']);
- $('toolbar').innerHTML=tools.map(([cmd,n,k])=>'<button data-cmd="'+cmd+'" aria-label="'+n+' '+k+'"><span class="tool">'+icon(cmd==='lens'&&atHaven()?'radio':cmd,29)+keycap(k)+'</span><span class="toolName">'+n+'</span></button>').join('');
+ $('toolbar').innerHTML=tools.map(([cmd,n,k])=>'<button data-cmd="'+cmd+'" aria-label="'+n+' '+k+'"><span class="tool">'+(cmd==='tree'?stamp8(8):cmd==='map'?stamp8(6):icon(cmd==='lens'&&atHaven()?'radio':cmd,29))+keycap(k)+'</span><span class="toolName">'+n+'</span></button>').join('');
 }
 function placeMarkers(){
  attachSwitch();
@@ -35,7 +38,7 @@ function placeMarkers(){
  syncMarkers(time);
 }
 function syncMarkers(t){
- const scanning=t-scanStart<6;
+ const scanning=t-scanStart<(state.folio?.cleared?.includes(1)?12:6);
  const occupied=[];
  // A camera edge can place an off-screen point directly underneath a HUD
  // shortcut. Reserve the actual button bounds before assigning tap positions.
@@ -131,7 +134,7 @@ function finish(i){
 function bagBody(i){
  if(i==null)i=state.bag.at(-1)??0;
  const a=items[i],found=has(i);
- return '<div class="bagBody"><div class="slots">'+items.map(o=>markup('bag',(has(o.id)?card(o.id):icon('lock',22))+'<span>'+ (has(o.id)?o.name:'未发现')+'</span>',o.id,'slot '+(has(o.id)?'':'locked ')+(i===o.id?'active':''))).join('')+'</div><div class="artNotes"><small>NO. 0'+(i+1)+'　/　'+a.type+'</small><h2>'+(found?a.name:'未发现的遗物')+'</h2><div class="displayArt">'+(found?card(i):icon('lock',48))+'</div><p>'+(found?a.text:'苔藓在'+areas[a.zone].name+'记录到了相应的信号。')+'</p><div class="footnote">'+icon('pin',16)+areas[a.zone].name+(found&&i===0?'　·　回溯视界已装备':'')+'</div>'+(!found&&a.zone<=state.opened?cta('locate','追踪遗物',i):'')+'</div></div>';
+ return '<div class="bagBody"><div class="slots">'+items.map(o=>markup('bag',(has(o.id)?card(o.id):icon('lock',22))+'<span>'+ (has(o.id)?o.name:'未发现')+'</span>',o.id,'slot '+(has(o.id)?'':'locked ')+(i===o.id?'active':''))).join('')+'</div><div class="artNotes"><small>NO. 0'+(i+1)+'　/　'+a.type+'</small><h2>'+(found?a.name:'未发现的遗物')+'</h2><div class="displayArt">'+(found?card(i):icon('lock',48))+'</div><p>'+(found?a.text:'苔藓在'+areas[a.zone].name+'记录到了相应的信号。')+'</p><div class="footnote">'+icon('pin',16)+areas[a.zone].name+(found&&i===0?'　·　回溯视界已装备':'')+'</div>'+(found?markup('fold','翻阅夹页　'+pageCount8(i)+' / 3　↗',i,'leafLink'):'')+(!found&&a.zone<=state.opened?cta('locate','追踪遗物',i):'')+'</div></div>';
 }
 function treeBody(z){
  if(z==null)z=atHaven()?2:onShift()?state.area-4:state.area;
@@ -145,6 +148,6 @@ function openMenu(page,i){
  if(page==='map'){openAtlas(i);return}
  const labels={bag:['遗物背包','COLLECTION',pad(state.bag.length)+' / 09'],tree:['记忆树','MEMORY TREE',pad(state.solved.length)+' / 03'],map:['路线地图','ROUTE MAP',pad(routeOrder.filter(allowed).length)+' / 07'],settings:['系统设置','SYSTEM','']};
  const [label,en,num]=labels[page];
- show('<div class="menu">'+dismiss()+'<div class="tabs">'+Object.entries(labels).map(([name,[n]])=>markup(name,icon(name,19)+n,'',page===name?'selected':'')).join('')+'</div><div class="menuHead"><div><small>'+en+'</small><h2>'+label+'</h2></div><strong>'+num+'</strong>'+(page==='settings'?'':markup('railBook','旧线档案　›','','lineLink'))+'</div>'+({bag:bagBody,tree:treeBody,settings:settingsBody}[page])(i)+'</div>',page,'menuOverlay');
+ show('<div class="menu">'+dismiss()+'<div class="tabs">'+Object.entries(labels).map(([name,[n]])=>markup(name,icon(name,19)+n,'',page===name?'selected':'')).join('')+'</div><div class="menuHead"><div><small>'+en+'</small><h2>'+label+'</h2></div><strong>'+num+'</strong>'+(page==='settings'?'':markup('railBook','旧线档案　›','','lineLink')+(!onLine()?markup('leaves','夹页 / 道具　›','','lineLink'):''))+'</div>'+({bag:bagBody,tree:treeBody,settings:settingsBody}[page])(i)+'</div>',page,'menuOverlay');
  if(page==='settings')$('volume').oninput=e=>{state.volume=+e.target.value;save();music.apply()}
 }

@@ -1,6 +1,6 @@
 'use strict';
 // Parcel tower. Render only while the title is visible, then release its GL resources.
-const depot=(()=>{
+function originalIntro(){
  const gate=document.getElementById('loading'),cv=document.getElementById('freight');
  const start=document.getElementById('startRide'),skip=document.getElementById('unstack');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -173,4 +173,5 @@ const depot=(()=>{
    start.innerHTML=(returning?'继续调查':'开始探索')+'　<span aria-hidden="true">⟶</span>';
    if(queued)enter()
  }}
-})();
+}
+const parcelIntro=new URLSearchParams(location.search).get("intro")==="post"?originalIntro():null;
