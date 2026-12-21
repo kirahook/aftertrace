@@ -82,7 +82,7 @@ function show(content,kind,classes=''){
  if(mode==='radio')music.silence();
  hideToast();dropInput();mode=kind;
  $('stage').classList.add('inUI');const e=$('overlay');e.hidden=false;e.className=classes;e.innerHTML=content;
- e.scrollTop=0;
+ e.scrollTop=0;present10(kind,e);
 }
 function closeUI(){
  if(mode==='radio')music.silence();

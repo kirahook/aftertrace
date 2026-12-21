@@ -119,8 +119,13 @@ function drawKeeper(t){
  ctx.save();glow(x,base,s*.38,s*.076,'#71ffdc',.6);
  glow(x,base-.56*s,s*.46,s*.77,'#6ad1d3',.35);
  ctx.globalAlpha=.97;
- if(railBook().at)ctx.filter='hue-rotate('+[0,-48,52,-76,29][railBook().at]+'deg)';
- ctx.drawImage(img.drifter,x-.275*s,base-s,s*2/3,s);
+ const j=railBook().at;
+ if(img.line10){
+   const h=s*.78;
+   const layer=railHolo10(j);
+   ctx.drawImage(layer,x-h*.55,base-h*1.18,h*1.1,h*1.1);
+   ctx.fillStyle='#8ff8ef';ctx.fillRect(x-s*.17,base-3,s*.34,3)
+ }else ctx.drawImage(img.drifter,x-.275*s,base-s,s*2/3,s);
  ctx.filter='none';ctx.globalCompositeOperation='screen';
  for(let i=0;i<29;i++){
   const f=(t*.28+sparkleSeeds[i][0])%1;star(x+s*(sparkleSeeds[i][1]-.42)*.45,base-s*f,1.8+i%4,'#bafff6',.95*(1-f))

@@ -33,15 +33,15 @@
   });
 })();
 </script>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css?v=91">
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css?v=10">
 <script defer src="vendor/three.min.js"></script><script defer src="vendor/RoundedBoxGeometry.js"></script>
-<script defer src="src/depot.js?v=9"></script>
+<script defer src="src/depot.js?v=10"></script>
 <script defer src="vendor/p5.min.js"></script>
-<script defer src="src/portrait.js"></script><script defer src="src/rinData.js?v=9"></script><script defer src="src/skin.js?v=9"></script><script defer src="src/lin.js?v=9"></script><script defer src="src/rig.js?v=9"></script><script defer src="src/data.js"></script>
-<script defer src="src/audio.js?v=9"></script><script defer src="src/shift.js?v=9"></script><script defer src="src/post.js?v=9"></script><script defer src="src/game.js?v=9"></script>
-<script defer src="src/render.js?v=9"></script><script defer src="src/ui.js?v=9"></script>
-<script defer src="src/echo.js?v=9"></script><script defer src="src/rail.js?v=9"></script><script defer src="src/parts.js?v=9"></script>
-<script defer src="src/effects.js?v=9"></script><script defer src="src/stage.js?v=9"></script><script defer src="src/interface.js?v=9"></script><script defer src="src/atlas.js?v=9"></script><script defer src="src/lunar.js?v=9"></script><script defer src="src/tide.js?v=9"></script><script defer src="src/witness.js?v=9"></script><script defer src="src/covers.js?v=9"></script><script defer src="src/deck.js?v=9"></script><script defer src="src/fold.js?v=9"></script><script defer src="src/street.js?v=9"></script><script defer src="src/archive9.js?v=9"></script><script defer src="src/well9.js?v=91"></script><script defer src="src/journal9.js?v=91"></script><script defer src="src/main.js?v=9"></script>
+<script defer src="src/portrait.js"></script><script defer src="src/rinData.js?v=10"></script><script defer src="src/skin.js?v=10"></script><script defer src="src/lin.js?v=10"></script><script defer src="src/rig.js?v=10"></script><script defer src="src/data.js"></script>
+<script defer src="src/audio.js?v=10"></script><script defer src="src/shift.js?v=10"></script><script defer src="src/post.js?v=10"></script><script defer src="src/game.js?v=10"></script>
+<script defer src="src/render.js?v=10"></script><script defer src="src/ui.js?v=10"></script>
+<script defer src="src/echo.js?v=10"></script><script defer src="src/rail.js?v=10"></script><script defer src="src/parts.js?v=10"></script>
+<script defer src="src/effects.js?v=10"></script><script defer src="src/stage.js?v=10"></script><script defer src="src/interface.js?v=10"></script><script defer src="src/atlas.js?v=10"></script><script defer src="src/lunar.js?v=10"></script><script defer src="src/tide.js?v=10"></script><script defer src="src/witness.js?v=10"></script><script defer src="src/covers.js?v=10"></script><script defer src="src/deck.js?v=10"></script><script defer src="src/fold.js?v=10"></script><script defer src="src/street.js?v=10"></script><script defer src="src/archive9.js?v=10"></script><script defer src="src/well9.js?v=10"></script><script defer src="src/journal9.js?v=10"></script><script defer src="src/cinema.js?v=10"></script><script defer src="src/main.js?v=10"></script>
 </head>
 <body>
 <main id="stage">
@@ -89,7 +89,15 @@
 <section id="overlay" hidden></section>
 <div id="curtain"></div>
 <section id="archive8" hidden></section>
-<div id="loading"><div id="loading8">AFTERTRACE　/　正在读取磁带<i></i></div>
+<div id="loading">
+  <section id="poster10" aria-label="余迹 · 停在明天之前">
+    <img id="keyart10" alt="" src="assets/cover10.webp" fetchpriority="high">
+    <header><b>AT–07</b>　 /　ARCHIVE <i>市政录音局　　2118</i></header>
+    <div id="filmTitle10"><h1>AFTERTRACE</h1><b>余迹</b><p>停在明天之前</p></div>
+    <button id="confirm10" type="button" disabled><b>正在接通线路</b><i>ENTER　›</i></button>
+    <footer><div>HUMAN RECORDS<small>第七号线　/　人类考古档案</small></div><div>2118　·　04　·　17<small>穹顶车站　　始发</small></div></footer>
+  </section>
+  <div id="loading8">AFTERTRACE　/　正在读取磁带<i></i></div>
   <div class="deptBrand"><svg viewBox="0 0 40 26" width="40" height="26" fill="currentColor"><path d="M0 24 12 2h8L8 24zm11 0L23 2h8L19 24zm11 0L34 2h6L28 24z"/></svg> AFTERTRACE</div>
   <div class="launchText"><small>第七号线　／　档案 07 β</small><h2>余迹</h2><p>停在明天之前</p><div class="startPlace">始发站　 <b id="routeStart">穹顶车站</b></div>
     <button id="startRide">正在接通线路…</button>

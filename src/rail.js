@@ -69,7 +69,7 @@ function linePanel(){
 function enterLine(i,resume=false){
  const b=railBook();if(!railStops[i]||i>b.open)return;
  if(carried()){say('先完成邮局投递，或在委托中退回信物。');return}
- if(waitForArt([railStops[i].art,'drifter'],()=>enterLine(i,resume)))return;
+ if(waitForArt([railStops[i].art,'drifter','line10'],()=>enterLine(i,resume)))return;
  if(onLine())lineSave();
  const pos=b.pos[i]||[.063,0];closeUI();passage('line');
  b.at=i;if(!resume)b.phase=false;

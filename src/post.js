@@ -6,7 +6,7 @@ areas.push({name:'倒悬邮局',en:'DEAD LETTER OFFICE',chapter:'未投递的明
 keyMap.g='orders';
 const names=['陶师傅','秦茵','郑宇','周禾','杜明','林遥'];
 function avatar(i,cls=''){
- const src=window.packagedArt?.portraits||'assets/portraits.webp';
+ const src=source9('city10');
  return '<span role="img" aria-label="'+names[i]+'" class="actorPic '+cls+'" style="background-image:url('+src+');background-position:'+i%3*50+'% '+Math.floor(i/3)*100+'%"></span>'
 }
 const letters=[

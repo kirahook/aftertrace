@@ -60,9 +60,9 @@ function stamp8(i){return '<svg viewBox="0 0 32 32" width="26" height="26" aria-
 const folio8=()=>state.folio??={pages:[],cleared:[],codes:[0,0,0],words:[[],[],[]],ending:-1};
 function pageCount8(i){return folio8().pages.filter(p=>Math.floor(p/3)===i).length}
 const tapeInfo=[
- ['停在明天之前','CITY RECORDS','atrium',1,'#aff4db'],
- ['复写街区','CARBON COPY','rainEcho',8,'#ffb556'],
- ['七号旧线','LINE SEVEN','siding',7,'#a6ceff'],
+ ['停在明天之前','CITY RECORDS','atrium',0,'#aff4db'],
+ ['复写街区','CARBON COPY','rainEcho',9,'#ffb556'],
+ ['七号旧线','LINE SEVEN','siding',1,'#a6ceff'],
  ['月潮回廊','LUNAR ARCADE','seedbay',10,'#dbbcff'],
  ['倒悬邮局','DEAD LETTERS','hall',3,'#ff967a'],
  ['记忆树','MEMORY TREE','vaultEcho',6,'#ebeead']
@@ -80,25 +80,25 @@ function tapeProgress(){
 }
 function count8(rows){return rows.reduce(([x,y],[_,v,n])=>[x+v,y+n],[0,0])}
 const deckIntro={prepare(cb,site,continuing){
- const gate=$('loading');gate.classList.add('prepared','reveal');$('bootRetry').hidden=true;
+ const gate=$('loading');$('bootRetry').hidden=true;
  $('startRide').id='oldRide';$('launchMoon').id='oldMoon';$('unstack').hidden=true;
- openDeck(0,cb,site,continuing);gate.hidden=true
+ cover10(cb,site,continuing)
 }};
 function openDeck(index=0,intro=null,site=region().name,continuing=true){
  let sel=index,locked=false;
  const progress=tapeProgress(),[n,m]=count8(progress.flat()),low=gentleMotion()||!state.fx;
- const body='<canvas id="spins"></canvas><div class="dShade"></div>'+
+ const body='<img aria-hidden="true" id="deckBackdrop" alt=""><div class="dShade"></div><canvas id="spins"></canvas>'+
  '<div class="dTitle"><div>'+stamp8(0)+'余迹 <b>AFTERTRACE</b></div><small>市政录音局　/　档案播放器　2118</small></div>'+
  '<div class="dMeter"><small>总进度　 /　 ARCHIVE</small><b>'+Math.floor(n/m*100)+'<i>%</i></b><div><i style="width:'+(100*n/m)+'%"></i></div></div>'+
  '<div class="dDetail"><small id="dStamp"></small><h1 id="dName"></h1><div id="dStory"></div><button id="startRide" data-a="play"></button>'+
  '<button id="launchFold" data-a="launch" data-i="1">复写街区 ↗</button><button id="launchMoon" data-a="launch" data-i="3">月潮回廊 ↗</button></div>'+
- '<div class="new9">'+(carried()?'':btn8('bypass','十三号天井　↗',6))+btn8('bypass','画廊　↗',7)+'</div><div id="dStats"></div><div class="dDial"><small>◀　滚轮切换　/　拖动选带　▶</small><div>'+
- tapeInfo.map(([name,en,bg,s],i)=>btn8('pick',stamp8(s)+'<span>'+['主线调查',name,name,name,name,name][i]+'</span><em>'+pad(i+1)+'</em>',i,'dTab',name)).join('')+'</div></div>'+
- '<div class="dCounter"></div>'+(intro?'':btn8('exit','返回现场　×',0,'dExit'));
+ '<div class="new9">'+(carried()?'':btn8('bypass','十三号天井　↗',6))+btn8('bypass','画廊　↗',7)+'</div><div id="dStats"></div><div class="dDial"><small>章节磁带　　 /　　 SIDE A</small><div>'+
+ tapeInfo.map((t,i)=>tab10(t,i,progress[i])).join('')+'</div></div>'+
+ '<div class="dCounter"></div>'+btn8('exit',intro?'返回海报':'返回现场　×',0,'dExit');
  const ctx=panel8('dDeck',body,handle,k=>{
    if(['arrowleft','arrowup','a'].includes(k))pick(sel-1);
    if(['arrowright','arrowdown','d'].includes(k))pick(sel+1);
-   if(k==='escape'&&!intro)handle('exit');
+   if(k==='escape')handle('exit');
    if(k==='enter'||k===' ')handle('play');
    if(k==='h')handle('launch',3);
    if(+k>=1&&+k<=6)pick(+k-1)
@@ -118,7 +118,7 @@ function openDeck(index=0,intro=null,site=region().name,continuing=true){
  ctx.add(archive8,'wheel',e=>{if(performance.now()>throttle){pick(sel+Math.sign(e.deltaY));throttle=performance.now()+320}},{passive:true});
  function handle(a,i){
    if(locked)return;music.sound();
-   if(a==='exit'){quit8();return}
+   if(a==='exit'){quit8();if(intro)cover10(intro,site,continuing);return}
    if(a==='bypass'){locked=true;music.cue('spool');quit8();if(intro)intro(i);else dispatch8(i);return}
    if(a==='pick')return sel===i?handle('play'):pick(i);
    if(a==='launch')pick(i);
@@ -138,6 +138,7 @@ function openDeck(index=0,intro=null,site=region().name,continuing=true){
    if(!start){music.sound();music.cue('spool')}
    const [name,en,bg,s,color]=tapeInfo[sel],rows=progress[sel],[a,b]=count8(rows);
    archive8.style.setProperty('--a',color);
+   $('deckBackdrop').src=tapeJackets[bg];
    archive8.querySelectorAll('.dTab').forEach((el,j)=>{const [x,y]=count8(progress[j]);el.style.setProperty('--fill',100*x/y+'%');el.classList.toggle('active',j===sel);el.setAttribute('aria-pressed',j===sel)});
    $('dStamp').textContent='SIDE A  /  '+pad(sel+1)+'     '+en;
    $('dName').textContent=name;
@@ -147,7 +148,7 @@ function openDeck(index=0,intro=null,site=region().name,continuing=true){
    $('startRide').innerHTML=(blocked()?'未接通':[intro?(continuing?'继续调查':'开始探索'):'返回现场','进入街区','查看线路','音律挑战','查看委托','查看档案'][sel])+'　 ⟶';
    $('launchFold').hidden=sel===1;$('launchMoon').hidden=sel===3||carried();
    $('dStats').innerHTML='<small>调查进度　/　'+pad(a)+' of '+pad(b)+'</small>'+rows.map(([k,v,n])=>'<div>'+k+'<b>'+pad(v)+' / '+pad(n)+'</b><i style="--v:'+100*v/n+'%"></i></div>').join('');
-   archive8.querySelector('.dCounter').textContent='▮▮　 TAPE '+pad(sel+1)+' / 06';
+   archive8.querySelector('.dCounter').textContent='TAPE　'+pad(sel+1)+' / 06　　　拖动选带　·　点击播放';
    if(!start&&!low)for(const el of [$('dName'),$('dStats')])el.animate([{opacity:0,transform:'translateY(11px)'},{opacity:1,transform:'none'}],{duration:350});
  }
  pick(sel,true)
@@ -245,18 +246,18 @@ function cassettes8(cv,ctx,low){
  const api={x:0,y:0,enter:false,select(i,init){
    if(init){target=pos=i;flip=low?0:1}
    else{target+=(i-target%6+15)%6-3;flip=1}
-  },hit(x,y){ray.setFromCamera({x:x/w*2-1,y:1-y/h*2},eye);return ray.intersectObjects(pickables,false)[0]?.object.userData.index}};
+  },hit(x,y){const bb=cv.getBoundingClientRect();ray.setFromCamera({x:(x-bb.left)/w*2-1,y:1-(y-bb.top)/h*2},eye);return ray.intersectObjects(pickables,false)[0]?.object.userData.index}};
  ctx.animate((t,dt)=>{
-  if(w!==innerWidth||h!==innerHeight){w=innerWidth;h=innerHeight;r.setPixelRatio(Math.min(1.75,devicePixelRatio));r.setSize(w,h,false);eye.aspect=w/h;eye.updateProjectionMatrix()}
+  if(w!==cv.clientWidth||h!==cv.clientHeight){w=cv.clientWidth;h=cv.clientHeight;r.setPixelRatio(Math.min(1.75,devicePixelRatio));r.setSize(w,h,false);eye.aspect=w/h;eye.updateProjectionMatrix()}
   const mobile=w/h<.96,az=low?0:api.x,el=low?0:api.y;
-  const z=Math.max(10.35,9.92/eye.aspect);
+  const z=Math.max(11.45,10.75/eye.aspect);
   pos=low?target:mix(pos,target,1-Math.exp(-8.3*dt));flip=low?0:Math.max(0,flip-dt*1.52);
   zoom=low?0:mix(zoom,api.enter?1:0,1-Math.exp(-7.1*dt));
   eye.position.set(az*.68,-el*.47,z*(1-.6*zoom));eye.lookAt(0,0,0);
   beam.position.x=1.3+az*4;beam.position.y=3+el*3;
   for(const {p,card,slices,reels,i} of tapes){
    const d=((pos-i+3)%6+6)%6-3,u=Math.abs(d),focus=Math.max(0,1-u),hover=low?0:Math.sin(t*.65+i)*.045;
-   p.position.set((mobile?0:.45)+Math.sin(d*3)*.46+hover,d*1.96+(mobile?z*.071:.21)+hover,-u*u*.48+.42*focus);
+   p.position.set(Math.sin(d*3)*.46+hover,d*1.82+.045+hover,-u*u*.48+.42*focus);
    p.rotation.set(-1.31+focus*(.46+el*.23)+hover*.88,d*.12+az*.4,(i%2?.55:-.55)*(1-focus)+.12*focus+Math.sin(d*2)*.82+hover);
    p.rotation.order='YXZ';p.visible=u<2.8;
    for(const reel of reels)reel.rotation.z=low?0:-t*.35-flip*3;

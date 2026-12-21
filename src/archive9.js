@@ -70,7 +70,7 @@ function home9(){
 function begin9(i=0){
  if(i!==1&&carried()){if(mode==='bag')closeUI();say('先把信件送达或退回，再进入天井。');return}
  if(onLine()&&(track.flight||track.action))return;
- const keys=['well9','people9',...(!rig?['unit']:[])];
+ const keys=['well9','people9','cistern10','gesture10',...(!rig?['unit']:[])];
  if(waitForArt(keys,()=>begin9(i)))return;
  if(mode&&mode!=='archive8')closeUI();
  if(i===1)gallery9();else if(i===2&&onLine())well9(railBook().at);else well9()

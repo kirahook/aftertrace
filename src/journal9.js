@@ -4,7 +4,9 @@ const primary9=(verb,text,i=0)=>btn8(verb,text+'　↗',i,'go9');
 const art9=(key,offset='center')=>'<img class="still9" style="object-position:'+offset+'" alt="" src="'+source9(key)+'">';
 const closeKeys9=(back,go)=>k=>{if(k==='escape')back();else if(['enter','e',' '].includes(k))go?.()};
 function story9(code,title,text,id,back,image='well9'){
- panel8('talk9',art9(image)+'<section class="speech9">'+(id>=0?face9(id):'')+'<article><small>'+code+'</small><h2>'+title+'</h2><p>'+text+'</p>'+primary9('exit','收起')+'</article></section>',back,closeKeys9(back,back))
+ const cast=id>=0, sheet=cast?'gesture':null;
+ panel8('talk9',scene10({art:image,tag:code,detail:title,who:cast?name9(id):'凛',words:text,lead:!cast,shot:cast?2:1,
+  sheet,id,actions:primary9('exit','收起'),cls:'speech9plus'}),back,closeKeys9(back,back));play10(archive8)
 }
 function person9(j,back,step=0){
  const a=night9(),[name,role,title,x,y]=people9[j],q=j-3,done=a.aid.includes(j),can=a.bags[q]>0;
@@ -21,16 +23,15 @@ function person9(j,back,step=0){
    if(cmd==='mark'&&!done)a.pin=j;
    save();back()
  }
- panel8('talk9',art9('well9','50% '+[100,55,0][j%3]+'%')+'<section class="speech9">'+face9(j)+'<article><small>0'+(j%3+1)+' F　／　'+role+'　·　'+title+'</small><h2>'+name+'</h2><p>'+
- (done?aid9[q][1]:step?y:x)+'</p><div class="acts9">'+btn8('exit','返回')+
- (done?'':!step?primary9('more','接着听'):j<3?a.answers[j]!=null?primary9('read','重听录音'):primary9('accept','接取访问权限'):can?primary9('give','交付'+supplies9[q][0]):primary9('mark','追踪'+supplies9[q][0]))+'</div></article></section>',act,
- closeKeys9(back,()=>archive8.querySelector('.go9')?.click()||undefined))
+ const reply=done?'':!step?primary9('more','接着听'):j<3?a.answers[j]!=null?primary9('read','重听录音'):primary9('accept','接取访问权限'):can?primary9('give','交付'+supplies9[q][0]):primary9('mark','追踪'+supplies9[q][0]);
+ panel8('talk9',witness10(j,step,done,reply+btn8('exit','返回现场')),act,closeKeys9(back));
+ play10(archive8)
 }
 function tasks9(back){
  const a=night9();
- panel8('log9',title9('CISTERN　／　13','值夜名册')+'<div class="list9">'+people9.map(([name,role,title],j)=>{
+ panel8('log9 roster10',art9('well9')+title9('CISTERN　／　13','值夜名册')+'<div class="list9">'+people9.map(([name,role,title],j)=>{
   const flag=j<3?a.answers[j]!=null?'已记录':a.fixed.includes(j)?'待回溯':a.talk.includes(j)?'终端已授权':'寻找值守人':a.aid.includes(j)?'已交付':(a.bags[j-3]?'交付 ':'需要 ')+supplies9[j-3][0]+'　× '+a.bags[j-3];
-  return btn8('mark',face9(j)+'<div><small>0'+(1+j%3)+'F　'+role+'</small><h3>'+name+'　·　'+title+'</h3><span>'+flag+(a.pin===j?'　◇':'')+'</span></div>',j)
+  return btn8('mark',portrait10((j<3?a.answers[j]!=null:a.aid.includes(j))?'gesture':'cistern',j)+'<div class="listCopy10"><small>0'+(1+j%3)+'F　'+role+'</small><h3>'+name+'　·　'+title+'</h3><span>'+flag+(a.pin===j?'　◇':'')+'</span></div>',j)
  }).join('')+'</div><footer>选择人物追踪委托。补给可从本层、城市及旧线检修道拾取。'+primary9('mark','追踪主线',-1)+'</footer>',(cmd,j)=>{
    if(cmd==='mark'){a.pin=j>=3&&!a.aid.includes(j)?j:-1;save()}
    back()
@@ -94,7 +95,7 @@ function flash9(id,back,replay=false,frame=0){
    next()
  }
  panel8('flash9 f'+frame,art9(pic,'50% '+[100,54,10][id]+'%')+title9((read?'重映':'回溯')+'　／　'+name9(id),t.title)+
- '<strong class="time9">'+when+'<small>'+['事发当夜','◀◀　插叙','▶　回到现场','●　写入录音'][frame]+'</small></strong><article class="sub9">'+
+  (frame===3?portrait10('reply',id,'flashCast10'):frame===0?portrait10('cistern',id,'flashCast10'):'')+'<strong class="time9">'+when+'<small>'+['事发当夜','◀◀　插叙','▶　回到现场','●　写入录音'][frame]+'</small></strong><article class="sub9">'+
  (frame===3?'<small>'+t.choices[a.answers[id]]+'</small><p>'+t.replies[a.answers[id]]+'</p>':'<p>'+t.lines[frame]+'</p>'+(frame===2?'<b>'+t.ask+'</b>':''))+
  '<div class="acts9">'+choices+'</div></article>',act,k=>{if(k==='escape')back();if(['e','enter',' '].includes(k)&&(frame!==2||read))next();if(frame===2&&!read&&['1','2'].includes(k))act('answer',+k-1)})
 }
@@ -169,7 +170,7 @@ function gallery9(back=home9,selected=0){
    g.beginPath();g.rect(10,32,760,422);g.clip();g.drawImage(pic,(780-ww)/2,(488-hh)/2,ww,hh);g.restore();
    if(r.person>=0&&r.known){
     g.save();g.translate(595,277);g.rotate(-.087);g.fillStyle='white';g.fillRect(-8,-8,165,172);
-    g.drawImage(img.people9,r.person%3*512,Math.floor(r.person/3)*512,512,512,0,0,149,149);g.restore()
+    g.drawImage(img.reply10||img.people9,r.person%3*512,Math.floor(r.person/3)*512,512,512,0,0,149,149);g.restore()
    }
    g.fillStyle=r.known?'#234cff':'#eeefec';g.fillRect(10,32,111,60);g.fillStyle=r.known?'white':'#171819';g.font='bold 32px monospace';g.fillText(pad(i+1)+' A',24,73);
    cache.set(i,f);return f

@@ -230,13 +230,17 @@ async function prefetchArt(files){
  await Promise.all([worker(),worker()])
 }
 async function start(){
- const files=['atrium','rain','vault','objects','past1','past2','atriumHigh','rainHigh','vaultHigh','atriumEcho','rainEcho','vaultEcho','haven','havenHigh','reunion','pump','pumpHigh','pumpEcho','clinic','clinicHigh','clinicEcho','portraits','hall','hallHigh','people9','well9'];
+ const files=['atrium','rain','vault','objects','past1','past2','atriumHigh','rainHigh','vaultHigh','atriumEcho','rainEcho','vaultEcho','haven','havenHigh','reunion','pump','pumpHigh','pumpEcho','clinic','clinicHigh','clinicEcho','portraits','hall','hallHigh','people9','well9','cistern10','gesture10','voices10','line10','rin10','city10','reply10'];
  const generated=new Promise((resolve,reject)=>{new p5(p=>{p.setup=()=>{try{buildCharts(p);resolve()}catch(err){reject(err)}}})});
  try{await readySkin9();rig=makeRig()}catch(e){console.warn('WebGL unavailable',e)}
  if(!rig)files.push('unit','drone','parts');
  const initial=location.protocol.startsWith('http')&&!window.packagedArt?
    [region().bg+(high()?'High':''),'objects',...(!rig?['unit','drone','parts']:[])]:files;
  await Promise.all([generated,...initial.map(k=>loadImage(k))]);
+ const portrait=new Image();portrait.onload=()=>{
+   const c=$('face').getContext('2d');c.clearRect(0,0,168,168);
+   c.drawImage(portrait,512*3+157,27,202,202,0,0,168,168)
+ };portrait.src=source9('rin10');
  const continuing=!!state.pos||state.bag.length>0;
  resize();setScene(state.area,true,false);paint(0,0);
  $('launchMoon').hidden=carried();

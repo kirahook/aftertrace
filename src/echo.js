@@ -57,7 +57,8 @@ function listen(id){
  if(!was){state.echoes.push(id);savePos();music.cue('find')}else music.cue('tap');
  lensCount();
  $('optics').hidden=true;const tile=$('transcript');tile.hidden=false;
- tile.innerHTML='<div>'+avatar([0,1,2,3,4,5,0,0,5,4,2,3][id])+'<small>'+speaker+'</small><h3>'+title+'</h3><p>'+msg+'</p><strong>'+(z>3?(pairs(z)===2?(z===5?'已找到手泵的志愿者':'已查明备用供水路线'):'再找一段现场回声。'):pairs(z)===2?'夜班频道已定位　'+channelName(z):'再记录一段回声，拼出夜班频率。')+'</strong></div><div>'+markup('continueLens','继续观察','','plain')+markup('close','返回遗址','','primary')+'</div>'
+ const footer=z>3?(pairs(z)===2?(z===5?'已找到手泵的志愿者':'已查明备用供水路线'):'再找一段现场回声。'):pairs(z)===2?'夜班频道已定位　'+channelName(z):'再记录一段回声，拼出夜班频率。';
+ echo10(id,title,speaker,msg,footer)
 }
 function aim(e){
  if(!lens||lens.hold>=0)return;
@@ -294,9 +295,7 @@ function nextLine(){
  const {lines,page}=modeData;
  if(page===lines.length){closeUI();return}
  const [speaker,txt]=lines[page],final=page===lines.length-1;
- $('voice').textContent=speaker;$('words').textContent=txt;
- $('advance').innerHTML='<span>'+pad(page+1)+'　/　'+pad(lines.length)+'</span>'+cta('nextLine',final?'返回月台':'继续');
- $('words').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:340});
+ reunion10(speaker,txt,final,page,lines.length);
  if(final){
    const key=state.ending;
    if(!state.epilogues.includes(key))state.epilogues.push(key);
