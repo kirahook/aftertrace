@@ -32,7 +32,7 @@ const receipt=()=>delivered()?(state.letters[2]?'七号线在门内和门外各�
 let gesture=null,freezeStart=-10,freezeEnd=-2,coolEnd=-8,tension=0,tilt=0,warn=false;
 function interact(p){
  if(mode||busy||!p)return;
- const tag=p.kind==='item'||p.kind==='oldLine'?'pick':p.kind==='parcel'?'reach':p.kind==='extra'?'read':p.kind==='desk'?'listen':'';
+ const tag=p.kind==='item'||p.kind==='supply'||p.kind==='oldLine'?'pick':p.kind==='parcel'?'reach':p.kind==='extra'?'read':p.kind==='desk'?'listen':'';
  if(!tag){performInteraction(p);return}
  const speed=hero.moving,run=hero.run||0,from=hero.yaw;
  const delta=Math.atan2((hero.x-p.x)*1.32,hero.y-p.y)-from;

@@ -14,7 +14,7 @@ function updateHUD(){
  $('climate').innerHTML=icon(a.weather,19)+'<span>'+a.time+'</span>';
  $('charge').innerHTML=icon('bolt',16)+' <b id="powerValue"></b><span> %</span>';
  charge(energy);
- $('tideDoor').hidden=carried();
+ $('door9').hidden=carried();$('tideDoor').hidden=carried();
  $('oldLine').innerHTML=stamp8(7)+'　七号旧线　'+keycap('J');
  $('tideDoor').innerHTML=stamp8(10)+'　月潮回廊　'+keycap('H');
  $('spool').innerHTML=stamp8(5)+'磁带任务台　'+keycap('L');
@@ -26,7 +26,7 @@ function updateHUD(){
  $('toolbar').innerHTML=tools.map(([cmd,n,k])=>'<button data-cmd="'+cmd+'" aria-label="'+n+' '+k+'"><span class="tool">'+(cmd==='tree'?stamp8(8):cmd==='map'?stamp8(6):icon(cmd==='lens'&&atHaven()?'radio':cmd,29))+keycap(k)+'</span><span class="toolName">'+n+'</span></button>').join('');
 }
 function placeMarkers(){
- attachSwitch();
+ attachSwitch();cityNodes9();
  $('beacons').replaceChildren();
  markers=points.map(p=>{
   const el=document.createElement('button');
@@ -145,6 +145,7 @@ function settingsBody(){
  return '<div class="settingsBody"><div><h3>游戏设置</h3>'+markup('view', '镜头视角 <b>'+['探索','近景跟随','高位远景'][state.camera]+'　›</b>')+markup('dolly','边缘变焦 <b>'+(state.dolly?'开启':'关闭')+'</b>')+markup('audio','环境音乐与音效 <b>'+(state.audio?'开启':'关闭')+'</b>')+'<label>音量<input type="range" min="0" max="1" step=".05" value="'+state.volume+'" aria-label="音量" id="volume"></label>'+markup('effects','天气与光效 <b>'+(state.fx?'开启':'关闭')+'</b>')+markup('full','全屏显示 <b>'+(document.fullscreenElement?'退出':'进入')+'</b>')+'</div><div class="help"><h3>操作说明</h3><p>点击地面移动，点击光点靠近并调查。地图可拖动和缩放，点站名查看详情。</p>'+[['W A S D','移动　 /　 Shift 加速'],['E','拾取或交互'],['F','与苔藓对话，回溯中穿越'],['C','查看凛的模型'],['G','查看邮局委托'],['J','七号旧线与飞行'],['H','月潮回廊与音律挑战'],['Q','扫描周围的信号'],['R','回溯视界或海岸电台'],['V','切换镜头'],['B T M','背包、记忆树、地图'],['Esc','关闭或暂停']].map(([k,txt])=>'<div>'+keycap(k)+txt+'</div>').join('')+'</div></div><div class="save">'+(canSave?'进度自动保存在本机浏览器':'当前浏览器无法持久保存')+markup('restart','重新开始','','plain')+'</div>'
 }
 function openMenu(page,i){
+ if(page==='bag'&&i==null){journal9(0);return}
  if(page==='map'){openAtlas(i);return}
  const labels={bag:['遗物背包','COLLECTION',pad(state.bag.length)+' / 09'],tree:['记忆树','MEMORY TREE',pad(state.solved.length)+' / 03'],map:['路线地图','ROUTE MAP',pad(routeOrder.filter(allowed).length)+' / 07'],settings:['系统设置','SYSTEM','']};
  const [label,en,num]=labels[page];

@@ -80,7 +80,7 @@ function makeRig(){
   let footOffset=.94;
   const hand=root.getObjectByName('Hand.1'),grip=new T.Vector3();
   function palm(){
-    grip.set(0,-48,5).applyMatrix4(hand.matrixWorld).project(field);
+    grip.set(0,-.079,.014).applyMatrix4(hand.matrixWorld).project(field);
     return [grip.x*1.32,-grip.y*1.32-footOffset]
   }
   function renderField(view){
@@ -104,7 +104,7 @@ function makeRig(){
     }
     r.render(scene,field);
     for(const contact of soles){
-      foot.set(0,-108,16).applyMatrix4(contact.joint.matrixWorld);
+      foot.set(0,-.171,.016).applyMatrix4(contact.joint.matrixWorld);
       contact.lift=Math.max(0,foot.y);
       foot.y=0;foot.project(field);
       contact.x=foot.x*half;contact.y=-foot.y*half-footOffset;
@@ -140,7 +140,11 @@ function makeRig(){
     }
     const c=Math.cos(pitch),sn=Math.sin(pitch);
     function render(size,y){cam.zoom=1.32/size;cam.updateProjectionMatrix();cam.position.set(0,y+sn*6,c*6);aim.set(0,y,0);cam.lookAt(aim);r.render(scene,cam)}
-    if(studio){drone.visible=false;root.visible=true;render((studio===3?.38:1.025)/(act.zoom||1),studio===3?1.56:.94+(act.elevation||0));return}
+    if(studio){
+      drone.visible=false;root.visible=true;
+      const highReach=Math.max(act.hang||0,act.climb||0,(act.jump||0)*.62);
+      render((studio===3?.38:1.025+.22*highReach)/(act.zoom||1),studio===3?1.65:.94+(act.elevation||0)+.17*highReach);return
+    }
     if(t-lastDrone>1/25||lastDrone<0||lastDrone>t||level!==(act.level||0)){
       level=act.level||0;upgrades.forEach((g,i)=>g.visible=i<level);
       discs.forEach((o,i)=>o.rotation.y=t*(i?1:-1)*(act.hang?58:19));

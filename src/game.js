@@ -86,6 +86,7 @@ function performInteraction(p){
   if(!p||mode||busy)return;
   dropInput();hideToast();hero.yaw=p.kind==='gate'?0:hero.yaw;
   const i=state.area;
+  if(p.kind==='supply'){supply9(p.id);return}
   if(p.kind==='oldLine'){switchNote();return}
   if(inHall()){hallUse(p);return}
   if(onShift()){sideUse(p);return}

@@ -136,6 +136,12 @@ function railItems(t){
    el.style.left=clamp(x,42,W-42)+'px';el.style.top=clamp(y-r,85,H-94)+'px'
   }
   if(x<-H*.3||x>W+H*.3)continue;
+  if(p.t==='lift'){
+   ctx.save();ctx.strokeStyle='#efc887';ctx.lineWidth=2;ctx.globalAlpha=.8;
+   for(let j=1;j<=9;j++){ctx.beginPath();ctx.moveTo(x-11,y-H*j*.022);ctx.lineTo(x+11,y-H*j*.022);ctx.stroke()}
+   for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(x+11*s,y);ctx.lineTo(x+11*s,y-H*.22);ctx.stroke()}
+   ctx.restore()
+  }
   if(p.t==='part'){
    const ghost=p.past?mix(.12,1,a.blend):1,fade=a.action?.p.id===p.id&&a.action.t>.69?0:1;
    const size=H*.104,cy=y-H*.04+Math.sin(t*2.4+i)*3;

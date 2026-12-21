@@ -235,6 +235,7 @@ function portal(t){
 }
 function drawObjects(t){
  for(const p of points){
+   if(p.kind==='supply'){cacheMark9(p);continue}
    if(p.kind==='oldLine'){
      const x=X(p.x),y=Y(p.y),s=clamp(groundScale(p.y)*.31,22,78),part=component(p.id);
      glow(x,y,s*.73,s*.2,'#101918',.83);

@@ -3,6 +3,11 @@ let ready=false,drag=null,dragged=false;
 function cmd(name,arg){
  if(!ready||busy||mode==='gesture')return;
  music.sound();
+ if(['well','gallery','height9'].includes(name)){begin9(name==='well'?0:name==='gallery'?1:2);return}
+ if(name==='repair9'){repair9(+arg);return}
+ if(name==='restore9'){restore9(+arg);return}
+ if(name==='journal9'){journal9(+arg);return}
+ if(name==='loan9'){closeUI();if(!carried()){const a=night9();a.pin=a.aid.includes(+arg)?-1:+arg;save()}begin9();return}
  if(name==='deck'&&!mode){openDeck(1);return}
  if(name==='leaves'&&!onLine()){closeUI();shelf8();return}
  if(name==='fold'&&has(+arg)){closeUI();volume8(+arg);return}
@@ -103,8 +108,10 @@ document.addEventListener('keydown',e=>{
  if(e.repeat)return;
  music.sound();
  if(mode==='tide'){e.preventDefault();tideKey(k);return}
+ if(!mode&&(k==='y'||k==='p')){cmd(k==='p'?'gallery':onLine()?'height9':'well');return}
  if(!mode&&k==='l'&&!onLine()){openDeck(1);return}
  if(!mode&&k==='h'){enterTide();return}
+ if(mode==='bag'&&document.querySelector('.journal9')&&['arrowleft','arrowright'].includes(k)){journal9(+document.querySelector('.journal9').dataset.page+(k==='arrowleft'?-1:1));return}
  if(atlasKey(k)){e.preventDefault();return}
  if(lineKey(k)){e.preventDefault();return}
  if(!mode&&k==='j'){cmd('railMap');return}
@@ -201,7 +208,7 @@ function loadImage(key,priority='high'){
  const promise=new Promise((ok,bad)=>{
   image.onload=()=>{img[key]=image;ok()};
   image.onerror=()=>bad(new Error(key));
-  image.src=window.packagedArt?.[key]||'assets/'+key+'.webp'+(['unit','drone'].includes(key)?'?v=8':'')
+  image.src=window.packagedArt?.[key]||'assets/'+key+'.webp'+(['unit','drone'].includes(key)?'?v=9':'')
  }).finally(()=>transfers.delete(key));
  transfers.set(key,{image,promise});return promise
 }
@@ -223,13 +230,13 @@ async function prefetchArt(files){
  await Promise.all([worker(),worker()])
 }
 async function start(){
- const files=['atrium','rain','vault','objects','past1','past2','atriumHigh','rainHigh','vaultHigh','atriumEcho','rainEcho','vaultEcho','haven','havenHigh','reunion','pump','pumpHigh','pumpEcho','clinic','clinicHigh','clinicEcho','portraits','hall','hallHigh'];
+ const files=['atrium','rain','vault','objects','past1','past2','atriumHigh','rainHigh','vaultHigh','atriumEcho','rainEcho','vaultEcho','haven','havenHigh','reunion','pump','pumpHigh','pumpEcho','clinic','clinicHigh','clinicEcho','portraits','hall','hallHigh','people9','well9'];
  const generated=new Promise((resolve,reject)=>{new p5(p=>{p.setup=()=>{try{buildCharts(p);resolve()}catch(err){reject(err)}}})});
- try{rig=makeRig()}catch(e){console.warn('WebGL unavailable',e)}
+ try{await readySkin9();rig=makeRig()}catch(e){console.warn('WebGL unavailable',e)}
  if(!rig)files.push('unit','drone','parts');
  const initial=location.protocol.startsWith('http')&&!window.packagedArt?
    [region().bg+(high()?'High':''),'objects',...(!rig?['unit','drone','parts']:[])]:files;
- await Promise.all([generated,weave.decode(),...initial.map(k=>loadImage(k))]);
+ await Promise.all([generated,...initial.map(k=>loadImage(k))]);
  const continuing=!!state.pos||state.bag.length>0;
  resize();setScene(state.area,true,false);paint(0,0);
  $('launchMoon').hidden=carried();

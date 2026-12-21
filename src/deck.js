@@ -32,9 +32,10 @@ function panel8(kind,body,click,key){
 }
 function quit8(){
  clean8();archive8.hidden=true;archive8.replaceChildren();mode='';dropInput();firstDraw=true;
- if(ready){save();updateHUD();prev=performance.now()}
+ if(ready){save();if(onLine())lineHUD();else updateHUD();prev=performance.now()}
 }
 function dispatch8(i){
+ if(i===6||i===7)return begin9(i-6);
  if(i===1)return route8();
  if(i===2)return linePanel();
  if(i===3)return enterTide();
@@ -69,7 +70,7 @@ const tapeInfo=[
 function tapeProgress(){
  const f=folio8(),l=state.line,t=state.tide;
  return [
-  [['现场遗物',state.bag.length,9],['推理',state.solved.length,3],['发信',+(state.ending>=0),1]],
+  [['现场遗物',state.bag.length,9],['推理',state.solved.length,3],['发信',+(state.ending>=0),1],['天井',night9().answers.length+night9().aid.length+ +(night9().end>=0)+(night9().restored?.length||0),10]],
   [['街区夹页',f.pages.filter(n=>n>=27).length,9],['复写密钥',f.cleared.length,3],['落款',+(f.ending>=0),1]],
   [['零件',l?.parts.length||0,10],['工时',l?.rings.length||0,5],['见证者',l?.answers.filter(x=>Number.isInteger(x)&&x>=0).length||0,5]],
   [['潮光',t?.found.length||0,12],['音钟',t?.scores.filter(Boolean).length||0,3],['第十三拍',+(t?.end>=0),1]],
@@ -91,7 +92,7 @@ function openDeck(index=0,intro=null,site=region().name,continuing=true){
  '<div class="dMeter"><small>总进度　 /　 ARCHIVE</small><b>'+Math.floor(n/m*100)+'<i>%</i></b><div><i style="width:'+(100*n/m)+'%"></i></div></div>'+
  '<div class="dDetail"><small id="dStamp"></small><h1 id="dName"></h1><div id="dStory"></div><button id="startRide" data-a="play"></button>'+
  '<button id="launchFold" data-a="launch" data-i="1">复写街区 ↗</button><button id="launchMoon" data-a="launch" data-i="3">月潮回廊 ↗</button></div>'+
- '<div id="dStats"></div><div class="dDial"><small>◀　滚轮切换　/　拖动选带　▶</small><div>'+
+ '<div class="new9">'+(carried()?'':btn8('bypass','十三号天井　↗',6))+btn8('bypass','画廊　↗',7)+'</div><div id="dStats"></div><div class="dDial"><small>◀　滚轮切换　/　拖动选带　▶</small><div>'+
  tapeInfo.map(([name,en,bg,s],i)=>btn8('pick',stamp8(s)+'<span>'+['主线调查',name,name,name,name,name][i]+'</span><em>'+pad(i+1)+'</em>',i,'dTab',name)).join('')+'</div></div>'+
  '<div class="dCounter"></div>'+(intro?'':btn8('exit','返回现场　×',0,'dExit'));
  const ctx=panel8('dDeck',body,handle,k=>{
@@ -118,6 +119,7 @@ function openDeck(index=0,intro=null,site=region().name,continuing=true){
  function handle(a,i){
    if(locked)return;music.sound();
    if(a==='exit'){quit8();return}
+   if(a==='bypass'){locked=true;music.cue('spool');quit8();if(intro)intro(i);else dispatch8(i);return}
    if(a==='pick')return sel===i?handle('play'):pick(i);
    if(a==='launch')pick(i);
    if(blocked()){music.cue('error');return}

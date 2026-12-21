@@ -47,6 +47,7 @@ const railObjects=()=>{const b=railBook(),j=b.at;return [
  {x:.332,t:'guide',n:'时空流质者 · '+stop().guide},
  {x:track.x>.518?landing:ledge,t:'fly',n:track.x>.518?'返程牵引':'牵引 · '+stop().gap},
  {x:.745,t:'part',id:2*j+1,n:railParts[2*j+1][0],past:true},
+ {x:.253,t:'lift',n:'上层检修道'},
  {x:.929,t:'exit',n:j===4?'重启总钟':'前往'+railStops[j+1].name}
 ].filter(p=>p.t!=='part'||!b.parts.includes(p.id))};
 function lineGoal(){
@@ -123,6 +124,7 @@ function railUse(p){
  if(!p||a.flight||a.action)return;
  if(Math.abs(p.x-a.x)>reach){a.goal=p;return}
  a.goal=null;
+ if(p.t==='lift'){begin9(2);return}
  if(p.t==='guide'){teach();return}
  if(p.t==='fly'){launch();return}
  if(p.t==='part'){

@@ -138,7 +138,7 @@ function showModel(){
 function changePose(i){
  const m=mannequin;
  if(rig&&m.startMs&&!gentleMotion()&&i>2&&m.pose!==2){
-  m.previous=[];rig.root.traverse(n=>{if(n.isGroup&&n!==rig.root)m.previous.push([n,n.position.clone(),n.quaternion.clone(),n.scale.clone()])})
+  m.previous=[];rig.root.traverse(n=>{if((n.isGroup||n.isBone)&&n!==rig.root)m.previous.push([n,n.position.clone(),n.quaternion.clone(),n.scale.clone()])})
  }else m.previous=null;
  m.startMs=performance.now();m.pose=i;m.tick=0;m.play=0;
  if(i<3){m.yaw=Math.PI;m.zoom=1}
