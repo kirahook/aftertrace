@@ -203,7 +203,7 @@ function gallery9(back=home9,selected=0){
    c.setTransform(res,0,0,res,0,0);c.clearRect(0,0,w,h);
    pitch=Math.min(w*(w<620?.77:.47),h*.975);
    const size=pitch*.625,bend=pitch*.63,R=pitch*.124;
-   c.translate(w/2,h*(w<620?.5:.425));c.rotate(-.096);
+   c.translate(w/2,h*(w<620?.5:.415));c.rotate(-Math.min(.096,h/w*.21));
    for(const s of [-1,1]){
      const x=s*(bend+R*.7);
      const g=c.createLinearGradient(x-R,0,x+R,0);
@@ -223,7 +223,7 @@ function gallery9(back=home9,selected=0){
      const step=Math.min(780-u,delta>0?6:Math.max(6,Math.floor((bend-x)*780/pitch)));
      if(Math.abs(x)<w*.61){
        const twist=Math.min(1,delta/(R*2)),lift=twist*twist*(3-2*twist),scale=1-.26*lift;
-       const y=-size*scale*.5+lift*size*.15+Math.min(pitch*.18,Math.max(0,delta-R*2)*.36);
+       const y=-size*scale*.5+lift*size*.15+pitch*.155*Math.tanh(Math.max(0,delta-R*2)*2.32/pitch);
        const dw=step*pitch/780+.75;
        c.drawImage(f,u,0,step,488,x,y,dw,size*scale);
        c.fillStyle='rgba(9,14,46,'+(.49*lift)+')';c.fillRect(x,y,dw,size*scale)

@@ -1,6 +1,6 @@
 # 余迹 · AFTERTRACE · 停在明天之前
 
-[进入游戏](https://kirahook.github.io/aftertrace/?v=9)
+[进入游戏](https://kirahook.github.io/aftertrace/?v=9.1)
 
 城里已经五十七年没听到人声。今天，仿生巡检员凛（K-07）和辅助智能苔藓收到了一段带着雨声的录音。录音里提到的维修员，在全城的功绩榜上得了零分。
 

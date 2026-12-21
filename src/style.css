@@ -1487,6 +1487,7 @@ html:not(:has(#archive8[hidden])) #loading:not(.interrupted){background:#101214}
 @media(orientation:portrait) and (max-width:760px){
  #reel9{top:14%;height:50%}
  #wHint{bottom:auto;top:23%;font-size:11px;max-width:98vw}
+ #wField.upper~#wHint{top:auto;bottom:11%}
  .wControls{bottom:2.5%}
  .patch9 h1{display:block}
  .patch9 br{display:none}

@@ -248,11 +248,17 @@ function well9(line=-1){
    const w=innerWidth,h=innerHeight,ratio=Math.min(1.7,devicePixelRatio);
    if(cv.width!==Math.round(w*ratio)||cv.height!==Math.round(h*ratio)){cv.width=Math.round(w*ratio);cv.height=Math.round(h*ratio)}
    z=Math.max(w/1536,h/945,Math.min(w/990,h/541));
+   // Keep her clear of the top navigation when tall phones reach the roof.
+   const tall=motionEase((h/w-1)*1.5);
+   z=mix(z,Math.max(z,h*.57/heights[2]),tall*motionEase((heights[1]-cy)/(heights[1]-heights[2])));
+   cv.classList.toggle('upper',floor>0);
    cx=mix(cx,x+sign*46,1-Math.exp(-dt*6));cy=mix(cy,y,1-Math.exp(-dt*5.6));
    ox=clamp(w*.5-cx*z,w-1536*z,0);oy=clamp(h*.685-cy*z,h-1024*z,0);
    c.setTransform(z*ratio,0,0,z*ratio,ox*ratio,oy*ratio);paint(w,h);
    for(const [k,p] of nodes.entries()){
-    const node=els[k],sx=ox+p.x*z,sy=oy+(heights[p.f]-(p.type==='npc'?135:Math.abs(x-p.x)<45?172:101))*z;
+    const node=els[k],sx=ox+p.x*z;
+    let sy=oy+(heights[p.f]-(Math.abs(x-p.x)<45?172:p.type==='npc'?135:101))*z;
+    if(!side&&p.type==='stock'&&p.id===0&&z<1.06)sy+=44;
     node.hidden=!exists(p)||!!climb||p.f!==floor||sx<0||sx>w;
     if(!node.hidden){node.style.left=clamp(sx,49,w-49)+'px';node.style.top=clamp(sy,h<500?96:122,h-115)+'px'}
    }
