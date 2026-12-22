@@ -19,6 +19,8 @@ function charge(value){
   const n=Math.ceil(energy);
   if($('powerValue').textContent!==String(n)){
     $('powerValue').textContent=n;
+    $('status').style.setProperty('--reserve12',n+'%');
+    $('status').classList.toggle('low12',n<=22);
     document.querySelector('.meter div').style.clipPath='inset(0 '+(100-n)+'% 0 0)';
   }
 }

@@ -3,6 +3,7 @@ const gentleMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 // The outgoing world stays on its own layer while the incoming camera is live.
 let wipeId=0;
 function passage(kind='station',cx=.5,cy=.52){
+ trace12(kind==='station'?'fold':'cloud',cx,cy);
  const layer=$('crossing'),n=++wipeId;
  const prev=document.createElement('canvas');prev.width=world.width;prev.height=world.height;
  prev.getContext('2d').drawImage(world,0,0);

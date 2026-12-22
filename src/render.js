@@ -76,7 +76,7 @@ function frameCamera(){
  l=clamp(l,W-w,0);t=clamp(t,H-h,0);
  Object.assign(cam,{l,t,w,h,horizon,eyeHeight,fov,lens,focal:plateFocal*h});
 }
-function drawPlate(){ctx.drawImage(sceneArt(),cam.l,cam.t,cam.w,cam.h)}
+function drawPlate(){plate12(sceneArt(),cam.l,cam.t,cam.w,cam.h,state.area)}
 function resetCamera(){
  Object.assign(cam,cameraGoal());frameCamera();firstDraw=true;
 }

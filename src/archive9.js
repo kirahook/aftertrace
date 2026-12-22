@@ -48,7 +48,7 @@ const cuts9=[
  '现在，第一遍提示音响起。门外的人都停下了。祝青想起封门程序只认无人应答的静默。录音能骗过那台机器一次。可只剩下一个可用的频段了。'],
  ask:'把最后一个频段留给谁？',choices:['让各层的人依次报出名字','给海岸送去一条撤离路线'],replies:['第一声是个孩子说我在。接着是船夫、护士和三个用同一种声音说话的工号。','海岸接收站的灯依次亮起。顺着那条折线，运种子的空车第一次装满了人。']}
 ];
-const name9=i=>people9[i][0],source9=k=>img[k]?.src||window.packagedArt?.[k]||'assets/'+k+'.webp';
+const name9=i=>people9[i][0],source9=k=>img[k]?.src||window.packagedArt?.[k]||new URL('assets/'+k+'.webp',document.baseURI).href;
 function face9(i,cls=''){return '<span role="img" aria-label="'+name9(i)+'" class="face9 '+cls+'" style="background-image:url('+source9('people9')+');background-position:'+i%3*50+'% '+Math.floor(i/3)*100+'%"></span>'}
 function cityNodes9(){
  if(carried())return;

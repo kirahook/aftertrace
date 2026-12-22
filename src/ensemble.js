@@ -19,15 +19,21 @@ const citizens11=[
  [270,256,59,375,450,27,'362739','384057','ccb399',0],
  [284,267,61,387,462,20,'d1b799','ede3ca','718252',0],
  [279,250,60,380,497,24,'ebd9ce','373952','c59d56',1],
- [283,254,60,383,463,18,'aca09e','303a57','b96634',0]
+ [283,254,60,383,463,18,'aca09e','303a57','b96634',0],
+ [270,266,61,389,463,15,'7d3825','31484b','bd9a66',0],
+ [264,257,61,389,466,15,'543126','433946','a78b7c',1],
+ [257,251,61,380,476,9,'231f23','213650','ff5d2f',1],
+ [271,263,62,393,469,8,'262238','283052','66bdd9',0],
+ [263,255,62,393,469,9,'c5b6aa','445048','c4b89c',0],
+ [268,261,63,395,462,26,'dbcfc8','d0d9d9','444650',0]
 ];
-const headFiles11=['headsA11','headsB11','headsC11'];
-const faceId11=(s,i)=>i+(s==='line'?12:['voices','city'].includes(s)?6:0);
+const headFiles11=['headsA11','headsB11','headsC11','headsD12'];
+const faceId11=(s,i)=>i+(s==='residue'?18:s==='line'?12:['voices','city'].includes(s)?6:0);
 function buildCitizen11(id,atlas){
  const T=THREE,[cx,ey,ip,my,chin,top,hair,coat,band,male]=citizens11[id];
  const {sin:S,cos:C,PI,abs:A,exp}=Math,cl=(x,l=0,h=1)=>Math.max(l,Math.min(h,x)),gauss=x=>exp(-x*x);
- const elderly=[3,5,13,16,17].includes(id),tech=[0,2,4,10,11,17].includes(id);
- const skin=elderly?'c88d70':male?'dc9f80':'f9c5a5';
+ const elderly=[3,5,13,16,17,22].includes(id),tech=[0,2,4,10,11,17,20,21,23].includes(id);
+ const skin=id===20?'b47a59':id===23?'efdfdc':elderly?'c88d70':male?'dc9f80':'f9c5a5';
  const group=new T.Group(),bones=[],coord=[],bind=[],rigid=[];
  group.name='Witness_'+id;
  const joint=(name,parent,x,y,z)=>{
@@ -194,6 +200,58 @@ function buildCitizen11(id,atlas){
    })
  }
 
+ // Department-specific equipment, sized in the same bind space as the hands.
+ if(id>=18){
+   const enamel=dye('eee5d1',.08,.52),glass=dye('34415d',.54,.28),scarlet=dye('e1463d',.3,.29);
+   const rim=(j,m,x,y,z,r,t)=>add(j,new T.TorusGeometry(r,t,8,40),m,x,y,z);
+   const light=new T.MeshBasicMaterial({color:id===23?0xff4037:0x86ffff});
+   if(id===18||id===19){
+    for(const s of sides)cord(chest,gold,[[s*62,157,94],[s*83,118,122],[s*56,50,157],[0,-42,163]],2.6);
+    box(chest,trim,0,-72,156,72,92,12);box(chest,enamel,0,-72,164,64,82,3);
+    box(chest,fabric,-12,-57,168,26,31,2);for(let n=0;n<7;n++)box(chest,black,8+n*3,-93,168,1+n%2,16,2,0);
+    for(const s of sides)for(let j=0;j<3;j++)box(chest,gold,s*156,102-j*11,83,39,4,6).rotation.y=s*.47;
+    const wrist=arms[id-18].wrist;
+    if(id===18){
+      rim(wrist,gold,-5,-115,51,39,5);ell(wrist,glass,-4,-115,51,34,34,4);
+      box(wrist,trim,0,-51,54,13,82,14)
+    }else{
+      box(wrist,black,0,-61,51,114,149,21,4);
+      box(wrist,enamel,0,-61,64,106,134,6);
+      for(let n=0;n<9;n++)box(wrist,trim,0,-20-9*n,69,83,2,2,0);
+      box(wrist,scarlet,0,-70,72,38,16,4)
+    }
+   }
+   if(id===20){
+     for(const s of sides){
+      const jacket=box(chest,accent,118*s,5,110,82,324,52,12);jacket.rotation.y=s*.58;
+      for(let j=0;j<2;j++)box(chest,metal,123*s,81-j*138,135,88,30,15).rotation.y=s*.58
+     }
+     box(chest,black,0,10,154,94,100,16);box(chest,scarlet,0,10,165,75,85,6);
+     box(chest,enamel,0,10,172,62,12,4);box(chest,enamel,0,10,172,12,62,4);
+     for(let n=0;n<4;n++)box(arms[0].shoulder,gold,-73,-41-11*n,3,9,5,94)
+   }
+   if(id===21){
+     for(const s of sides){
+      ell(head,glass,s*113,93,8,26,55,47);rim(head,light,s*135,93,8,27,3).rotation.y=1.57;
+     }
+     cord(head,metal,[[130,97,6],[136,62,67],[84,21,135],[43,12,152]],3);
+     ell(head,glass,43,11,156,16,10,10);
+     const w=arms[1].wrist;box(w,black,0,-51,42,66,141,35);box(w,light,0,-40,62,41,21,6);box(w,black,19,66,47,7,105,8);
+     for(let j=0;j<6;j++)box(w,metal,0,-68-j*6,61,45,2,3,1)
+   }
+   if(id===22){
+    for(const s of sides){
+     for(let j=0;j<4;j++)cord(chest,accent,[[s*101,139,69],[s*164,108,98],[s*125,43-j*9,126],[s*85,38-j*12,142]],2);
+     ell(head,gold,s*105,56,8,6,15,6);ell(head,enamel,s*105,35,8,10,10,10)
+    }
+    for(let d=0;d<8;d++)box(chest,gold,58+16*C(d*PI/4),39+16*S(d*PI/4),154,6,18,6).rotation.z=d*PI/4;
+   }
+   if(id===23){
+     for(let j=0;j<4;j++)rim(chest,j%2?black:metal,0,165+j*10,0,83,4).rotation.x=PI*.5;
+     rim(chest,black,0,36,153,42,10);rim(chest,light,0,36,162,24,3);ell(chest,glass,0,36,155,28,29,10);ell(chest,light,0,36,165,6,13,4);
+     for(let s of sides)for(let j=0;j<6;j++)box(arms[s<0?0:1].shoulder,metal,75*s,-j*17,0,9,12,117,3)
+   }
+ }
  // Retopologised head. The front and occiput share skull sections. The two lip loops
  // are separate, so the mandible can expose the oral cavity without stretching the lip texture.
  const hairline=ey-top,scale=321/(chin-top),mouth=(chin-my)*scale;
@@ -210,10 +268,10 @@ function buildCitizen11(id,atlas){
  [110,109,101,118,99,106,102,90,105,97,97,93,103,111,91,99,103,100],
  [58,60,48,65,52,63,57,47,54,46,61,47,65,61,48,53,49,56],
  [4,6,5,4,3,4,3,4,6,3,4,3,4,5,4,4,5,4]
- ].map((row,i)=>[row[id], [1,73,113,133,138,137,125,113,99,80,52,1][i],[0,0,0,1,4,4,6,7,11,31,58,92][i]]);
+ ].map((row,i)=>[row[id<18?id:[7,1,6,0,5,11][id-18]], [1,73,113,133,138,137,125,113,99,80,52,1][i],[0,0,0,1,4,4,6,7,11,31,58,92][i]]);
  const tex=new T.Texture(atlas);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;
  const pigment=new T.MeshStandardMaterial({map:tex,roughness:.87,side:T.DoubleSide});
- const half=(male?1.04:1)*scale,baseChin=1535,lipW=[1,3,6,12,13,16,17].includes(id)?48:36;
+ const half=(male?1.04:1)*scale,baseChin=1535,lipW=[1,3,6,12,13,16,17,19,20,22].includes(id)?48:36;
  const eyelids=[0,7,9,11].includes(id)?15:elderly?9:11;
  const face=[];
  function sculpt(py,u,back,lower){
@@ -266,11 +324,11 @@ function buildCitizen11(id,atlas){
  // Separate locks over the temples and behind the jaw. The strand tips
  // are tapered; the shape, length and colour are fitted to each haircut.
  for(const s of sides){
-   const long=[5,7,9,12,15,17].includes(id),base=(id===6?123:156);
+   const long=[5,7,9,12,15,17,18].includes(id),base=(id===6?123:156);
    const hairMat=[locks,dye(new T.Color('#'+hair).multiplyScalar(1.32).getHexString()),dye(new T.Color('#'+hair).multiplyScalar(.72).getHexString())];
    for(let i=0;i<18;i++){
     const r=i/17,x=s*(75+32*C(r*2.02-1)),z=44-r*149,dy=base+20*C(i);
-    const tip=(long?(id===7?7:-21):[1,4,6,8,10,13].includes(id)?104:67)+18*S(i*.73+id)+(i<3?42:0);
+    const tip=(long?(id===7?7:-21):[1,4,6,8,10,13,19,20,22].includes(id)?104:67)+18*S(i*.73+id)+(i<3?42:0);
     const p0=new T.Vector3(x*.6,dy+74,z*.7),p1=new T.Vector3(x*1.21,dy-4,z),p2=new T.Vector3(x*1.15,tip+43,z-20),p3=new T.Vector3(x*(long?1.09:.88)+s*13*S(i),tip,z-34);
     const path=new T.CubicBezierCurve3(p0,p1,p2,p3);
     const geo=new T.TubeGeometry(path,16,8,7,false);

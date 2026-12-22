@@ -3,7 +3,7 @@
 areas.push({name:'倒悬邮局',en:'DEAD LETTER OFFICE',chapter:'未投递的明天',bg:'hall',
  time:'00:13',weather:'indoor',spawn:[.48,.854],limit:.61,gate:[.5,.625],exit:[.5,.875],
  extra:[.5,.625,.5,.534,'复写台'],memo:'2061.09.04',title:'地址仍然有效'});
-keyMap.g='orders';
+keyMap.o='orders';
 const names=['陶师傅','秦茵','郑宇','周禾','杜明','林遥'];
 function avatar(i,cls=''){
  const src=source9('city10');

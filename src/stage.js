@@ -235,7 +235,7 @@ function paintLine(dt){
  const a=track,f=railFrame,t=a.clock,b=railBook(),c=ctx,plate=img[stop().art];
  const h=Math.max(H*1.075,W/3)*Math.max(1,f.zoom),w=3*h;
  const l=(W-w)*clamp(-f.left/(f.w-W),0,1);
- c.drawImage(plate,l,Math.min(0,(H-h)*.62+H*f.rise*.29),w,h);
+ plate12(plate,l,Math.min(0,(H-h)*.62+H*f.rise*.29),w,h,b.at+7);
  layers(t,b.at+7,a.pan-.5);oldLayer(t,a.blend);sceneFloor(t);
  drawKeeper(t);railItems(t);railPlayer(t);frontTrack(t);
  const q=a.clock-a.scan;if(q<1.45)ellipse(railX(a.x),railY(a.x),W*q*.75,H*q*.48,'#b6ffef',1.6);

@@ -4,6 +4,8 @@ function cmd(name,arg){
  if(!ready||busy||mode==='gesture')return;
  music.sound();
  if(['well','gallery','height9'].includes(name)){begin9(name==='well'?0:name==='gallery'?1:2);return}
+ if(name==='zero12'&&!mode){hub12();return}
+ if(name==='trial12'){closeUI();dossier12();return}
  if(name==='patrol'&&!mode){hub11();return}
  if(name==='repair9'){repair9(+arg);return}
  if(name==='restore9'){restore9(+arg);return}
@@ -110,6 +112,7 @@ document.addEventListener('keydown',e=>{
  music.sound();
  if(mode==='tide'){e.preventDefault();tideKey(k);return}
  if(!mode&&(k==='y'||k==='p')){cmd(k==='p'?'gallery':onLine()?'height9':'well');return}
+ if(!mode&&k==='n'){cmd('zero12');return}
  if(!mode&&k==='g'){cmd('patrol');return}
  if(!mode&&k==='l'&&!onLine()){openDeck(1);return}
  if(!mode&&k==='h'){enterTide();return}
@@ -232,7 +235,7 @@ async function prefetchArt(files){
  await Promise.all([worker(),worker()])
 }
 async function start(){
- const files=['atrium','rain','vault','objects','past1','past2','atriumHigh','rainHigh','vaultHigh','atriumEcho','rainEcho','vaultEcho','haven','havenHigh','reunion','pump','pumpHigh','pumpEcho','clinic','clinicHigh','clinicEcho','portraits','hall','hallHigh','people9','well9','cistern10','gesture10','voices10','line10','rin10','city10','reply10'];
+ const files=['atrium','rain','vault','objects','past1','past2','atriumHigh','rainHigh','vaultHigh','atriumEcho','rainEcho','vaultEcho','haven','havenHigh','reunion','pump','pumpHigh','pumpEcho','clinic','clinicHigh','clinicEcho','portraits','hall','hallHigh','people9','well9','cistern10','gesture10','voices10','line10','rin10','city10','reply10','residue10'];
  const generated=new Promise((resolve,reject)=>{new p5(p=>{p.setup=()=>{try{buildCharts(p);resolve()}catch(err){reject(err)}}})});
  try{await readySkin9();rig=makeRig()}catch(e){console.warn('WebGL unavailable',e)}
  if(!rig)files.push('unit','drone','parts');

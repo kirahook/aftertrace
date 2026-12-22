@@ -19,7 +19,7 @@ function updateHUD(){
  $('tideDoor').innerHTML=stamp8(10)+'　月潮回廊　'+keycap('H');
  $('spool').innerHTML=stamp8(5)+'磁带任务台　'+keycap('L');
  $('post').hidden=!has(0);
- $('post').innerHTML=stamp8(3)+'　'+(state.job>=0?letters[state.job].title:'倒悬邮局')+'　'+countMail()+'/3　'+keycap('G');
+ $('post').innerHTML=stamp8(3)+'　'+(state.job>=0?letters[state.job].title:'倒悬邮局')+'　'+countMail()+'/3　'+keycap('O');
  $('gauge').hidden=!carried();
  const tools=actions.slice();
  if(has(0))tools.splice(1,0,['lens',inHall()?'定相':atHaven()?'电台':'回溯','R']);
@@ -79,6 +79,8 @@ function updatePrompt(){
  if(near)u.innerHTML=keycap('E')+(near.kind==='item'?'拾取':near.kind==='exit'&&state.area!==2?'前往':'调查')+' · '+near.name;
 }
 function show(content,kind,classes=''){
+ if(['decision','end','result'].includes(kind))trace12('cloud');
+ if(['map','tree','bag'].includes(kind)&&kind!==mode)trace12('fold');
  if(mode==='radio')music.silence();
  hideToast();dropInput();mode=kind;
  $('stage').classList.add('inUI');const e=$('overlay');e.hidden=false;e.className=classes;e.innerHTML=content;
@@ -124,12 +126,13 @@ function showResult(z){
  modeData=z;
 }
 function decision(){
- show('<div class="inquiry decision">'+dismiss()+'<div class="eyebrow">七号支线　 /　 11.7 MHz</div><h2>要把真相交给谁？</h2><p>电台里传来一个苍老的声音。“这里是七号线。外面还有人在吗？”</p><div class="options">'+endings.map(([txt],i)=>i===3&&!delivered()?markup('orders',icon('lock',19)+'　邮局签收　'+countMail()+' / 3'):i!==2||fullSet()?markup('ending','<b>0'+(i+1)+'</b>'+txt+icon('arrow',19),i):markup('bag',icon('lock',19)+'　找齐私人遗物　'+[2,5,8].filter(has).length+' / 3')).join('')+'</div></div>','decision');
+ show('<div class="inquiry decision">'+dismiss()+'<div class="eyebrow">七号支线　 /　 11.7 MHz</div><h2>要把真相交给谁？</h2><p>电台里传来一个苍老的声音。“这里是七号线。外面还有人在吗？”</p><div class="options">'+endings.slice(0,4).map(([txt],i)=>i===3&&!delivered()?markup('orders',icon('lock',19)+'　邮局签收　'+countMail()+' / 3'):i!==2||fullSet()?markup('ending','<b>0'+(i+1)+'</b>'+txt+icon('arrow',19),i):markup('bag',icon('lock',19)+'　找齐私人遗物　'+[2,5,8].filter(has).length+' / 3')).join('')+markup('trial12','零号证词　/　追加裁决 →')+'</div></div>','decision');
 }
 function finish(i){
+ if(i>=4&&!eligible12(i))return;
  if(!done(2)||i===2&&!fullSet()||i===3&&!delivered())return;
  state.ending=i;state.opened=3;if(!state.received.includes(i))state.received.push(i);save();music.cue('portal');refresh();
- show('<div class="inquiry end"><img src="assets/mark.svg" width="50" alt=""><div class="eyebrow">余迹　 /　 结局 0'+(i+1)+'</div><h2>'+endings[i][1]+'</h2><p>'+endings[i][2]+'</p>'+(addendum()?'<p class="muted">'+addendum()+'</p>':'')+'<div class="stats">已收集 '+state.bag.length+' / 9　　记忆 3 / 3　　结局 '+state.received.length+' / 4</div>'+cta('travel','尾声 · 海风月台',3)+markup('close','返回遗址','','plain')+'</div>','end')
+ show('<div class="inquiry end"><img src="assets/mark.svg" width="50" alt=""><div class="eyebrow">余迹　 /　 结局 0'+(i+1)+'</div><h2>'+endings[i][1]+'</h2><p>'+endings[i][2]+'</p>'+(witness12()?'<p class="muted">'+witness12()+'</p>':'')+(addendum()?'<p class="muted">'+addendum()+'</p>':'')+'<div class="stats">已收集 '+state.bag.length+' / 9　　记忆 3 / 3　　结局 '+state.received.length+' / 7</div>'+cta('travel','尾声 · 海风月台',3)+markup('close','返回遗址','','plain')+'</div>','end')
 }
 function bagBody(i){
  if(i==null)i=state.bag.at(-1)??0;
@@ -142,7 +145,7 @@ function treeBody(z){
  return '<div class="treeBody"><div class="branches">'+areas.slice(0,3).map((u,j)=>'<div class="branch '+(z===j?'chosen':'')+'">'+markup('tree','<span>'+ (done(j)?icon('tree',26):watched(j)?icon('view'):icon('lock',20))+'</span><div><small>0'+(j+1)+'　 /　'+u.name+'</small><b>'+(done(j)?u.title:watched(j)?'等待推理':'记忆缺失')+'</b></div>',j,'node')+'<div class="twigs">'+[0,1,2].map(k=>markup('bag',has(j*3+k)?card(j*3+k):'?',j*3+k)).join('')+'</div></div>').join('')+'</div><article class="history"><small>'+a.memo+'　/　'+a.name+'</small><h2>'+a.chapter+'</h2><p>'+(done(z)?a.summary:watched(z)?a.ask:need(z).length?'收集两件关键遗物，重建这段记忆。':'前往'+(z===2?'裁决终端':'回溯之门')+'，提取记录。')+'</p><p class="muted">'+(state.extras.includes(z)?a.extra[7]:'还有一处现场记录未调查。')+'</p>'+(has(0)&&z<=state.opened?markup('logs',icon('lens',20)+'　回声档案　'+pairs(z)+' / 2　　›',z,'logLink'):'')+sideLink(z)+(has(0)?markup('trail','倒悬邮局　·　签收记录　'+countMail()+' / 3','','logLink'):'')+'<div class="bottomRow">'+(watched(z)?markup('replay','重温记录',z,'primary'):'')+(watched(z)&&!done(z)?cta('infer','推理',z):done(z)&&z===2?cta('decide','发信台'):!watched(z)&&z<=state.opened?cta('route','追踪',z):'')+'</div></article></div>';
 }
 function settingsBody(){
- return '<div class="settingsBody"><div><h3>游戏设置</h3>'+markup('view', '镜头视角 <b>'+['探索','近景跟随','高位远景'][state.camera]+'　›</b>')+markup('dolly','边缘变焦 <b>'+(state.dolly?'开启':'关闭')+'</b>')+markup('audio','环境音乐与音效 <b>'+(state.audio?'开启':'关闭')+'</b>')+'<label>音量<input type="range" min="0" max="1" step=".05" value="'+state.volume+'" aria-label="音量" id="volume"></label>'+markup('effects','天气与光效 <b>'+(state.fx?'开启':'关闭')+'</b>')+markup('full','全屏显示 <b>'+(document.fullscreenElement?'退出':'进入')+'</b>')+'</div><div class="help"><h3>操作说明</h3><p>点击地面移动，点击光点靠近并调查。地图可拖动和缩放，点站名查看详情。</p>'+[['W A S D','移动　 /　 Shift 加速'],['E','拾取或交互'],['F','与苔藓对话，回溯中穿越'],['C','查看凛的模型'],['G','查看邮局委托'],['J','七号旧线与飞行'],['H','月潮回廊与音律挑战'],['Q','扫描周围的信号'],['R','回溯视界或海岸电台'],['V','切换镜头'],['B T M','背包、记忆树、地图'],['Esc','关闭或暂停']].map(([k,txt])=>'<div>'+keycap(k)+txt+'</div>').join('')+'</div></div><div class="save">'+(canSave?'进度自动保存在本机浏览器':'当前浏览器无法持久保存')+markup('restart','重新开始','','plain')+'</div>'
+ return '<div class="settingsBody"><div><h3>游戏设置</h3>'+markup('view', '镜头视角 <b>'+['探索','近景跟随','高位远景'][state.camera]+'　›</b>')+markup('dolly','边缘变焦 <b>'+(state.dolly?'开启':'关闭')+'</b>')+markup('audio','环境音乐与音效 <b>'+(state.audio?'开启':'关闭')+'</b>')+'<label>音量<input type="range" min="0" max="1" step=".05" value="'+state.volume+'" aria-label="音量" id="volume"></label>'+markup('effects','天气与光效 <b>'+(state.fx?'开启':'关闭')+'</b>')+markup('full','全屏显示 <b>'+(document.fullscreenElement?'退出':'进入')+'</b>')+'</div><div class="help"><h3>操作说明</h3><p>点击地面移动，点击光点靠近并调查。地图可拖动和缩放，点站名查看详情。</p>'+[['W A S D','移动　 /　 Shift 加速'],['E','拾取或交互'],['F','与苔藓对话，回溯中穿越'],['C','查看凛的模型'],['O','查看邮局委托'],['G','第八频段'],['N','零号保管室'],['J','七号旧线与飞行'],['H','月潮回廊与音律挑战'],['Q','扫描周围的信号'],['R','回溯视界或海岸电台'],['V','切换镜头'],['B T M','背包、记忆树、地图'],['Esc','关闭或暂停']].map(([k,txt])=>'<div>'+keycap(k)+txt+'</div>').join('')+'</div></div><div class="save">'+(canSave?'进度自动保存在本机浏览器':'当前浏览器无法持久保存')+markup('restart','重新开始','','plain')+'</div>'
 }
 function openMenu(page,i){
  if(page==='bag'&&i==null){journal9(0);return}

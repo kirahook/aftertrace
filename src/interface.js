@@ -120,6 +120,7 @@ function renderTear(c,s,then,l,top,w,h,x,y,r,phase,accent){
 
 
 function presentParcel(id,part,upgrade=false,past=false){
+ if(!past)trace12('cloud',.40,.50);
  const serial=(part?'M':'A')+'–'+pad(id+1),a=items[id],name=part?railParts[id][0]:a.name;
  const note=part?railParts[id][1]:a.text,station=part?stop().name:region().name;
  const status=part?(upgrade?'苔藓进化 · '+railForms[railLevel()]:'已装配　'+railBook().parts.length+' / 10'):a.type;
