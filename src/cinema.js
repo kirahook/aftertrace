@@ -27,12 +27,12 @@ function tab10([name,en,bg,s],i,rows){
 // Camera, speaking character, choice rail and subtitles share one layout in every chapter.
 function portrait10(sheet,id,cls=''){
  const source=source9(sheet+'10');
- return '<div aria-hidden="true" class="actor10 '+sheet+' '+cls+'" style="--pose:url('+source+');--x:'+id%3*50+'%;--y:'+Math.floor(id/3)*100+'%;--turn:'+(
+ return '<div aria-hidden="true" data-cast="'+faceId11(sheet,id)+'" class="actor10 '+sheet+' '+cls+'" style="--pose:url('+source+');--x:'+id%3*50+'%;--y:'+Math.floor(id/3)*100+'%;--turn:'+(
    sheet==='line'&&[0,3].includes(id)||sheet==='voices'&&[1,4].includes(id)||sheet==='cistern'&&[0,3].includes(id)?-1:1)+'"><div></div></div>'
 }
 function scene10({art,focus='50% 50%',sheet,id=0,who,detail,words,actions,page='',shot=0,cls='',lead=false,close=false,tag='档案回声',hint=''}) {
  const motion=lead?shot%4:(id+shot)%4;
- return '<section class="stage10 '+cls+(lead?' lead10':'')+' shot'+shot%3+'">'+
+ return '<section data-beat="'+shot+'" class="stage10 '+cls+(lead?' lead10':'')+' shot'+shot%3+'">'+
  '<img alt="" class="place10" style="object-position:'+focus+'" src="'+source9(art)+'"><div class="wash10"></div>'+
  '<div class="rim10"></div><div class="slate10">'+stamp8(0)+'<div>'+tag+'<small>'+detail+'</small></div></div>'+
  (page?'<div class="count10">'+page+'</div>':'')+(close?dismiss():'')+
@@ -55,9 +55,12 @@ function play10(host){
  const detach=new MutationObserver(()=>{if(!shot.isConnected||host.hidden){observer.disconnect();detach.disconnect()}});
  detach.observe(host,{childList:true,attributes:true,attributeFilter:['hidden']});
  if(host.id==='transcript')detach.observe($('scope'),{childList:true});fit();
- const cv=shot.querySelector('canvas'),c=cv.getContext('2d'),lead=+cv.dataset.lead,pose=+cv.dataset.perform;
+ film11(shot,+shot.dataset.beat,shot.querySelector('.speechText10 p').textContent);
+ const cv=shot.querySelector('.rin10 canvas'),c=cv.getContext('2d'),lead=+cv.dataset.lead,pose=+cv.dataset.perform;
  const low=gentleMotion()||!state.fx,origin=performance.now();let last=-100;
  if(!rig)return;
+ const bot=shot.querySelector('.mos10'),visor=bot?document.createElement('canvas'):null;
+ if(visor){visor.width=visor.height=420;visor.className='mos10';bot.replaceWith(visor)}
  function render(now){
    if(!cv.isConnected||host.hidden||!cv.getClientRects().length)return;
    if(now-last>=1000/25){
@@ -76,6 +79,9 @@ function play10(host){
     if(!lead&&pose===0)act.listen=rise*.48;
     rig.pose(t+.42,t*.71,0,yaw,0,.012,0,1,1,act);
     c.clearRect(0,0,800,800);c.drawImage(rig.canvas,0,0,800,800);
+    if(visor){
+      rig.showMoss11(t,rank11(),true);const g=visor.getContext('2d');g.clearRect(0,0,420,420);g.drawImage(rig.canvas,0,0,420,420)
+    }
     cv.parentNode.classList.add('live10');lastRigFrame=-1
    }
    if(!low)requestAnimationFrame(render)
@@ -142,7 +148,7 @@ function sceneKeys10(e){
  }else if(/^[1-4]$/.test(k))chosen=btns[+k-1];
  else if(['enter',' ','e'].includes(k)){
    if(e.target?.closest?.('button.dismiss'))return;
-   if(!btns.includes(e.target)&&btns.length>1&&(mode==='seal'||mode==='decision'||(mode==='teacher'&&speech.page===3&&speech.decision==null))){
+   if(!btns.includes(e.target)&&btns.length>1&&(box.querySelector('[data-a=answer]')||mode==='seal'||mode==='decision'||(mode==='teacher'&&speech.page===3&&speech.decision==null))){
     btns[0].focus({preventScroll:true})
    }else chosen=btns.includes(e.target)?e.target:btns.find(b=>b.classList.contains('primary')||b.classList.contains('go9'))||btns[0]
  }else return;

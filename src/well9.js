@@ -195,7 +195,9 @@ function well9(line=-1){
     c.fillStyle=glow;c.fillRect(gx-85,gy-142,170,156);
     c.save();c.globalAlpha=.86+.09*S9(now*4+p.id);
     const figure=(a.aid.includes(p.id)||p.id<3&&a.answers[p.id]!=null)?img.gesture10:img.cistern10;
-    c.drawImage(figure,p.id%3*512,Math.floor(p.id/3)*512,512,512,gx-61,gy-129,122,122);
+    const model=hologram11(p.id,now,p.f===floor,x<gx);
+    if(model)c.drawImage(model,gx-78,gy-150,156,156);
+    else c.drawImage(figure,p.id%3*512,Math.floor(p.id/3)*512,512,512,gx-61,gy-129,122,122);
     c.globalAlpha=.29;c.fillStyle='#b4fffb';c.fillRect(gx-32,gy-14-(now*18+p.id*23)%100,64,1.3);c.restore();
     c.fillStyle='#9efff5';c.fillRect(gx-23,gy-5,46,3)
    }else if(!['up','down'].includes(p.type)){

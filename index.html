@@ -33,15 +33,16 @@
   });
 })();
 </script>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css?v=10">
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css?v=11">
 <script defer src="vendor/three.min.js"></script><script defer src="vendor/RoundedBoxGeometry.js"></script>
-<script defer src="src/depot.js?v=10"></script>
+<script defer src="src/depot.js?v=11"></script>
 <script defer src="vendor/p5.min.js"></script>
-<script defer src="src/portrait.js"></script><script defer src="src/rinData.js?v=10"></script><script defer src="src/skin.js?v=10"></script><script defer src="src/lin.js?v=10"></script><script defer src="src/rig.js?v=10"></script><script defer src="src/data.js"></script>
-<script defer src="src/audio.js?v=10"></script><script defer src="src/shift.js?v=10"></script><script defer src="src/post.js?v=10"></script><script defer src="src/game.js?v=10"></script>
-<script defer src="src/render.js?v=10"></script><script defer src="src/ui.js?v=10"></script>
-<script defer src="src/echo.js?v=10"></script><script defer src="src/rail.js?v=10"></script><script defer src="src/parts.js?v=10"></script>
-<script defer src="src/effects.js?v=10"></script><script defer src="src/stage.js?v=10"></script><script defer src="src/interface.js?v=10"></script><script defer src="src/atlas.js?v=10"></script><script defer src="src/lunar.js?v=10"></script><script defer src="src/tide.js?v=10"></script><script defer src="src/witness.js?v=10"></script><script defer src="src/covers.js?v=10"></script><script defer src="src/deck.js?v=10"></script><script defer src="src/fold.js?v=10"></script><script defer src="src/street.js?v=10"></script><script defer src="src/archive9.js?v=10"></script><script defer src="src/well9.js?v=10"></script><script defer src="src/journal9.js?v=10"></script><script defer src="src/cinema.js?v=10"></script><script defer src="src/main.js?v=10"></script>
+<script defer src="src/portrait.js"></script><script defer src="src/rinData.js?v=11"></script><script defer src="src/skin.js?v=11"></script><script defer src="src/lin.js?v=11"></script><script defer src="src/rig.js?v=11"></script><script defer src="src/data.js"></script>
+<script defer src="src/audio.js?v=11"></script><script defer src="src/shift.js?v=11"></script><script defer src="src/post.js?v=11"></script><script defer src="src/game.js?v=11"></script>
+<script defer src="src/render.js?v=11"></script><script defer src="src/ui.js?v=11"></script>
+<script defer src="src/echo.js?v=11"></script><script defer src="src/rail.js?v=11"></script><script defer src="src/parts.js?v=11"></script>
+<script defer src="src/effects.js?v=11"></script><script defer src="src/stage.js?v=11"></script><script defer src="src/interface.js?v=11"></script><script defer src="src/atlas.js?v=11"></script><script defer src="src/lunar.js?v=11"></script><script defer src="src/tide.js?v=11"></script><script defer src="src/witness.js?v=11"></script><script defer src="src/covers.js?v=11"></script><script defer src="src/deck.js?v=11"></script><script defer src="src/fold.js?v=11"></script><script defer src="src/street.js?v=11"></script><script defer src="src/archive9.js?v=11"></script><script defer src="src/well9.js?v=11"></script><script defer src="src/journal9.js?v=11"></script><script>if(location.protocol==='file:'&&!window.packagedArt)document.write('<script src="src/local11.js"><\/script>')</script>
+<script defer src="src/ensemble.js?v=11"></script><script defer src="src/cinema.js?v=11"></script><script defer src="src/patrol.js?v=11"></script><script defer src="src/viaduct.js?v=11"></script><script defer src="src/main.js?v=11"></script>
 </head>
 <body>
 <main id="stage">
@@ -54,7 +55,7 @@
     <button data-cmd="orders" id="post" hidden></button>
     <button id="oldLine" data-cmd="railMap">◇　七号旧线　<kbd>J</kbd></button>
     <button data-cmd="moon" id="tideDoor">☾　月潮回廊　<kbd>H</kbd></button>
-    <button data-cmd="well" id="door9">十三号天井　<kbd>Y</kbd></button><div id="gauge" hidden><span id="loadName"></span><div><i id="level"></i></div><button id="stasis" data-cmd="freeze"></button></div>
+    <button data-cmd="well" id="door9">十三号天井　<kbd>Y</kbd></button><button data-cmd="patrol" id="gate11">第八频段　<kbd>G</kbd></button><div id="gauge" hidden><span id="loadName"></span><div><i id="level"></i></div><button id="stasis" data-cmd="freeze"></button></div>
   </header>
   <div id="heading"><canvas id="compass"></canvas></div>
   <div id="corner">
@@ -75,7 +76,7 @@
 </section>
 <section id="strata">
  <div class="railTop"><small id="lineIndex"></small><h1 id="lineName"></h1><button data-cmd="railGoal">◇　<span id="lineTask"></span></button></div>
- <div class="railMap"><button data-cmd="railMap">旧线地图　<kbd>M</kbd></button><small id="lineEra"></small><button data-cmd="height9">上层检修道　<kbd>Y</kbd></button></div>
+ <div class="railMap"><button data-cmd="railMap">旧线地图　<kbd>M</kbd></button><small id="lineEra"></small><button data-cmd="height9">上层检修道　<kbd>Y</kbd></button><button data-cmd="patrol">第八频段　<kbd>G</kbd></button></div>
  <div class="railBar"><div id="lineTrail"></div><b id="lineCursor"></b></div>
  <div id="linePins"></div>
  <button data-cmd="railBook" class="railKit"><span id="lineForm"></span>　<kbd>B</kbd></button>
@@ -91,7 +92,7 @@
 <section id="archive8" hidden></section>
 <div id="loading">
   <section id="poster10" aria-label="余迹 · 停在明天之前">
-    <img id="keyart10" alt="" src="assets/cover10.webp" fetchpriority="high">
+    <img id="keyart10" alt="" src="assets/cover11.webp" fetchpriority="high">
     <header><b>AT–07</b>　 /　ARCHIVE <i>市政录音局　　2118</i></header>
     <div id="filmTitle10"><h1>AFTERTRACE</h1><b>余迹</b><p>停在明天之前</p></div>
     <button id="confirm10" type="button" disabled><b>正在接通线路</b><i>ENTER　›</i></button>

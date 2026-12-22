@@ -123,7 +123,9 @@ function drawKeeper(t){
  if(img.line10){
    const h=s*.78;
    const layer=railHolo10(j);
-   ctx.drawImage(layer,x-h*.55,base-h*1.18,h*1.1,h*1.1);
+   const speaker=hologram11(j+12,t,true,track.x<.332);
+   if(speaker)ctx.drawImage(speaker,x-s*.556,base-s*1.075,s*1.112,s*1.112);
+   else ctx.drawImage(layer,x-h*.55,base-h*1.18,h*1.1,h*1.1);
    ctx.fillStyle='#8ff8ef';ctx.fillRect(x-s*.17,base-3,s*.34,3)
  }else ctx.drawImage(img.drifter,x-.275*s,base-s,s*2/3,s);
  ctx.filter='none';ctx.globalCompositeOperation='screen';

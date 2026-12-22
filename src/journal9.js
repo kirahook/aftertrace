@@ -98,6 +98,7 @@ function flash9(id,back,replay=false,frame=0){
   (frame===3?portrait10('reply',id,'flashCast10'):frame===0?portrait10('cistern',id,'flashCast10'):'')+'<strong class="time9">'+when+'<small>'+['事发当夜','◀◀　插叙','▶　回到现场','●　写入录音'][frame]+'</small></strong><article class="sub9">'+
  (frame===3?'<small>'+t.choices[a.answers[id]]+'</small><p>'+t.replies[a.answers[id]]+'</p>':'<p>'+t.lines[frame]+'</p>'+(frame===2?'<b>'+t.ask+'</b>':''))+
  '<div class="acts9">'+choices+'</div></article>',act,k=>{if(k==='escape')back();if(['e','enter',' '].includes(k)&&(frame!==2||read))next();if(frame===2&&!read&&['1','2'].includes(k))act('answer',+k-1)})
+ film11(archive8,frame,archive8.querySelector('.sub9 p').textContent)
 }
 const endNames9=['公开失踪者名册','留一条匿名航道','两端同时应答'];
 function epilogue9(){

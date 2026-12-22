@@ -35,6 +35,7 @@ function quit8(){
  if(ready){save();if(onLine())lineHUD();else updateHUD();prev=performance.now()}
 }
 function dispatch8(i){
+ if(i===8)return hub11();
  if(i===6||i===7)return begin9(i-6);
  if(i===1)return route8();
  if(i===2)return linePanel();
@@ -86,13 +87,13 @@ const deckIntro={prepare(cb,site,continuing){
 }};
 function openDeck(index=0,intro=null,site=region().name,continuing=true){
  let sel=index,locked=false;
- const progress=tapeProgress(),[n,m]=count8(progress.flat()),low=gentleMotion()||!state.fx;
+ const progress=tapeProgress(),[n,m]=count8(progress.flat().concat([['高架巡航',total11(),84]])),low=gentleMotion()||!state.fx;
  const body='<img aria-hidden="true" id="deckBackdrop" alt=""><div class="dShade"></div><canvas id="spins"></canvas>'+
  '<div class="dTitle"><div>'+stamp8(0)+'余迹 <b>AFTERTRACE</b></div><small>市政录音局　/　档案播放器　2118</small></div>'+
- '<div class="dMeter"><small>总进度　 /　 ARCHIVE</small><b>'+Math.floor(n/m*100)+'<i>%</i></b><div><i style="width:'+(100*n/m)+'%"></i></div></div>'+
+ '<div class="dMeter"><small>总进度　 /　 '+n+' · '+m+'</small><b>'+Math.floor(n/m*100)+'<i>%</i></b><div><i style="width:'+(100*n/m)+'%"></i></div></div>'+
  '<div class="dDetail"><small id="dStamp"></small><h1 id="dName"></h1><div id="dStory"></div><button id="startRide" data-a="play"></button>'+
  '<button id="launchFold" data-a="launch" data-i="1">复写街区 ↗</button><button id="launchMoon" data-a="launch" data-i="3">月潮回廊 ↗</button></div>'+
- '<div class="new9">'+(carried()?'':btn8('bypass','十三号天井　↗',6))+btn8('bypass','画廊　↗',7)+'</div><div id="dStats"></div><div class="dDial"><small>章节磁带　　 /　　 SIDE A</small><div>'+
+ '<div class="new9">'+(carried()?'':btn8('bypass','第八频段　↗',8,'bypass11'))+(carried()?'':btn8('bypass','十三号天井　↗',6))+btn8('bypass','画廊　↗',7)+'</div><div id="dStats"></div><div class="dDial"><small>章节磁带　　 /　　 SIDE A</small><div>'+
  tapeInfo.map((t,i)=>tab10(t,i,progress[i])).join('')+'</div></div>'+
  '<div class="dCounter"></div>'+btn8('exit',intro?'返回海报':'返回现场　×',0,'dExit');
  const ctx=panel8('dDeck',body,handle,k=>{

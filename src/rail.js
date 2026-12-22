@@ -168,7 +168,7 @@ function railJumpFrame(dt){
  const u=clamp(f.t/f.dur,0,1),q=f.jump?u:ease((u-.135)/.73);
  a.x=mix(f.from,f.to,q);
  const arc=4*q*(1-q);
- a.air=f.jump?.144*arc:(.205+railLevel()*.009)*arc+(f.bonus?.035*Math.sin(q*Math.PI)**2*ease((u-f.bonusStart)/.15):0);
+ a.air=f.jump?.144*arc:(.205+railLevel()*.009+rank11()*.005)*arc+(f.bonus?.035*Math.sin(q*Math.PI)**2*ease((u-f.bonusStart)/.15):0);
  if(!f.jump)a.yaw=mix(a.yaw,f.rev?1.56:-1.56,1-Math.exp(-dt*9));
  if(u>=1){
   a.flight=null;a.air=0;a.cool=.38;a.pan=mix(a.pan,a.x,.22);

@@ -1801,3 +1801,105 @@ html:not(:has(#archive8[hidden])) #loading:not(.interrupted){background:#101214}
  .roster10 footer{margin:2vh auto}
 }
 @media(prefers-reduced-motion:reduce){.mos10{animation:none}}
+
+.actor10.cast11>div{display:none}
+.actor10.cast11 canvas{display:block;width:100%;height:100%;mask-image:linear-gradient(black 70%,transparent 99%)}
+.stage10 .actor10.cast11{height:min(99vh,64vw);bottom:-6%}
+@media(max-aspect-ratio:1/1){.stage10 .actor10.cast11{height:min(71vh,110vw);top:12%;bottom:auto}}
+
+#sector #gate11{display:block;border-left:2px solid #96f5eb;letter-spacing:.12em;font-size:13px;color:#cffffd;background:#0b2335ab;padding:5px 10px;margin-top:6px}
+.dDeck .new9 .bypass11{color:#a7fff9}
+#archive8.patrol11{touch-action:pan-y;overflow:auto;background:#0b1f2b}
+.skyMenu11{position:relative;min-height:100%;padding:5vh 6vw;isolation:isolate;background:linear-gradient(112deg,#06131cf5,#0c2134b0 60%,#091421dd)}
+.skyMenu11>.still9{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;opacity:.21}
+.skyMenu11 header,.skyGrid11 nav button{display:flex;align-items:center;justify-content:space-between}
+.skyMenu11 header{padding-bottom:2.4vh;margin-bottom:3vh;border-bottom:1px solid #ddfcff63}
+.skyMenu11 header button{margin-left:2.5vw;padding:10px 16px;border:1px solid #cbf7ffa1}
+.skyMenu11 header h1{font-size:clamp(26px,3vw,48px);font-weight:400;letter-spacing:.19em;margin:.3em 0 0}
+.skyGrid11{display:grid;grid-template-columns:23fr 38fr 28fr;gap:2.8vw;align-items:start}
+.skyGrid11 nav{display:grid;gap:4px}
+.skyGrid11 button{font-size:clamp(13px,1vw,16px);padding:clamp(9px,1.5vh,18px) 14px;border:1px solid #b9dadb33;background:#0b1d2890;text-align:left;transition:background .22s,color .22s}
+.skyGrid11 button:hover,.skyMenu11 header button:hover{background:#8de7ef36}
+.skyGrid11 em{font:11px var(--mono);opacity:.8;margin-left:auto}
+.skyGrid11 button.here{background:linear-gradient(130deg,#bef3ff34,#bfe5ff14);color:var(--ice);border:1px solid var(--ice)}
+.skyGrid11 section,.skyGrid11 aside{padding:clamp(16px,2vw,30px);background:linear-gradient(160deg,#7092a222,#09131a83);border:1px solid #abcfd466;backdrop-filter:blur(9px);box-shadow:inset 0 0 60px #bceeff0c}
+.skyGrid11 h2,.read11 h2{font:400 clamp(22px,2.2vw,42px)/1.3 var(--serif);letter-spacing:.08em;margin:1.2vh 0}
+.skyGrid11 p,#guide11 p{font-size:clamp(14px,1.09vw,18px);line-height:1.84;color:#d2e3ea;margin:1em 0}
+.skyGrid11 .line11{position:relative;height:10vh;margin:3vh 0 2vh;background:repeating-linear-gradient(0deg,#7fdfff1c 0px 1px,transparent 1px 25%),linear-gradient(transparent,#aedfff10);border-bottom:1px solid var(--ice)}
+.line11 i{position:absolute;font:11px var(--mono);width:8%;text-align:center;border-bottom:4px solid var(--ice);padding-bottom:5px;box-shadow:0 9px 10px -4px #bcf9ff5e}
+.skyGrid11 ol{display:grid;grid-template-columns:1fr 1.3fr;list-style:none;padding:0;font-size:14px;line-height:2}
+.skyGrid11 .over{color:var(--ice)}
+.skyGrid11 .go11,#guide11 button,.skyGrid11 .finish11{display:block;background:var(--ice,#cafafa);color:#0d2933;margin:17px 0 0;padding:14px 24px;letter-spacing:.15em}
+.skyGrid11 .go11:hover{background:white}
+#moss11{width:100%;height:clamp(125px,21vh,245px);display:block;object-fit:contain;filter:drop-shadow(0 5px 17px #7ddbff57)}
+.skyGrid11 aside>button{margin-top:7px;display:block;width:100%;line-height:1.55;font-size:13px;padding:11px}
+.skyGrid11 aside>b{font-size:19px;letter-spacing:.14em;font-weight:500}
+.skyGrid11 aside p,.skyGrid11 .tag11{font-size:13px;color:#b7d2db}
+.skyGrid11 aside p:last-child{margin-bottom:0}
+#road11{display:block;width:100%;height:100%}
+.run11>*:not(canvas){position:absolute;z-index:2}
+.read11,.top11,.track11{top:4%;text-shadow:0 2px 5px black}
+.read11{left:3%;pointer-events:none}
+.read11 h2{font-size:clamp(20px,2.1vw,38px);margin:.3em 0}
+.read11 b{font-size:12px;line-height:2;font-weight:400}
+.power11{height:4px;width:200px;background:#0009}
+.power11 i{display:block;height:100%;background:var(--ice)}
+.track11{left:32%;width:36%;height:60px;border-bottom:1px solid #e2ffff70;background:linear-gradient(transparent,#06223277);pointer-events:none}
+.track11 i{position:absolute;font:13px var(--mono);text-align:center;background:#0c1727d6;border:1px solid #fff8;transform:translateX(-50%);width:21px;height:21px;line-height:20px}
+.track11 i.lit{background:var(--ice);color:#152941}
+.track11 em{position:absolute;bottom:-4px;width:9px;height:9px;transform:rotate(45deg);background:#ffa858}
+.top11{right:3%;display:flex;gap:10px}
+.top11 button{padding:9px 15px;font-size:13px;background:#071924ab;border:1px solid #bdeaff67}
+#msg11,.help11,#guide11{left:50%;transform:translateX(-50%);background:#071523df;text-align:center;padding:11px 19px;letter-spacing:.08em}
+#msg11{bottom:12%;white-space:pre-line;border-left:2px solid var(--ice);font-size:clamp(13px,1.12vw,18px);line-height:1.7;pointer-events:none}
+#msg11:empty{display:none}
+.help11{bottom:3.4%;font-size:12px;white-space:nowrap}
+.touch11{display:none;bottom:3%;left:2%;right:2%;gap:6px}
+.touch11 button{width:clamp(35px,9vw,65px);height:52px;background:#051827ca;border:1px solid #dbf8ff93;color:white;font-size:13px;touch-action:none}
+.touch11 button[data-key="shift"]{margin-left:auto}
+.touch11 button[data-key="e"]{background:var(--ice);color:#0a2634}
+.touch11 button:active{background:var(--ice);color:black}
+#guide11{top:50%;transform:translate(-50%,-50%);padding:26px;width:min(690px,92vw);max-height:88%;overflow-y:auto;touch-action:pan-y;background:#071924fa;text-align:left;border:1px solid var(--ice)}
+@media(max-width:1020px){
+ .skyMenu11{padding:4vh 3vw}
+ .skyGrid11{gap:1vw;grid-template-columns:24fr 40fr 32fr}
+ .skyGrid11 nav button{font-size:12px;padding:9px 5px}
+ .skyGrid11 ol{font-size:12px}
+ .dDeck .new9{gap:5px}
+ .dDeck .new9 button{font-size:11px;letter-spacing:0}
+}
+@media(pointer:coarse),(max-width:930px){
+ .touch11{display:flex}.help11{display:none}
+ #msg11{bottom:max(17%,80px);width:max-content;max-width:89%;padding:6px 10px;font-size:12px}
+ .track11{height:48px}
+ .top11{gap:3px}.top11 button{font-size:11px;padding:7px}
+ #sector #gate11{font-size:11px;padding:4px;display:inline-block;margin-left:3px}
+}
+@media(max-width:730px){
+ .skyMenu11{padding:4vh 4vw}.skyMenu11 header{font-size:11px}
+ .skyMenu11 header button{padding:6px}
+ .skyMenu11 header small{display:none}
+ .skyGrid11{grid-template-columns:1fr;gap:12px}
+ .skyGrid11 nav{grid-template-columns:1fr 1fr;order:3}
+ .skyGrid11 section{order:1}.skyGrid11 aside{order:2}
+ .skyGrid11 nav button{padding:10px}
+ .dDeck .new9 button{font-size:10px;padding:4px}
+ .track11{width:90%;left:5%;top:14%}
+ .read11 b{font-size:10px}
+ .touch11{gap:3px}.touch11 button{font-size:12px;height:45px;width:11vw}
+ .top11 button{font-size:11px}
+ .power11{width:153px}
+}
+
+.run11 #receiver11{position:absolute;inset:0;z-index:9;margin:auto;width:min(92vw,550px);max-height:90%;height:max-content;overflow:auto;border:1px solid var(--ice);padding:clamp(16px,3vw,36px);color:white;background:linear-gradient(145deg,#183844f7,#061521fa);box-shadow:0 0 0 150vmax #0309148c}
+#receiver11 h2{font:400 28px var(--serif);margin:.3em 0}
+#receiver11 p,#receiver11 footer{font-size:14px;color:#c4d9df}
+#receiver11>div{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+#receiver11 i{height:clamp(10px,2.4vh,21px);border:1px solid #a3dcff70;background:#0d1722}
+#receiver11 i.lit{background:var(--ice);box-shadow:0 0 16px #91ecff55}
+#receiver11>div:first-of-type i.lit{background:#ffc97e}
+#receiver11 button{border:1px solid #d1faff66;padding:11px;font-size:14px}
+#receiver11 button.tip,#receiver11 button:hover{background:var(--ice);color:#071724}
+#receiver11 footer{display:flex;justify-content:space-between;margin-top:20px}
+#receiver11 footer button{border:none;padding:8px 0}
+#receiver11 footer button:hover{background:none;color:var(--ice)}

@@ -71,6 +71,46 @@ function makeRig(){
   }
   obj(upgrades[3],new T.TorusGeometry(.236,.011,8,52),lamp,0,.012,-.14);
   obj(upgrades[3],new T.TorusGeometry(.26,.004,8,52),led,0,.012,-.14);
+  // MOSS. Folding aerials, gimballed search head, paired navigation vanes and protection ring.
+  const features11=Array.from({length:5},()=>group(drone)),turbines=[];
+  const blue=new T.MeshBasicMaterial({color:0x82eaff});
+  for(const s of [-1,1]){
+    const nav=group(features11[0],s*.103,.119,-.08);nav.rotation.z=-s*.21;
+    cyl(nav,steel,0,.06,0,.006,.117);box(nav,blue,0,.13,0,.022,.039,.024,.008);
+    const wing=group(features11[1],s*.18,-.047,-.02);
+    box(wing,orange,s*.069,0,0,.149,.026,.082,.008);
+    const ring=group(wing,s*.159,.013,0);ring.rotation.x=pi*.5;
+    obj(ring,new T.TorusGeometry(.083,.013,10,36),dark,0,0,0);
+    obj(ring,new T.TorusGeometry(.07,.005,8,36),blue,0,0,.009);
+    const rotor=group(ring);turbines.push(rotor);for(let k=0;k<3;k++){
+     const blade=group(rotor);blade.rotation.z=2.094*k;
+     box(blade,steel,.042,0,0,.054,.02,.007,.003)
+    }
+    for(let i=0;i<3;i++){
+     const feather=group(features11[3],s*.18,.087,-.056);feather.rotation.z=-s*(.46+i*.38);
+     box(feather,i===0?orange:enamel,0,.104,0,.057,.218-i*.028,.036,.017);
+     box(feather,blue,0,.172-i*.019,.02,.018,.036,.011,.004)
+    }
+  }
+  const optic=group(features11[2],0,-.174,.051);
+  cyl(optic,steel,0,0,0,.052,.098,'z');cyl(optic,black,0,0,.055,.042,.024,'z');
+  cyl(optic,lamp,0,0,.068,.031,.012,'z');
+  const guard=group(features11[4],0,0,-.116);
+  for(let j=0;j<3;j++){const o=obj(guard,new T.TorusGeometry(.311,.006,9,46,1.7),blue,0,0,0);o.rotation.z=j*pi*2/3}
+  const fly11=(t,l)=>{
+   features11.forEach((g,i)=>g.visible=i<l);
+   turbines.forEach((o,i)=>o.rotation.z=t*19*(i?1:-1));
+   guard.rotation.z=t*.24;optic.rotation.y=.58*Math.sin(1.76*t)
+  };
+  function showMoss11(t,l,keep=false){
+   if(!keep&&canvas.width!==640)r.setSize(640,640,false);
+   upgrades.forEach(o=>o.visible=false);fly11(t,l);
+   sky.intensity=1.89;fill.intensity=1.81;fill.color.set(0xe3f8ff);edge.intensity=3.5;
+   drone.visible=true;root.visible=false;
+   drone.rotation.set(.06+.16*Math.sin(t*2),Math.sin(t*.97)*.82,.07*Math.sin(t*1.4));
+   cam.zoom=1.32/(l>=2?.485:.33);cam.updateProjectionMatrix();cam.position.set(0,.08,6);cam.lookAt(0,0,0);
+   r.render(scene,cam);lastDrone=-1
+  }
   const aim=new T.Vector3();
   let lastDrone=-1,level=-1;
   // Field camera uses the same ground plane and image scale as the plate.
@@ -150,7 +190,8 @@ function makeRig(){
       discs.forEach((o,i)=>o.rotation.y=t*(i?1:-1)*(act.hang?58:19));
       drone.visible=true;root.visible=false;
       drone.rotation.set(-.095+Math.sin(t*1.65)*.161,-.43+.36*Math.sin(.98*t),Math.sin(t*2.1)*.098);
-      render(level?.464:.397,0);
+      const rank=typeof rank11==='function'?rank11():0;fly11(t,rank);
+      render(rank>=2?.472:level?.464:.397,0);
       const ctx=bot.getContext('2d');ctx.clearRect(0,0,240,240);ctx.drawImage(canvas,0,0,240,240);lastDrone=t;
     }
     drone.visible=false;root.visible=true;
@@ -193,5 +234,5 @@ function makeRig(){
     echoCanvas.getContext('2d').drawImage(canvas,0,0);lastEcho=photo;return echoCanvas;
    }finally{r.setSize(640,640,false);tex.dispose();plane.dispose();material.dispose()}
   }
-  return {renderer:r,scene,drone,upgrades,pose,canvas,bot,root,move,memoryPlate,soles,palm,get footOffset(){return footOffset}};
+  return {renderer:r,scene,drone,upgrades,pose,showMoss11,canvas,bot,root,move,memoryPlate,soles,palm,get footOffset(){return footOffset}};
 }

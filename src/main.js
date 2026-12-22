@@ -4,6 +4,7 @@ function cmd(name,arg){
  if(!ready||busy||mode==='gesture')return;
  music.sound();
  if(['well','gallery','height9'].includes(name)){begin9(name==='well'?0:name==='gallery'?1:2);return}
+ if(name==='patrol'&&!mode){hub11();return}
  if(name==='repair9'){repair9(+arg);return}
  if(name==='restore9'){restore9(+arg);return}
  if(name==='journal9'){journal9(+arg);return}
@@ -109,6 +110,7 @@ document.addEventListener('keydown',e=>{
  music.sound();
  if(mode==='tide'){e.preventDefault();tideKey(k);return}
  if(!mode&&(k==='y'||k==='p')){cmd(k==='p'?'gallery':onLine()?'height9':'well');return}
+ if(!mode&&k==='g'){cmd('patrol');return}
  if(!mode&&k==='l'&&!onLine()){openDeck(1);return}
  if(!mode&&k==='h'){enterTide();return}
  if(mode==='bag'&&document.querySelector('.journal9')&&['arrowleft','arrowright'].includes(k)){journal9(+document.querySelector('.journal9').dataset.page+(k==='arrowleft'?-1:1));return}
@@ -208,7 +210,7 @@ function loadImage(key,priority='high'){
  const promise=new Promise((ok,bad)=>{
   image.onload=()=>{img[key]=image;ok()};
   image.onerror=()=>bad(new Error(key));
-  image.src=window.packagedArt?.[key]||'assets/'+key+'.webp'+(['unit','drone'].includes(key)?'?v=9':'')
+  image.src=window.localCast11?.[key]||window.packagedArt?.[key]||'assets/'+key+'.webp'+(['unit','drone'].includes(key)?'?v=9':'')
  }).finally(()=>transfers.delete(key));
  transfers.set(key,{image,promise});return promise
 }
