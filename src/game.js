@@ -88,6 +88,7 @@ function performInteraction(p){
   if(!p||mode||busy)return;
   dropInput();hideToast();hero.yaw=p.kind==='gate'?0:hero.yaw;
   const i=state.area;
+  if(p.kind==='depth13'){visit13();return}
   if(p.kind==='supply'){supply9(p.id);return}
   if(p.kind==='oldLine'){switchNote();return}
   if(inHall()){hallUse(p);return}
@@ -107,7 +108,7 @@ function performInteraction(p){
   }else if(p.kind==='exit'){i===2?decision():travel(i+1)}
 }
 function scan(){
-  if(time-scanStart>1)charge(energy-18+rank11());
+  if(time-scanStart>1)charge(energy-18+rank11()+(bond13(1)?8:0));
   scanStart=time;music.cue('scan');syncMarkers(time);
   const b=document.querySelector('[data-cmd="scan"]');b.classList.remove('scanning');void b.offsetWidth;b.classList.add('scanning');
 }
@@ -163,8 +164,8 @@ function walk(dt){
   hero.moving=mix(hero.moving,amp,1-Math.exp(-dt*(amp?11:8.9)));
   hero.lean=mix(hero.lean||0,turning,1-Math.exp(-dt*9));
   if(!amp)hero.stride+=dt*4.72*hero.moving;
-  if(boost&&amp)charge(energy-dt*11);
-  else if(energy<100&&time-scanStart>1.1)charge(energy+dt*(8+rank11()));
+  if(boost&&amp)charge(energy-dt*(bond13(5)?7:11));
+  else if(energy<100&&time-scanStart>1.1)charge(energy+dt*(8+rank11()+(bond13(3)?6:0)));
   const closest=points.filter(p=>dist(p,hero)<.089).sort((a,b)=>dist(a,hero)-dist(b,hero))[0];
   if(near!==closest){near=closest;updatePrompt(true)}
 }

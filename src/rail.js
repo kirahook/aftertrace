@@ -47,6 +47,7 @@ const railObjects=()=>{const b=railBook(),j=b.at;return [
  {x:.332,t:'guide',n:'时空流质者 · '+stop().guide},
  {x:track.x>.518?landing:ledge,t:'fly',n:track.x>.518?'返程牵引':'牵引 · '+stop().gap},
  {x:.745,t:'part',id:2*j+1,n:railParts[2*j+1][0],past:true},
+ {x:.108,t:'deep13',n:names13[j+7]+' · 深入'},
  {x:.253,t:'lift',n:'上层检修道'},
  {x:.929,t:'exit',n:j===4?'重启总钟':'前往'+railStops[j+1].name}
 ].filter(p=>p.t!=='part'||!b.parts.includes(p.id))};
@@ -115,7 +116,7 @@ function finale(i){
  const b=railBook();
  if(i===0||i===1)b.finish=i;lineSave();
  const ending=b.finish===0?'总钟停了一秒，接着又停了一秒。每个值班人都用上了自己的停机权。黎明时，一列不算工时的车，接走了最后一班人。':b.finish===1?'钟面映出街道另一头的灯。值班人和住户同时转动钥匙。第一次，衡等到了门两侧的回答，才让门合上。':'凛，你收回了五种声音。现在，总钟把第六十一秒交给你。';
- show('<div class="linePanel">'+dismiss()+'<small>2061.09.04　/　00:00:60</small><h2>'+(b.finish<0?'把时间还给谁':b.finish?'两把钥匙':'一秒的空白')+'</h2><p>'+ending+'</p><p>'+railStops[0].replies[b.answers[0]]+'　'+(b.rings.length===5?'五枚工时合成了一段隐藏录音。「凛，工牌背后那九个名字，有一个是你的。欢迎下班。」':'你在空中接住了 '+b.rings.length+' 枚工时。回到旧站可再次牵引。')+'</p><div class="bottomRow">'+(b.finish<0?markup('railEnd','留给每个值班人',0)+markup('railEnd','交给两岸共管',1):markup('railMap','回访旧线')+cta('railBack','带证词回城'))+'</div></div>','railEnd');
+ show('<div class="linePanel">'+dismiss()+'<small>2061.09.04　/　00:00:60</small><h2>'+(b.finish<0?'把时间还给谁':b.finish?'两把钥匙':'一秒的空白')+'</h2><p>'+ending+'</p>'+report13()+'<p>'+railStops[0].replies[b.answers[0]]+'　'+(b.rings.length===5?'五枚工时合成了一段隐藏录音。「凛，工牌背后那九个名字，有一个是你的。欢迎下班。」':'你在空中接住了 '+b.rings.length+' 枚工时。回到旧站可再次牵引。')+'</p><div class="bottomRow">'+(b.finish<0?markup('railEnd','留给每个值班人',0)+markup('railEnd','交给两岸共管',1):markup('railMap','回访旧线')+cta('railBack','带证词回城'))+'</div></div>','railEnd');
  if(i!=null)music.cue('portal')
 }
 
@@ -124,12 +125,13 @@ function railUse(p){
  if(!p||a.flight||a.action)return;
  if(Math.abs(p.x-a.x)>reach){a.goal=p;return}
  a.goal=null;
+ if(p.t==='deep13'){visit13();return}
  if(p.t==='lift'){begin9(2);return}
  if(p.t==='guide'){teach();return}
  if(p.t==='fly'){launch();return}
  if(p.t==='part'){
   if(b.parts.includes(p.id))return;
-  if(p.past&&!b.phase){say('按 R 切换到 '+stop().era+'，寻找双环里的零件');return}
+  if(p.past&&!b.phase&&!bond13(2)){say('按 R 切换到 '+stop().era+'，寻找双环里的零件');return}
   a.action={p,t:0,start:a.x,dir:a.x<p.x?1:-1};a.v=0;a.walk=0;music.cue('tap');return
  }
  if(p.t==='exit'){
@@ -165,6 +167,7 @@ function launch(){
 function railJumpFrame(dt){
  const a=track,f=a.flight;
  f.t+=dt;
+ if(!f.jump&&!f.bonus&&bond13(0)&&f.t/f.dur>.46)launch();
  const u=clamp(f.t/f.dur,0,1),q=f.jump?u:ease((u-.135)/.73);
  a.x=mix(f.from,f.to,q);
  const arc=4*q*(1-q);
@@ -221,7 +224,7 @@ function railMove(dt){
 function lineHUD(){
  const b=railBook(),a=track,s=stop(),goal=lineGoal();
  $('lineName').textContent=s.name;$('lineIndex').textContent='0'+(b.at+1)+'　/　'+s.en;
- $('lineTask').textContent=(goal.past&&!b.phase?'切换旧日 · ':'')+goal.n;
+ $('lineTask').textContent=(goal.past&&!b.phase&&!bond13(2)?'切换旧日 · ':'')+goal.n;
  $('lineForm').textContent='苔藓 · '+railForms[railLevel()]+'　'+b.parts.length+'/10';
  $('linePhase').textContent=b.phase?'返回现在':'进入旧日';
  $('lineEra').textContent=b.phase?s.era:'2118　/　现在';

@@ -281,6 +281,7 @@ function reunion(){
   ['林遥','“他们问我，既然你早就不记得我了，为什么还要修你。我说，总得有人回去看看，把那一夜的事记准。”'],
   ['K-07','我接过她递来的水杯，把掌心的加热器调到四十度。五十七年前的维修单上，她也写过这个数。']
  ];
+ for(const [names,outcome] of aftermath13())lines.push([names+'　·　深廊来信',outcome]);
  if(witness12())lines.push(['苔藓　·　零号回执',witness12()]);
  if(state.line?.finish>=0)lines.push(['林遥　·　旧线来电',state.line.finish?'“钟面上那两把钥匙，我收到一把。另一把，我送去了住户会。”':'“今天有人按了停机键。第一次，他下班时还领到了全额工钱。”']);
  if(state.line?.rings?.length===5)lines.push(['苔藓','“五份工时都签收了，凛。今天你也可以休息了。”']);

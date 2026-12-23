@@ -353,7 +353,7 @@ function scanWave(t){
 }
 function paint(t,dt){
  updateCamera(dt);const z=state.area;
- drawPlate();layers(t,z,hero.x-.5);
+ drawPlate();scenery13(t,z);layers(t,z,hero.x-.5);
  puddles(t,z===5?1:z);portal(t);atmosphere(t,z);paintHall(t);drawObjects(t);scanWave(t);fieldTraces(t);actors(t);atmosphere(t,z,true);
  if(mode==='film')paintFilm();
  if(!mode){syncMarkers(t);if(t-epoch>.067){drawCompass();drawMap();epoch=t}}

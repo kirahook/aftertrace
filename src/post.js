@@ -129,7 +129,7 @@ function tickPost(dt){
  if(!tension)warn=false;
  if(carried()){
   const load=letters[state.job].mass;
-  state.balance=clamp(state.balance+dt*(tension>0?-tension*(42+load*2.75+hero.run*24):(state.letters[0]===1?18:9)),0,100);
+  state.balance=clamp(state.balance+dt*(tension>0?-tension*(42+load*2.75+hero.run*24)*(bond13(4)?.5:1):(state.letters[0]===1?18:9)),0,100);
   if(state.balance<=0){
     const prev=letters[state.job].steps[state.stamp-1]||region().spawn;
     dropInput();[hero.x,hero.y]=prev;state.balance=100;freezeEnd=time+1.2;coolEnd=time+1.2;resetCamera();refresh();savePos();

@@ -33,16 +33,16 @@
   });
 })();
 </script>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css?v=12">
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="src/style.css?v=13">
 <script defer src="vendor/three.min.js"></script><script defer src="vendor/RoundedBoxGeometry.js"></script>
-<script defer src="src/depot.js?v=12"></script>
+<script defer src="src/depot.js?v=13"></script>
 <script defer src="vendor/p5.min.js"></script>
-<script defer src="src/portrait.js"></script><script defer src="src/rinData.js?v=12"></script><script defer src="src/skin.js?v=12"></script><script defer src="src/lin.js?v=12"></script><script defer src="src/rig.js?v=12"></script><script defer src="src/data.js"></script>
-<script defer src="src/audio.js?v=12"></script><script defer src="src/shift.js?v=12"></script><script defer src="src/post.js?v=12"></script><script defer src="src/game.js?v=12"></script>
-<script defer src="src/render.js?v=12"></script><script defer src="src/ui.js?v=12"></script>
-<script defer src="src/echo.js?v=12"></script><script defer src="src/rail.js?v=12"></script><script defer src="src/parts.js?v=12"></script>
-<script defer src="src/effects.js?v=12"></script><script defer src="src/stage.js?v=12"></script><script defer src="src/interface.js?v=12"></script><script defer src="src/atlas.js?v=12"></script><script defer src="src/lunar.js?v=12"></script><script defer src="src/tide.js?v=12"></script><script defer src="src/witness.js?v=12"></script><script defer src="src/covers.js?v=12"></script><script defer src="src/deck.js?v=12"></script><script defer src="src/fold.js?v=12"></script><script defer src="src/street.js?v=12"></script><script defer src="src/archive9.js?v=12"></script><script defer src="src/well9.js?v=12"></script><script defer src="src/journal9.js?v=12"></script><script>if(location.protocol==='file:'&&!window.packagedArt)document.write('<script src="src/local11.js"><\/script>')</script>
-<script defer src="src/ensemble.js?v=12"></script><script defer src="src/cinema.js?v=12"></script><script defer src="src/patrol.js?v=12"></script><script defer src="src/viaduct.js?v=12"></script><script defer src="src/scenery12.js?v=12"></script><script defer src="src/testimony12.js?v=12"></script><script defer src="src/trace12.js?v=12"></script><script defer src="src/main.js?v=12"></script>
+<script defer src="src/portrait.js"></script><script defer src="src/rinData.js?v=13"></script><script defer src="src/skin.js?v=13"></script><script defer src="src/lin.js?v=13"></script><script defer src="src/rig.js?v=13"></script><script defer src="src/data.js"></script>
+<script defer src="src/audio.js?v=13"></script><script defer src="src/shift.js?v=13"></script><script defer src="src/post.js?v=13"></script><script defer src="src/game.js?v=13"></script>
+<script defer src="src/render.js?v=13"></script><script defer src="src/ui.js?v=13"></script>
+<script defer src="src/echo.js?v=13"></script><script defer src="src/rail.js?v=13"></script><script defer src="src/parts.js?v=13"></script>
+<script defer src="src/effects.js?v=13"></script><script defer src="src/stage.js?v=13"></script><script defer src="src/interface.js?v=13"></script><script defer src="src/atlas.js?v=13"></script><script defer src="src/lunar.js?v=13"></script><script defer src="src/tide.js?v=13"></script><script defer src="src/witness.js?v=13"></script><script defer src="src/covers.js?v=13"></script><script defer src="src/deck.js?v=13"></script><script defer src="src/fold.js?v=13"></script><script defer src="src/street.js?v=13"></script><script defer src="src/archive9.js?v=13"></script><script defer src="src/well9.js?v=13"></script><script defer src="src/journal9.js?v=13"></script><script>if(location.protocol==='file:'&&!window.packagedArt)document.write('<script src="src/local11.js"><\/script>')</script>
+<script defer src="src/ensemble.js?v=13"></script><script defer src="src/cinema.js?v=13"></script><script defer src="src/patrol.js?v=13"></script><script defer src="src/viaduct.js?v=13"></script><script defer src="src/scenery12.js?v=13"></script><script defer src="src/testimony12.js?v=13"></script><script defer src="src/trace12.js?v=13"></script><script defer src="src/district13.js?v=13"></script><script defer src="src/relay13.js?v=13"></script><script defer src="src/continuity13.js?v=13"></script><script defer src="src/main.js?v=13"></script>
 </head>
 <body>
 <main id="stage">
@@ -53,7 +53,7 @@
     <div class="sectorHeading"><img src="assets/mark.svg" alt=""><div><h1 id="location"></h1><small id="english"></small></div></div>
     <button id="quest" data-cmd="guide" aria-label="追踪目标"><span id="questMark"></span><span><strong id="chapter"></strong><span id="task"></span></span></button>
     <button data-cmd="orders" id="post" hidden></button>
-    <button id="oldLine" data-cmd="railMap">◇　七号旧线　<kbd>J</kbd></button>
+    <button id="depth13" data-cmd="walk13">深入现场　<kbd>K</kbd></button><button id="oldLine" data-cmd="railMap">◇　七号旧线　<kbd>J</kbd></button>
     <button data-cmd="moon" id="tideDoor">☾　月潮回廊　<kbd>H</kbd></button>
     <button data-cmd="well" id="door9">十三号天井　<kbd>Y</kbd></button><button data-cmd="patrol" id="gate11">第八频段　<kbd>G</kbd></button><button data-cmd="zero12" id="gate12">零号保管室　<kbd>N</kbd></button><div id="gauge" hidden><span id="loadName"></span><div><i id="level"></i></div><button id="stasis" data-cmd="freeze"></button></div>
   </header>
@@ -76,7 +76,7 @@
 </section>
 <section id="strata">
  <div class="railTop"><small id="lineIndex"></small><h1 id="lineName"></h1><button data-cmd="railGoal">◇　<span id="lineTask"></span></button></div>
- <div class="railMap"><button data-cmd="railMap">旧线地图　<kbd>M</kbd></button><small id="lineEra"></small><button data-cmd="height9">上层检修道　<kbd>Y</kbd></button><button data-cmd="patrol">第八频段　<kbd>G</kbd></button></div>
+ <div class="railMap"><button data-cmd="walk13">深入现场　<kbd>K</kbd></button><button data-cmd="railMap">旧线地图　<kbd>M</kbd></button><small id="lineEra"></small><button data-cmd="height9">上层检修道　<kbd>Y</kbd></button><button data-cmd="patrol">第八频段　<kbd>G</kbd></button></div>
  <div class="railBar"><div id="lineTrail"></div><b id="lineCursor"></b></div>
  <div id="linePins"></div>
  <button data-cmd="railBook" class="railKit"><span id="lineForm"></span>　<kbd>B</kbd></button>

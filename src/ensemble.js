@@ -92,7 +92,9 @@ function buildCitizen11(id,atlas){
  function suit(rows,material,weights,n=64,l=54,pleats=0){
    return surface(n,l,material,(u,t)=>{
      const a=(2*u-1)*PI,y=curve(rows,t,0),wr=pleats*(.018*S(a*9+t*14)+.031*S(t*57+3*S(a*3+6*t))+.014*C(125*t-4*a));
-     return [curve(rows,t,3)+curve(rows,t,1)*S(a)*(1+wr),y,curve(rows,t,4)+curve(rows,t,2)*C(a)*(1+wr),...weights(y)]
+     const compression=pleats*(gauss((y-1112)/59)+.48*gauss((y-975)/51)+.35*gauss((y-1320)/28));
+     const folds=.038*compression*S(.162*y+3.8*S(a*2.2+y*.028))+wr;
+     return [curve(rows,t,3)+curve(rows,t,1)*S(a)*(1+folds),y,curve(rows,t,4)+curve(rows,t,2)*C(a)*(1+folds),...weights(y)]
    })
  }
  const wide=male?1.13:1,q=male?1.02:1,sw=wide*183,full=id===3||id===13;
@@ -270,7 +272,8 @@ function buildCitizen11(id,atlas){
  [4,6,5,4,3,4,3,4,6,3,4,3,4,5,4,4,5,4]
  ].map((row,i)=>[row[id<18?id:[7,1,6,0,5,11][id-18]], [1,73,113,133,138,137,125,113,99,80,52,1][i],[0,0,0,1,4,4,6,7,11,31,58,92][i]]);
  const tex=new T.Texture(atlas);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;
- const pigment=new T.MeshStandardMaterial({map:tex,roughness:.87,side:T.DoubleSide});
+ const pigment=new T.MeshStandardMaterial({map:tex,roughness:.69,side:T.DoubleSide});
+ tex.anisotropy=4;
  const half=(male?1.04:1)*scale,baseChin=1535,lipW=[1,3,6,12,13,16,17,19,20,22].includes(id)?48:36;
  const eyelids=[0,7,9,11].includes(id)?15:elderly?9:11;
  const face=[];
@@ -288,7 +291,9 @@ function buildCitizen11(id,atlas){
    const close=inside*cl(1-(A(dy)-eyelids)/(22+(dy<0?5:0)));
    const raise=gauss(dx/32)*gauss((dy+31)/11);
    const corner=gauss((A(x)-lipW*.88)/18)*near;
-   const shaded=z+(nose-orbit+cheek+near*gauss(x/44)*4)*C(a);
+   const rim=gauss((A(dy)-14)/6)*gauss(dx/29),lip=gauss((A(py-my)-5)/4)*gauss(x/32);
+   const plane=gauss((py-my-22)/6)*gauss(x/25);
+   const shaded=z+(nose*1.24-orbit*.7+cheek*1.21+rim*1.66+lip*1.87+near*gauss(x/44)*5-plane*1.53)*C(a);
    return [x*half,y,shaded,head,lower?jaw:brow,lower?cl((py-my)/53)*.35:raise*.25,
     (512*(id%3)+cx+x)/1536,(512*(Math.floor(id/3)%2)+py)/1024,
     [[0,close*(cl(dy,-eyelids-3,eyelids+3)-eyelids*.7)*scale,0],
@@ -302,6 +307,60 @@ function buildCitizen11(id,atlas){
    o.name=lower?'Mandible':'Cranium';o.morphTargetDictionary={Blink:0,Brow:1,Smile:2,Open:3,Round:4};face.push(o)
  }
  surface(96,65,locks,(u,t)=>sculpt(chin-(chin-top)*t,1-u,true,false));
+ // Fitted eyelids and tear line. Reuse the face's exact deformation deltas.
+ const eyeGlints=[],tresses=[],twill=dye('a9acaa',.24,.51),glint=new T.MeshBasicMaterial({color:0xfff4de});
+ const lowerJaw=dye(id===23?'b6a4a1':male?'9f6f58':'cc9280',0,.89);
+ ell(head,lowerJaw,0,37,15,59,40,62);
+ for(const side of sides){
+   const sample=(x,py)=>sculpt(py,.5+Math.asin(cl(x/curve(section,(py-top)/(chin-top),0),-.998,.998))/PI,false,false);
+   const lash=surface(40,3,dye(elderly?'58443e':'321e21'),(u,t)=>{
+    const s=u*2-1,y=ey+1-1.7*s-(eyelids*.86+2.3*t)*S(PI*u)**.78;
+    const v=sample(side*(ip+29*s),y);v[2]+=1.05;return v
+   },5);face.push(lash);lash.name='Eyelid.'+side;
+   const pupil=sample(side*ip-4,ey-3);
+   const pivot=joint('Gaze.'+side,head,pupil[0],pupil[1],pupil[2]-15);
+   eyeGlints.push(ell(pivot,glint,0,0,16.6,1.68,1.8,.93));
+   // Two-part temple chains with a thin outer specular ribbon following each clump.
+   const long=[0,2,5,7,9,11,12,15,17,18,21,23].includes(id),silver=[3,5,13,16,17,22,23].includes(id);
+   const root=joint('HairRoot.'+side,head,side*99,1756,-23),tip=joint('HairTip.'+side,root,side*109,1665,-44);
+   tresses.push({root,tip,side,pivot});
+   const factors=[.68,1.02,1.36,1.84].map(f=>dye(new T.Color('#'+hair).multiplyScalar(f).getHexString(),.07,silver?.39:.48));
+   const ribbonGeo=(n,l,x,r,y,z,width,bend,d,material)=>{
+     const o=surface(n,l,material,(u,t)=>{
+       const f=(u-.5)*2,sw=width*(.045+.955*S(t*PI)**.68);
+       const px=x+side*(r*S(t*2.51)+bend*t*t+sw*f);
+       const py=y-d*t+3*S(5.2*t)*f;
+       const pz=z+12*S(t*PI)-29*t*t+.44*sw*(1-f*f);
+       return [px,py,pz,root,tip,cl((t-.35)/.38)]
+     });o.name='HairRibbon'
+   };
+   const bangs=[6,20].includes(id);
+   for(let j=0;j<21;j++){
+     const f=j/20,theta=f*2.8;
+     const x=side*((long?89:82)+18*S(theta)),y=bangs?1732:1754+17*S(j*3.7),z=(long?78:65)-181*f;
+     const r=15+6*C(j*2.4),bend=8*S(j*1.53),d=(long?216:male?86:102)+(long?29:16)*S(j*.87)+f*25;
+     ribbonGeo(5,15,x,r,y,z,8+4*S(j),bend,d,factors[j%3]);
+     if(j%2===1)ribbonGeo(2,16,x+side*1.6,r,y,z+4.24,.69,bend,d*.997,factors[3])
+   }
+   // Stitched yoke and collar, recessed snap fasteners.
+   const seam=[[side*58,183,70],[side*91,156,49],[side*152,139,50],[side*205,113,63]];
+   cord(chest,trim,seam,2.2);
+   cord(chest,twill,seam.map(([x,y,z])=>[x,y-5,z+3]),.87);
+   cord(chest,black,[[side*4,205,81],[side*47,207,70],[side*79,206,40],[side*91,203,1]],2.95);
+   cord(chest,accent,[[side*7,208,81],[side*47,210,70],[side*79,209,40],[side*91,206,1]],1.22);
+   const fastener=ell(chest,metal,side*125,137,64,8,7,4);
+   ell(chest,black,side*125,137,68,3,3,2);
+   const thread=new T.CatmullRomCurve3(seam.map(([x,y,z])=>new T.Vector3(x,y+4,z+2)));
+   for(let j=0;j<13;j++){
+    let v=thread.getPointAt((j+.5)/13);
+    const st=box(chest,twill,v.x,v.y,v.z,6.8,1.4,1.38,.48);
+    st.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),thread.getTangentAt((j+.5)/13))
+   }
+ }
+ box(chest,black,0,177,89,12,53,7);
+ for(let j=0;j<10;j++)box(chest,metal,(j%2-.5)*4,153+5*j,94,7,2.5,2);
+ box(chest,gold,0,179,100,10,29,5).rotation.z=.16;
+ box(chest,black,0,175,103,5,11,2).rotation.z=.16;
  const inner=surface(56,8,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),(u,t)=>{
    const x=cl((u*2-1)*lipW/curve(section,(my-top)/(chin-top),0),-.999,.999);
    const v=sculpt(my,.5+Math.asin(x)/PI,false,false);
@@ -350,7 +409,14 @@ function buildCitizen11(id,atlas){
    const len=words.length,ph=Math.floor(t*5.05),syl=words[ph]||'。';
    const speak=still||/[，。？！、…：；\s]/.test(syl)?0:1;
    const voice=speak*(.19+.74*Math.pow(A(S(t*15.865)),1.4));
-   const phase=(t+.16*(id%4))%(3.49+.13*(id%5)),blink=gauss((phase-1.15)/.078);
+   const phase=(t+.16*(id%4))%(3.49+.13*(id%5)),blink=still?0:Math.min(1,gauss((phase-1.15)/.079)+(tone<0?.86*gauss((phase-1.39)/.074):0));
+   const pause=gauss(((t+.1*id)%4-2.1)/.43),tilt=.045*S(1.8*t+id)+.033*pause;
+   for(const {root,tip,side,pivot} of tresses){
+    root.rotation.set(.034*S(t*2.21+.71*side)+tilt,.068*tilt,.017*S(t*2+side));
+    tip.rotation.set(.065*S(t*2.21-.66+side*.47),.023*C(t*1.92),side*.05*C(t*1.61+side));
+    pivot.rotation.y=.085*S(t*.76)+.141*pause;pivot.rotation.x=.08*blink-.08*tone
+   }
+   for(const e of eyeGlints)e.position.z=16.6-5*blink;
    for(const o of face){
     const a=o.morphTargetInfluences;
     a[0]=blink;a[1]=tone*.63+.2*S(t*2.87);a[2]=(tone<0?-.6:.19+.55*S(.56*t+.73*beat))*(1-.5*voice);a[3]=voice;a[4]=voice*(.5+.45*C(ph*1.82))
@@ -360,13 +426,15 @@ function buildCitizen11(id,atlas){
    chest.rotation.set(.018*S(t*1.7),.083*S(.97*t+id),.02*C(t));
    spine.rotation.y=.106+.02*S(.8*t);
    neck.rotation.x=.034*C(1.7*t)+.064*emphasis;
-   head.position.y=70;head.rotation.set(-.028-.037*C(1.5*t)+.015*S(8*t)*speak-.065*tone,.079+.073*S(1.33*t+.6*id),.048*S(t+beat)-tone*.061);
+   head.position.y=72+1.75*S(t*1.5);head.rotation.set(.069*pause-.032*S(t*3.26)*speak+-.028-.037*C(1.5*t)+.015*S(8*t)*speak-.065*tone,.079+.073*S(1.33*t+.6*id),.048*S(t+beat)-tone*.061);
    for(const {s,shoulder,elbow,wrist,fingers} of arms){
     const gesture=(id+beat)%5,active=(id+beat)%2===(s>0?1:0);
-    const e=active?emphasis:gesture===3?.74*emphasis:0;
-    shoulder.rotation.set(-.14-e*(gesture===2?.88:.68),-.05*s,s*(.12+.14*e+.037*S(t+s)));
-    elbow.rotation.set(-.48-e*(gesture===2?1.11:1.63),-s*e*(gesture===4?.35:.68),-.02*s);
-    wrist.rotation.set(-.11+.23*e*C(3*t),s*e*1.83,s*.2*S(t*2.6));
+    const recoil=motionEase((t-.14)/.54)*gauss((t-1.56-.14*gesture)/.95);
+    const e=(active?emphasis:gesture===3?.74*emphasis:0)*(.9+.12*C(t*2.2+s))+.12*recoil;
+    const handoff=beat===5?recoil:0,guard=beat===6?recoil:0;
+    shoulder.rotation.set(-.14-handoff*.78-guard*.36-e*(gesture===2?.88:.68),-.05*s,s*(.12+.14*e+.037*S(t+s)));
+    elbow.rotation.set(-.48-.49*guard+.2*handoff-e*(gesture===2?1.11:1.63),-s*e*(gesture===4?.35:.68),-.02*s);
+    wrist.rotation.set(-.11+.23*e*C(3*t),s*(e*1.83+handoff*.71),s*(.2*S(t*2.6)+guard*.48));
     fingers.forEach(([base,tip],i)=>{
      const bend=(gesture===2&&i===3?.04:1-e*.74)*(.37+.04*i);
      base.rotation.z=-s*bend;tip.rotation.z=-s*bend*.96;

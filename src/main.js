@@ -4,6 +4,7 @@ function cmd(name,arg){
  if(!ready||busy||mode==='gesture')return;
  music.sound();
  if(['well','gallery','height9'].includes(name)){begin9(name==='well'?0:name==='gallery'?1:2);return}
+ if(name==='walk13'&&!mode){visit13();return}
  if(name==='zero12'&&!mode){hub12();return}
  if(name==='trial12'){closeUI();dossier12();return}
  if(name==='patrol'&&!mode){hub11();return}
@@ -112,6 +113,7 @@ document.addEventListener('keydown',e=>{
  music.sound();
  if(mode==='tide'){e.preventDefault();tideKey(k);return}
  if(!mode&&(k==='y'||k==='p')){cmd(k==='p'?'gallery':onLine()?'height9':'well');return}
+ if(!mode&&k==='k'){cmd('walk13');return}
  if(!mode&&k==='n'){cmd('zero12');return}
  if(!mode&&k==='g'){cmd('patrol');return}
  if(!mode&&k==='l'&&!onLine()){openDeck(1);return}

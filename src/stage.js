@@ -150,7 +150,7 @@ function railItems(t){
    ctx.restore()
   }
   if(p.t==='part'){
-   const ghost=p.past?mix(.12,1,a.blend):1,fade=a.action?.p.id===p.id&&a.action.t>.69?0:1;
+   const ghost=p.past&&!bond13(2)?mix(.12,1,a.blend):1,fade=a.action?.p.id===p.id&&a.action.t>.69?0:1;
    const size=H*.104,cy=y-H*.04+Math.sin(t*2.4+i)*3;
    ctx.save();
    glow(x,y,size*.63,size*.15,'#030c0f',.72*fade);
@@ -236,7 +236,7 @@ function paintLine(dt){
  const h=Math.max(H*1.075,W/3)*Math.max(1,f.zoom),w=3*h;
  const l=(W-w)*clamp(-f.left/(f.w-W),0,1);
  plate12(plate,l,Math.min(0,(H-h)*.62+H*f.rise*.29),w,h,b.at+7);
- layers(t,b.at+7,a.pan-.5);oldLayer(t,a.blend);sceneFloor(t);
+ layers(t,b.at+7,a.pan-.5);oldLayer(t,a.blend);sceneFloor(t);scenery13(t,b.at+7);
  drawKeeper(t);railItems(t);railPlayer(t);frontTrack(t);
  const q=a.clock-a.scan;if(q<1.45)ellipse(railX(a.x),railY(a.x),W*q*.75,H*q*.48,'#b6ffef',1.6);
  $('lineCursor').style.left=a.x*100+'%';

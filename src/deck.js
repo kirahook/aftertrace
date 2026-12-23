@@ -89,7 +89,7 @@ const deckIntro={prepare(cb,site,continuing){
 }};
 function openDeck(index=0,intro=null,site=region().name,continuing=true){
  let sel=index,locked=false;
- const progress=tapeProgress(),[n,m]=count8(progress.flat().concat([['高架巡航',total11(),84],['零号保管室',score12(0)+score12(1)+score12(2),15]])),low=gentleMotion()||!state.fx;
+ const progress=tapeProgress(),[n,m]=count8(progress.flat().concat([['高架巡航',total11(),84],['零号保管室',score12(0)+score12(1)+score12(2),15],['共命档案',signed13()+links13().claims.filter(Boolean).length+links13().fuses.reduce((n,b)=>n+count12(b),0)+shift13().filter(x=>x>=0).length,52]])),low=gentleMotion()||!state.fx;
  const body='<img aria-hidden="true" id="deckBackdrop" alt=""><div class="dShade"></div><canvas id="spins"></canvas>'+
  '<div class="dTitle"><div>'+stamp8(0)+'余迹 <b>AFTERTRACE</b></div><small>市政录音局　/　档案播放器　2118</small></div>'+
  '<div class="dMeter"><small>总进度　 /　 '+n+' · '+m+'</small><b>'+Math.floor(n/m*100)+'<i>%</i></b><div><i style="width:'+(100*n/m)+'%"></i></div></div>'+
