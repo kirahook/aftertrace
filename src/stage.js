@@ -7,7 +7,7 @@ function railCamera(dt){
  f.rise=a.flight&&!a.flight.jump?a.air*(.26+1.72*stop().step):0;
  const follow=mode==='teacher'?.32:a.x;
  a.pan=mix(a.pan,follow,1-Math.exp(-dt*6.85));
- const goal=mode==='teacher'?1.32:a.flight&&!a.flight.jump?.92:[1,1.16,.905][a.view];
+ const goal=mode==='teacher'?1.18:a.flight&&!a.flight.jump?.97:[1,1.12,.94][a.view];
  f.zoom=mix(f.zoom,goal,1-Math.exp(-dt*5.2));
  f.w=Math.max(H*5.7,W*2.85)*f.zoom;
  f.left=clamp(W*.454-a.pan*f.w,W-f.w,0);

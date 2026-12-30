@@ -87,12 +87,12 @@ function show(content,kind,classes=''){
  if(mode==='radio')music.silence();
  hideToast();dropInput();mode=kind;
  $('stage').classList.add('inUI');const e=$('overlay');e.hidden=false;e.className=classes;e.innerHTML=content;
- e.scrollTop=0;present10(kind,e);
+ e.scrollTop=0;present10(kind,e);arrival15(e,kind);
 }
 function closeUI(){
  if(mode==='radio')music.silence();
  if(mode==='film'){stopFilm();return}
- $('stage').classList.remove('inUI');$('overlay').hidden=true;$('overlay').replaceChildren();mode='';modeData=null;dropInput();
+ depart15($('overlay'));$('stage').classList.remove('inUI');$('overlay').hidden=true;$('overlay').replaceChildren();mode='';modeData=null;dropInput();
 }
 function showItem(i){presentParcel(i,false)}
 function talk(){

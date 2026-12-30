@@ -75,6 +75,7 @@ function notebook13(id){
   return '<section><header><i>0'+(n+1)+'</i><b>'+q[2]+'</b><small>'+(p.code===0?'已生效　'+q[10]:p.code<0?'问询　'+q[0].filter(x=>log.votes[x]>=0).length+' / 2':'已结案')+'</small></header><div>'+q[0].map((x,j)=>btn8('visit','<strong>'+q[3+j]+'</strong>　'+fullName13(x)+'<small>'+(log.votes[x]>=0?q[7+j][log.votes[x]]:log.visits.includes(x)?'返回现场 ↗':'尚未到访')+'</small>',x,log.visits.includes(x)?'':'inactive13')).join('')+'</div><p>'+memo+'</p><div class="benefit13">'+(p.code===0?'✦　':'◇　')+(p.code>0?alternative13(p.code):q[11])+'</div></section>'
  }).join('');
  const click=(a,j)=>{
+   if(a==='signal')return signal14(Math.max(0,member13(id)),()=>notebook13(id));
    if(a==='resume')return openWalk13(id);
    if(a==='leave')return leave13();
    if(a==='visit'){
@@ -82,7 +83,7 @@ function notebook13(id){
     $('tip13').textContent='先抵达「'+fullName13(j)+'」，在当地按 K 进入'+names13[j]+'。'
    }
  };
- panel8('notebook13','<section class="book13"><header><div><small>FIELD NOTES　 /　 '+(signed13()+shift13().filter(x=>x>=0).length)+' OF 16</small><h1>共命档案</h1></div>'+btn8('leave','返回原路')+btn8('resume','继续现场　Esc',0,'cream12')+'</header><p id="tip13">点击到访过的地点重返现场。两端都选择第一项可恢复联动设施。改签会重算人物去向和能力。</p><main>'+rows+crewBook13()+'</main></section>',click,k=>{if(k==='escape'||k==='r')openWalk13(id)})
+ panel8('notebook13','<section class="book13"><header><div><small>FIELD NOTES　 /　 '+(signed13()+shift13().filter(x=>x>=0).length)+' OF 16</small><h1>共命档案</h1></div>'+btn8('leave','返回原路')+btn8('resume','继续现场　Esc',0,'cream12')+'</header><p id="tip13">点击到访过的地点重返现场。两端都选择第一项可恢复联动设施。改签会重算人物去向和能力。</p><main><section><header><i>FM</i><b>温栀 · 夜班回线</b><small>'+signalCount14()+' / 4</small></header><p>把错位的报文拼回原样，取回各站的开闸口令。</p><div>'+btn8('signal','接入短波台　↗')+'</div></section>'+rows+crewBook13()+'</main></section>',click,k=>{if(k==='escape'||k==='r')openWalk13(id)})
 }
 function leave13(){
  quit8();clear13();if(onLine()){track.goal=null;track.v=0;lineHUD()}else refresh();
@@ -95,17 +96,19 @@ function witness13(id,guest=false,beat=0){
  const after=a.code<0?'我会留在这里。把这份回执交给'+mate+'，别让衡替我们做第二次决定。':q[9][a.code];
  const choice=beat===1&&!guest;
  const words=guest?after:beat===0?q[k+5]:beat===1?reaction+(v<0?'现在，替我接通哪一条线？':'你之前选了「'+answer[v]+'」。新的交接会覆盖原来的决定。'):after;
+ const main=guided15(id)&&!guest;
  const actions=choice?btn8('sign',answer[0],0)+btn8('sign',answer[1],1)+btn8('exit','保留原状'):btn8('continue',guest||beat===2?'回到现场':'听完这段录音',0,'primary')+(beat===0&&!guest?btn8('exit','暂别'):'');
- const hint=beat===2&&a.code===0?q[10]+'　·　'+q[11]:beat===2&&a.code>0?alternative13(a.code):choice?'恢复联动需要「'+q[7][0]+'」和「'+q[8][0]+'」。':reaction;
+ const hint=main&&choice?'这份决定会传给下一位证人。':beat===2&&a.code===0?q[10]+'　·　'+q[11]:beat===2&&a.code>0?alternative13(a.code):choice?'恢复联动需要「'+q[7][0]+'」和「'+q[8][0]+'」。':reaction;
  const body=scene10({sheet:['cistern','voices','line','residue'][Math.floor(person/6)],id:person%6,art:art13(id),who:name,detail:names13[id],words,actions,cls:a.code===3?'silent13':'',tag:q[2],shot:beat===2?v===0?5:6:beat,hint});
  const click=(cmd,n)=>{
    if(cmd==='exit'||beat===2||guest)return openWalk13(id);
    if(choice){
-    log.votes[id]=n;save();music.cue('find');trace12('cloud')
+    log.votes[id]=n;save();music.cue('find');trace12('cloud');if(main)return commit15(id,n)
    }
    witness13(id,false,beat+1)
  };
- panel8('talk9',body,click,k=>{if(k==='escape')openWalk13(id)});play10(archive8)
+ const dialogScope=panel8('talk9',body,click,k=>{if(k==='escape')return openWalk13(id);if(choice&&['1','2'].includes(k))click('sign',+k-1);if(!choice&&(k==='enter'||k==='e'))click('continue')});
+ if(!shoot15(dialogScope,id,person,beat,words))play10(archive8)
 }
 const clue13=[
  ['半张车票','检票钳只在红边打孔，背面画着两条短杠。','双短'],
@@ -133,7 +136,7 @@ function manual13(id){
    ['换气机','救护车只留一只气瓶。调节每分钟换气量，接通双人管路。',a.k?19:8,12,[3,-2]]
  ][profile];
  let value=start;
- const body='<div class="ledgerTop12">'+names13[id]+'　 /　 '+clue13[id][0]+'</div><h2>'+title+'</h2><p>'+text+'</p><div class="tuner13"><small>当前读数</small><strong id="value13">'+value+'</strong><small>目标　'+target+'</small></div><div class="clues12">'+steps.map((n,i)=>btn8('step',(n>0?'+':'')+n,i)).join('')+btn8('reset','复位')+'</div><footer>'+btn8('back','返回')+(support13(2)&&log.relay===-1?btn8('boost','使用应急电源'):'')+btn8('apply','接通',0,'cream12')+'</footer><p id="echo12"></p>';
+ const body='<div class="ledgerTop12">'+names13[id]+'　 /　 '+clue13[id][0]+'</div><h2>'+title+'</h2><p>'+text+'</p><div class="tuner13"><small>当前读数</small><strong id="value13">'+value+'</strong><small>目标　'+target+'</small></div><div class="clues12">'+steps.map((n,i)=>btn8('step',(n>0?'+':'')+n,i)).join('')+btn8('reset','复位')+'</div><footer>'+btn8('back','返回')+(!guided15(id)&&support13(2)&&log.relay===-1?btn8('boost','使用应急电源'):'')+btn8('apply','接通',0,'cream12')+'</footer><p id="echo12"></p>';
  const click=(cmd,j)=>{
   if(cmd==='back')return openWalk13(id);
   if(cmd==='step'||cmd==='reset'){
@@ -141,7 +144,7 @@ function manual13(id){
    $('value13').textContent=value;$('value13').classList.toggle('matched13',value===target);
    $('echo12').textContent=value===target?'读数吻合，可以接通。':'';return
   }
-  if(cmd==='boost'&&support13(2)&&log.relay===-1)log.relay=id;
+  if(cmd==='boost'&&!guided15(id)&&support13(2)&&log.relay===-1)log.relay=id;
   else if(value!==target){$('echo12').textContent='偏差 '+Math.abs(value-target)+'，需要继续调整。';music.cue('error');return}
   log.fuses[id]=3;save();music.cue('portal');openWalk13(id);trace12('fold')
  };
@@ -150,9 +153,16 @@ function manual13(id){
 function device13(id,index){
  const log=links13(),clue=clue13[id],a=effect13(id),unlocked=log.fuses[id]===3;
  const back=()=>openWalk13(id);
+ if(guided15(id)){
+  if(index===0)return inspect15(id,back);
+  if(index===1&&!unlocked&&ledger15().seals.at(-1)===0)return card15('署名存证　/　电力旁路',names13[id],'前一组证人允许你核验他们的工号。系统已接通备用线路。','也可以继续操作本地设备，不调用署名。',['使用旁路','手动校准'],n=>{
+   if(n)return manual13(id);
+   log.fuses[id]=3;save();music.cue('portal');back()
+  },back);
+ }
  const k=member13(id),out=k<0?-1:rescueResult13(k);
- if(index===1&&!unlocked&&out===0){log.fuses[id]=3;save();music.cue('portal');return back()}
- if(index===1&&!unlocked&&(support13(1)||out===1)&&!log.fuses[id]){log.fuses[id]=1;save()}
+ if(index===1&&!unlocked&&!guided15(id)&&(out===0||hasSignal14(k))){log.fuses[id]=3;save();music.cue('portal');return back()}
+ if(index===1&&!unlocked&&!guided15(id)&&(support13(1)||out===1)&&!log.fuses[id]){log.fuses[id]=1;save()}
  if(index===1&&log.fuses[id]===1&&a.pair!==0)return manual13(id);
  const proof=index===0,cache=index===2;
  const note=cache?(log.claims[id]?'电芯已经交给苔藓。':'苔藓从箱底分离出一枚旧电芯。带回原路可恢复所有能量。'):proof?clue[1]:unlocked?'闸门已经升起。向深处找'+a.row[3+a.k]+'。':log.fuses[id]?'参考「'+clue[0]+'」的痕迹，向苔藓发送相同的节拍。':'信号无源。先检查入口附近的「'+clue[0]+'」。';
@@ -169,16 +179,18 @@ function device13(id,index){
    if(cmd==='record')log.fuses[id]|=1;
    save();back();if(cmd!=='back')trace12(cmd==='tap'?'fold':'cloud')
  };
- panel8('zero12',frame12(body,art13(id)),click,k=>{if(k==='escape')back();if(k==='e'||k==='enter')archive8.querySelector('.cream12')?.click();if(['1','2','3'].includes(k))archive8.querySelectorAll('[data-a=tap]')[+k-1]?.click()})
+ panel8('zero12',frame12(body,art13(id)),click,k=>{if(k==='escape')back();if(k==='e'||k==='enter')archive8.querySelector('.cream12')?.click();if(['1','2','3'].includes(k))archive8.querySelectorAll('[data-a=tap]')[+k-1]?.click();if(['1','2','3'].includes(k))archive8.querySelectorAll('[data-a=tap]')[+k-1]?.click()})
 }
 
 // Exploration runs in the archive input scope. It never forwards movement to the city while a witness is speaking.
-function openWalk13(id){
- const log=links13(),a=effect13(id),q=a.row,places=points13(id),prev=log.pos[id]||[0,7],unlock=log.fuses[id]===3;
+function openWalk13(id,establish=false){
+ const story=guided15(id);
+ const log=links13(),a=effect13(id),q=a.row,places=points13(id),prev=story&&!found15(id)&&log.pos[id]?.[1]<-11?[0,7]:log.pos[id]||[0,7],unlock=log.fuses[id]===3&&(!story||found15(id));
  if(!log.visits.includes(id)){log.visits.push(id);save()}
  const p={x:prev[0],z:prev[1],camX:prev[0],camZ:prev[1],angle:0,look:0,unlocked:unlock,yaw:0,blend:0,dt:.016};
  const activeGuest=a.second,member=member13(id),duty=member<0?-1:rescueResult13(member);
- if(duty===2)charge(100);
+ const rescueLight=member>=0&&route14()===1;
+ if(duty===2||rescueLight)charge(100);
  const silent=a.code===3;
  const names=[clue13[id][0],'升闸器','电芯箱',q[3+a.k]+(silent?' · 留声':'')];if(activeGuest)names.push(q[3]);
  const dutyIndex=member<0?-1:names.length;
@@ -186,42 +198,52 @@ function openWalk13(id){
    const spot=crewSpot13(id);places[dutyIndex]=spot;names.push(rescue13[member].name+' · 夜班')
  }
  const flagged=j=>j===dutyIndex?shift13()[member]>=0:[log.fuses[id]>0,unlock,log.claims[id],a.v>=0,true][j];
- const next=[0,1,3,2,...(member<0?[]:[dutyIndex])].find(j=>!flagged(j));
+ const next=story?(!found15(id)?0:!unlock?1:3):[...(hasSignal14(member)&&!unlock?[1]:[0,1]),3,2,...(member<0?[]:[dutyIndex])].find(j=>!flagged(j));
  const tag=(j,f)=>btn8('way','<i>'+(flagged(j)?'✓':j===dutyIndex?'F':j+1)+'</i><span>'+names[j]+'</span>',j,(f?'float12':'index12')+(j===next?' current12':flagged(j)?' picked12':''));
- const text=duty>=0&&!unlock?crewBenefit13(duty):member>=0&&!flagged(dutyIndex)&&!unlock?'F　接通'+rescue13[member].name+'的夜班频道　·　1　调查入口':next===dutyIndex?'沿夜班信号找到'+rescue13[member].name+'。':[0,1].includes(next)?'调查入口记录，校准继电器。':next===3?'闸门已开。找到'+q[3+a.k]+'，决定交接方式。':a.code<0?'去'+fullName13(a.other)+'找到'+q[4-a.k]+'。':a.code===0?'已联动　'+q[10]+'　·　'+q[11]:'结案　'+q[2]+'　/　可重新交接';
+ const text=story?(next===0?'调查「'+names[0]+'」　·　Q 自动引路':next===1?'前往升闸器　·　'+clue13[id][1]:'闸门已开　·　听取'+names[3]+'的证言'):hasSignal14(member)&&!unlock?'温栀已送回口令。前往升闸器，直接开闸。':duty>=0&&!unlock?crewBenefit13(duty):member>=0&&!flagged(dutyIndex)&&!unlock?'F　接通'+rescue13[member].name+'的夜班频道　·　1　调查入口':next===dutyIndex?'沿夜班信号找到'+rescue13[member].name+'。':[0,1].includes(next)?'调查入口记录，校准继电器。':next===3?'闸门已开。找到'+q[3+a.k]+'，决定交接方式。':a.code<0?'去'+fullName13(a.other)+'找到'+q[4-a.k]+'。':a.code===0?'已联动　'+q[10]+'　·　'+q[11]:'结案　'+q[2]+'　/　可重新交接';
  const html='<div id="well12" style="--still:url('+source9(art13(id))+')"></div><div class="screen12"></div>'+
- '<header class="mapTitle12"><div>SECTOR　'+pad(id+1)+'　/　'+fullName13(id)+'</div><h1>'+names13[id]+'</h1><small>'+text+'</small></header>'+
- '<aside class="compass12">'+btn8('quit','返回原路　Esc')+btn8('book','共命档案　R',0,'cream12')+'</aside>'+
+ '<header class="mapTitle12"><div>'+(story?'主线　'+pad(ledger15().step+1)+' / 12':'SECTOR　'+pad(id+1))+'　/　'+fullName13(id)+'</div><h1>'+names13[id]+'</h1><small>'+(rescueLight?'救援灯 · 已补能　':'')+text+'</small></header>'+
+ '<aside class="compass12">'+btn8('quit',story?'磁带台　Esc':'返回原路　Esc')+btn8('book',story?'调查簿　R':'共命档案　R',0,'cream12')+'</aside>'+
  '<div class="marks12">'+names.map((_,j)=>tag(j,true)).join('')+'</div>'+
  '<div class="legend12"><div id="signal12"></div><strong>'+q[2]+'</strong>'+names.map((_,j)=>tag(j,false)).join('')+'</div>'+
  '<div class="right12">'+btn8('scan','引路　Q')+btn8('zoom','视距　V')+btn8('use','调查　E',0,'cream12')+'</div><div id="hint12" role="status"></div>';
  let active=true,mesh=null,screen=null,angle=0,zoom=false,goal=null,nearest=-1,cool=0,gait=0,phase=0,dragging,last=-100,scan=0;
  const occupants=[];
- let operator=null;
+ let operator=null,runBlend=0,lean15=0,stop15=0,contact15=null;
  const help=(s,d=3)=>{$('hint12').textContent=s;cool=d};
  const stop=j=>{
+   if(mesh&&!gentleMotion()&&state.fx&&!contact15){
+     contact15={j,at:performance.now()};goal=null;
+     const [x,z]=places[j],a=Math.atan2(p.x-x,p.z-z)-p.yaw;
+     p.yaw+=Math.atan2(Math.sin(a),Math.cos(a))*.54;
+     music.cue('tap');return
+   }
+   contact15=null;
+   if(story&&j>0&&j!==dutyIndex&&!found15(id))return help('先调查「'+names[0]+'」。按 Q 引路。');
    if(j===dutyIndex)return meetCrew13(member);
    if(j===3||j===4)witness13(id,j===4);
    else device13(id,j)
  };
  const guide=j=>{
-   if(j>=names.length||!active)return;
-   if(j===3&&!unlock&&duty===3)return witness13(id);
+   if(j>=names.length||!active||contact15)return;
+   if(story&&j>0&&j!==dutyIndex&&!found15(id))return help('先调查「'+names[0]+'」。按 Q 引路。');
+   if(j===3&&!unlock&&!story&&duty===3)return witness13(id);
    if(j>=2&&!unlock&&j!==dutyIndex){help('先校准升闸器，开放下段廊道。');return}
    const [x,z]=places[j];if(Math.hypot(x-p.x,z-p.z)<1.68)return stop(j);
    goal=[x,z,j];angle=0;help('前往　'+names[j]+'　·　移动可中止',1.3)
  };
  const click=(act,n)=>{
+   if(contact15&&act!=='quit'&&act!=='book')return;
    if(act==='way')return guide(n);
    if(act==='zoom')zoom=!zoom;
-   if(act==='book')return notebook13(id);
-   if(act==='quit')return leave13();
+   if(act==='book')return story?dossier15(id):notebook13(id);
+   if(act==='quit')return story?exit15():leave13();
    if(act==='scan'){scan=1;music.cue('scan');if(next==null)return notebook13(id);return guide(next)}
-   if(act==='use')return nearest>=0?stop(nearest):next!=null?guide(next):notebook13(id)
+   if(act==='use')return story?guide(next):nearest>=0?stop(nearest):next!=null?guide(next):notebook13(id)
  };
  const scope=panel8('field12 walking13',html,click,k=>{
-   if(k==='escape')return goal?(goal=null,help('已停止引路')):leave13();
-   if(k==='r')notebook13(id);
+   if(k==='escape')return goal?(goal=null,help('已停止引路')):click('quit');
+   if(k==='r')return click('book');
    if(k==='q')click('scan');if(k==='v')click('zoom');
    if(k==='e'||k==='enter')click('use');
    if(k==='f'&&member>=0)return guide(dutyIndex);
@@ -244,8 +266,8 @@ function openWalk13(id){
  const invalid=()=>!active||!host.isConnected;
  const setup=()=>{
    if(invalid())return;
-   if(rig&&img[art13(id)]){
-     mesh=buildDistrict13(id,true);
+   if(rig){
+     mesh=buildDistrict13(id,true);p.intro=establish&&state.fx&&!gentleMotion()?1:0;
      mesh.scene.add(rig.root,rig.drone);rig.root.visible=rig.drone.visible=true;
      host.append(rig.canvas);
      if(member>=0)actor13(member).then(o=>{
@@ -278,13 +300,15 @@ function openWalk13(id){
      if(ray.ray.intersectPlane(flat,vec))goal=limit(vec.x,vec.z)
    });
    let w=0,h=0,previous=performance.now();
-   if(!log.pos[id]){trace12('fold');help('点击目标引路　·　拖动画面转向　·　WASD 移动',3.9)}
+   if(establish)help(chapters15[ledger15().step>>1][0]+'　/　按 Q 引路，拖动转向',3.2);
+   else if(!log.pos[id]){trace12('fold');help('点击目标引路　·　拖动画面转向　·　WASD 移动',3.9)}
    scope.animate((t,dt)=>{
      if(t-last<.016)return;dt=last<0?.016:Math.min(.105,t-last);last=t;
      if(cool>0){cool-=dt;if(cool<=0)$('hint12').textContent=''}
      const axis=(k,n)=>+(keys.has(k)||keys.has(n));
      if(keys.has('z')||keys.has('x'))angle=clamp(angle+(keys.has('x')?1:-1)*dt,-.72,.72);
      let u=axis('d','arrowright')-axis('a','arrowleft'),v=axis('s','arrowdown')-axis('w','arrowup'),len=Math.hypot(u,v);
+     if(contact15){goal=null;len=0;if(performance.now()-contact15.at>=420){stop(contact15.j);return}}
      if(len){goal=null;[u,v]=[u*Math.cos(p.angle)-v*Math.sin(p.angle),v*Math.cos(p.angle)+u*Math.sin(p.angle)]}
      if(goal){
        u=goal[0]-p.x;v=goal[1]-p.z;len=Math.hypot(u,v);
@@ -292,7 +316,10 @@ function openWalk13(id){
         const j=goal[2];goal=null;len=0;if(j!=null){stop(j);return}
        }
      }
-     const speed=goal||keys.has('shift')?5.24:3.12;
+     const sprint=!!(goal||keys.has('shift'));
+     runBlend+=(+(sprint&&!!len)-runBlend)*(1-Math.exp(-dt*8));
+     const speed=2.48+1.95*runBlend;
+     let travel=0,turnRate=0;
      if(len){
        const step=goal?Math.min(len,speed*dt):speed*dt;
        let [x,z]=limit(p.x+u*step/len,p.z+v*step/len);
@@ -304,38 +331,49 @@ function openWalk13(id){
            x=ox+radius*Math.cos(theta);z=oz+radius*Math.sin(theta)
          }
        }
-       [p.x,p.z]=limit(x,z);const d=Math.atan2(-u,-v)-p.yaw;p.yaw+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*13));
-       const before=phase;phase+=step*(speed>4?2.85:3.64);
+       const ox=p.x,oz=p.z;
+       [p.x,p.z]=limit(x,z);travel=Math.hypot(p.x-ox,p.z-oz);
+       const d=Math.atan2(-u,-v)-p.yaw;p.yaw+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*13));
+       turnRate=clamp(Math.atan2(Math.sin(d),Math.cos(d)),-1,1);
+       const before=phase;phase+=travel*(4.25-1.12*runBlend);
        if(Math.floor(phase/Math.PI)!==Math.floor(before/Math.PI))music.step(Math.sign(Math.sin(phase)),id===1||id===5);
        if(performance.now()-previous>1100){previous=performance.now();persist()}
      }
-     gait+=(+!!len-gait)*(1-Math.exp(-dt*14));scan=Math.max(0,scan-dt);
+     lean15+=(turnRate-lean15)*(1-Math.exp(-dt*7));
+     stop15=Math.max(stop15-dt*3,!len?gait:0);
+     gait+=(Math.min(1,travel/Math.max(.001,dt*speed))-gait)*(1-Math.exp(-dt*11));scan=Math.max(0,scan-dt);
      const blend=1-Math.exp(-dt*8.3);p.dt=dt;p.blend=blend;p.look+=(+zoom-p.look)*blend;p.angle+=(angle-p.angle)*blend;
      p.camX+=(p.x-p.camX)*blend;p.camZ+=(p.z-p.camZ)*blend;
      if(mesh){
+       p.intro=Math.max(0,p.intro-dt*(len?2.2:.43));
        if(w!==innerWidth||h!==innerHeight){
         w=innerWidth;h=innerHeight;const ratio=Math.min(1.36,devicePixelRatio,1570/w,1000/h);rig.renderer.setSize(Math.floor(w*ratio),Math.floor(h*ratio),false)
        }
-       rig.move(t,phase,gait,p.yaw,scan,0,{run:+(speed>4)});rig.root.position.set(p.x,0,p.z);
+       p.destination=goal||places[next];
+       const reach15=contact15?motionEase((performance.now()-contact15.at)/360):0;
+       rig.move(t,phase,gait,p.yaw,scan,0,{run:runBlend,lean:lean15*.83,twist:lean15*.53,land:Math.max(0,stop15)*.16,reach:reach15*.85,read:reach15*.28});rig.root.position.set(p.x,0,p.z);
        rig.drone.position.set(p.x+.69,1.61+.074*Math.sin(t*2.6)+scan*.29,p.z+.19);
        rig.drone.rotation.set(.057,Math.sin(t)*.54,.13*Math.cos(t*1.23));
        for(const {o,x,z} of occupants){
         o.group.visible=!silent&&unlock&&p.z<z+16&&p.z>z-5;
-        if(o.group.visible){o.group.rotation.y=clamp(Math.atan2(p.x-x,Math.max(.05,p.z-z)),-1.05,1.05);o.perform(t,0,'',gentleMotion())}
+        if(o.group.visible){const angle=clamp(Math.atan2(p.x-x,Math.max(.2,p.z-z)),-1.08,1.08);
+        o.group.rotation.y+=(angle-o.group.rotation.y)*blend;
+        o.perform(t,0,'',gentleMotion()||!state.fx,Math.max(0,1-Math.hypot(p.x-x,p.z-z)/4))}
        }
        if(operator){
         const [x,z]=places[dutyIndex];operator.group.visible=p.z>z-6;
         if(operator.group.visible){
          const aim=Math.atan2(p.x-x,Math.max(1.3,p.z-z));
          operator.group.rotation.y+=(clamp(aim,-1.16,1.16)-operator.group.rotation.y)*blend;
-         operator.animate(t,0,gentleMotion())
+         const near=Math.hypot(p.x-x,p.z-z)<2.6;
+         operator.animate(t,0,gentleMotion()||!state.fx,near?(hasSignal14(member)?'pass':'receive'):'',scan)
         }
        }
        mesh.render(rig.renderer,t,p)
      }else Object.assign(host.firstChild.style,{left:(.5+p.x/16)*100+'%',top:(.78+(p.z-6)/55)*100+'%'});
      let best=1.66;nearest=-1;const occupied=[];
      pins.forEach((el,j)=>{
-       const [x,z]=places[j],d=Math.hypot(p.x-x,p.z-z);if(d<best){nearest=j;best=d}
+       const [x,z]=places[j],d=Math.hypot(p.x-x,p.z-z);if(d<best&&(unlock||j<2||j===dutyIndex)){nearest=j;best=d}
        let u=(.5+x/16)*innerWidth,v=(.78+(z-6)/55)*innerHeight-30;
        if(mesh){vec.set(x,j===dutyIndex?2.09:[1.41,2.6,2.48,2.06,2.06][j],z).project(mesh.camera);u=(1+vec.x)*w/2;v=(1-vec.y)*h/2}
        el.hidden=!!(mesh&&(vec.z>1||vec.z< -1))||j>=2&&!unlock&&j!==dutyIndex||u<10||u>innerWidth-10||v<112||v>innerHeight-97;
@@ -344,13 +382,13 @@ function openWalk13(id){
        for(let n=0;n<4&&occupied.some(([l,t])=>Math.abs(l-left)<130&&Math.abs(t-y)<39);n++)y-=40;
        occupied.push([left,y]);el.style.left=left+'px';el.style.top=y+'px';el.style.setProperty('--stem',v-y+12+'px');el.classList.toggle('close12',best===d||goal?.[2]===j)
      });
-     const caption=(nearest>=0?names[nearest]:next==null?'档案':'引路')+'　E';if(use.textContent!==caption)use.textContent=caption;
+     const caption=(story?names[next]:nearest>=0?names[nearest]:next==null?'档案':'引路')+'　E';if(use.textContent!==caption)use.textContent=caption;
      const readout='纵深　'+(8-p.z).toFixed(1)+' m　 /　 '+(unlock?'已通行':'未校准');
      if($('signal12').textContent!==readout)$('signal12').textContent=readout
    })
  };
  const wait=[art13(id),...(rig?cast.map(n=>headFiles11[Math.floor(n/6)]):['unit'])].filter(k=>!img[k]);
- if(wait.length){help('正在接收现场影像…');Promise.allSettled(wait.map(k=>loadImage(k))).then(()=>{if(!invalid()){$('hint12').textContent='';setup()}})}else setup()
+ if(wait.length){help('正在接收现场影像…',60000);host.classList.add('loading15');Promise.allSettled(wait.map(k=>loadImage(k))).then(()=>{if(!invalid()){$('hint12').textContent='';host.classList.remove('loading15');setup()}})}else setup()
 }
 function report13(){
  const events=aftermath13();if(!events.length)return '';

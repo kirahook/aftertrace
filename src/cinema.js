@@ -43,7 +43,7 @@ function scene10({art,focus='50% 50%',sheet,id=0,who,detail,words,actions,page='
  '<div class="answers10">'+actions+'</div></section>'
 }
 // The same skinned mesh performs the close-up. Keep the baked view until the first live frame lands.
-function play10(host){
+function play10(host,inScene=false){
  const shot=host.querySelector('.stage10');if(!shot)return;
  const fit=()=>{
    const subtitle=shot.querySelector('.speechText10'),choices=shot.querySelector('.answers10');
@@ -55,6 +55,7 @@ function play10(host){
  const detach=new MutationObserver(()=>{if(!shot.isConnected||host.hidden){observer.disconnect();detach.disconnect()}});
  detach.observe(host,{childList:true,attributes:true,attributeFilter:['hidden']});
  if(host.id==='transcript')detach.observe($('scope'),{childList:true});fit();
+ if(inScene)return;
  film11(shot,+shot.dataset.beat,shot.querySelector('.speechText10 p').textContent);
  const cv=shot.querySelector('.rin10 canvas'),c=cv.getContext('2d'),lead=+cv.dataset.lead,pose=+cv.dataset.perform;
  const low=gentleMotion()||!state.fx,origin=performance.now();let last=-100;

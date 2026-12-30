@@ -62,7 +62,7 @@ function buildCitizen11(id,atlas){
    }
    return surf
  };
- const black=dye('1b2029'),fabric=dye(coat,id===8?.18:.03,id===8?.47:.72),accent=dye(band),trim=dye('836143',.27,.48),gold=dye('dfb369',.45,.37),metal=dye('afbfca',.48,.3),hands=dye(tech?'292635':skin),flesh=dye(skin),locks=dye(hair,.08,.63);
+ const black=dye('1b2029'),fabric=dye(coat,id===8?.18:.03,id===8?.47:.72),accent=dye(band),trim=dye('836143',.27,.48),gold=dye('dfb369',.45,.37),metal=dye('afbfca',.48,.3),hands=dye(tech?'292635':skin),flesh=dye(new T.Color("#"+skin).multiplyScalar(.48).getHexString()),locks=dye(hair,.08,.63);
  function add(j,g,m,x,y,z){
    const o=new T.Mesh(g,m);o.position.set(x,y,z);j.add(o);rigid.push(o);return o
  }
@@ -272,7 +272,17 @@ function buildCitizen11(id,atlas){
  [4,6,5,4,3,4,3,4,6,3,4,3,4,5,4,4,5,4]
  ].map((row,i)=>[row[id<18?id:[7,1,6,0,5,11][id-18]], [1,73,113,133,138,137,125,113,99,80,52,1][i],[0,0,0,1,4,4,6,7,11,31,58,92][i]]);
  const tex=new T.Texture(atlas);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;
- const pigment=new T.MeshStandardMaterial({map:tex,roughness:.69,side:T.DoubleSide});
+ // The portrait atlas already contains soft occlusion. Do not light those shadows twice.
+ const pigment=new T.MeshStandardMaterial({map:tex,roughness:.91,side:T.DoubleSide});
+ pigment.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,diffuseColor.rgb*vec3(.94,.89,.86),.64);\n#include <opaque_fragment>')
+ };
+ // Smooth the jaw all the way into the neck. Keep UV registration independent of skull width.
+ const profile=[1,70,112,132,138,139,138,134,128,119,101,73];
+ const offset=[0,0,0,1,2,3,4,7,12,19,27,49];
+ for(let i=0;i<section.length;i++){
+   section[i][1]=profile[i]-offset[i];section[i][2]=offset[i]
+ }
  tex.anisotropy=4;
  const half=(male?1.04:1)*scale,baseChin=1535,lipW=[1,3,6,12,13,16,17,19,20,22].includes(id)?48:36;
  const eyelids=[0,7,9,11].includes(id)?15:elderly?9:11;
@@ -284,8 +294,10 @@ function buildCitizen11(id,atlas){
    const orbit=gauss(dx/40)*gauss(dy/21)*8;
    const cheek=gauss(dx/56)*gauss((dy-46)/36)*5;
    const z=zbase+(back?-1:1)*curve(section,f,1)*Math.pow(Math.max(0,C(a)),back?.9:.74);
-   const y=baseChin+(chin-py)*scale-12*Math.pow(1-f,37)+10*Math.pow(f,33);
-   if(back)return [x*half,y,z+S(29*a+f*6)*1.35,head];
+   const y=baseChin+(chin-py)*scale-12*Math.pow(1-f,37)+13*Math.pow(f,19);
+   const width=1+.14*gauss((f-.907)/.108);
+   const px=x*half*width;
+   if(back)return [px,y,z+S(29*a+f*6)*1.35,head];
    const lift=cl(1-(x/lipW)**2),near=gauss((py-my)/28);
    const inside=cl((38-A(dx))/10);
    const close=inside*cl(1-(A(dy)-eyelids)/(22+(dy<0?5:0)));
@@ -293,13 +305,13 @@ function buildCitizen11(id,atlas){
    const corner=gauss((A(x)-lipW*.88)/18)*near;
    const rim=gauss((A(dy)-14)/6)*gauss(dx/29),lip=gauss((A(py-my)-5)/4)*gauss(x/32);
    const plane=gauss((py-my-22)/6)*gauss(x/25);
-   const shaded=z+(nose*1.24-orbit*.7+cheek*1.21+rim*1.66+lip*1.87+near*gauss(x/44)*5-plane*1.53)*C(a);
-   return [x*half,y,shaded,head,lower?jaw:brow,lower?cl((py-my)/53)*.35:raise*.25,
+   const shaded=z+(nose*.89-orbit*.42+cheek*.95+rim*.54+lip*.87+near*gauss(x/44)*5-plane*1.53)*C(a);
+   return [px,y,shaded,head,lower?jaw:brow,lower?cl((py-my)/53)*.35:raise*.25,
     (512*(id%3)+cx+x)/1536,(512*(Math.floor(id/3)%2)+py)/1024,
     [[0,close*(cl(dy,-eyelids-3,eyelids+3)-eyelids*.7)*scale,0],
      [0,raise*(6+dx*.18),1.2*raise],
-     [0,corner*7,corner],
-     [0,lift*near*(lower?-10:1),lift*near*2],
+     [0,corner*3.4,corner],
+     [0,lift*near*(lower?-6:1),lift*near*2],
      [-Math.sign(x)*corner*5,corner*-2,lift*near*3]]]
  }
  for(const lower of [false,true]){
@@ -310,7 +322,7 @@ function buildCitizen11(id,atlas){
  // Fitted eyelids and tear line. Reuse the face's exact deformation deltas.
  const eyeGlints=[],tresses=[],twill=dye('a9acaa',.24,.51),glint=new T.MeshBasicMaterial({color:0xfff4de});
  const lowerJaw=dye(id===23?'b6a4a1':male?'9f6f58':'cc9280',0,.89);
- ell(head,lowerJaw,0,37,15,59,40,62);
+ ell(head,lowerJaw,0,24,10,53,43,55);
  for(const side of sides){
    const sample=(x,py)=>sculpt(py,.5+Math.asin(cl(x/curve(section,(py-top)/(chin-top),0),-.998,.998))/PI,false,false);
    const lash=surface(40,3,dye(elderly?'58443e':'321e21'),(u,t)=>{
@@ -327,7 +339,7 @@ function buildCitizen11(id,atlas){
    const factors=[.68,1.02,1.36,1.84].map(f=>dye(new T.Color('#'+hair).multiplyScalar(f).getHexString(),.07,silver?.39:.48));
    const ribbonGeo=(n,l,x,r,y,z,width,bend,d,material)=>{
      const o=surface(n,l,material,(u,t)=>{
-       const f=(u-.5)*2,sw=width*(.045+.955*S(t*PI)**.68);
+       const f=(u-.5)*2,sw=width*(.015+.985*Math.max(0,S(t*PI))**.71);
        const px=x+side*(r*S(t*2.51)+bend*t*t+sw*f);
        const py=y-d*t+3*S(5.2*t)*f;
        const pz=z+12*S(t*PI)-29*t*t+.44*sw*(1-f*f);
@@ -364,11 +376,11 @@ function buildCitizen11(id,atlas){
  const inner=surface(56,8,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),(u,t)=>{
    const x=cl((u*2-1)*lipW/curve(section,(my-top)/(chin-top),0),-.999,.999);
    const v=sculpt(my,.5+Math.asin(x)/PI,false,false);
-   v[2]-=.8;v[8][3][1]*=t*11-10;return v
+   v[2]-=.8;v[8][3][1]*=t*7-6;return v
  },5);face.push(inner);
  const oral=[];
  for(let k=0;k<=8;k++)for(let u=0;u<=56;u++){
-  const tint=k>=7&&u>5&&u<51?'ebc0ac':k<2?'893938':'501d22';
+  const tint=k>=8&&u>8&&u<48?'a45846':k<2?'893938':'501d22';
   oral.push(...new T.Color('#'+tint).toArray())
  }
  inner.geometry.setAttribute('color',new T.Float32BufferAttribute(oral,3));
@@ -404,11 +416,12 @@ function buildCitizen11(id,atlas){
  for(const mesh of bind)mesh.bind(skeleton);
  const tris=[...bind,...rigid].reduce((a,o)=>a+(o.geometry.index?.count||o.geometry.attributes.position.count)/3,0);
  // Dialogue beats are deterministic. Pauses and blinks are independent of the render rate.
- function perform(t,beat,words,still=false){
+ function perform(t,beat,words,still=false,proximity=0){
+   if(still)t=1.4;
    const tone=/[？?]/.test(words)?1:/死|救|停|失|夜|等不到|最后|抹去|怕|病|错|碎/.test(words)?-1:0;
    const len=words.length,ph=Math.floor(t*5.05),syl=words[ph]||'。';
    const speak=still||/[，。？！、…：；\s]/.test(syl)?0:1;
-   const voice=speak*(.19+.74*Math.pow(A(S(t*15.865)),1.4));
+   const voice=speak*(.06+.56*gauss(((t*5.05)%1-.44)/.32));
    const phase=(t+.16*(id%4))%(3.49+.13*(id%5)),blink=still?0:Math.min(1,gauss((phase-1.15)/.079)+(tone<0?.86*gauss((phase-1.39)/.074):0));
    const pause=gauss(((t+.1*id)%4-2.1)/.43),tilt=.045*S(1.8*t+id)+.033*pause;
    for(const {root,tip,side,pivot} of tresses){
@@ -419,22 +432,22 @@ function buildCitizen11(id,atlas){
    for(const e of eyeGlints)e.position.z=16.6-5*blink;
    for(const o of face){
     const a=o.morphTargetInfluences;
-    a[0]=blink;a[1]=tone*.63+.2*S(t*2.87);a[2]=(tone<0?-.6:.19+.55*S(.56*t+.73*beat))*(1-.5*voice);a[3]=voice;a[4]=voice*(.5+.45*C(ph*1.82))
+    a[0]=blink;a[1]=tone*.63+.2*S(t*2.87);a[2]=(tone<0?-.32:.05+.26*S(.56*t+.73*beat))*(1-.5*voice);a[3]=voice;a[4]=voice*(.5+.45*C(ph*1.82))
    }
-   jaw.rotation.x=.085*voice;brow.rotation.z=.016*S(t*1.5);
+   jaw.rotation.x=.041*voice;brow.rotation.z=.016*S(t*1.5);
    const emphasis=(.62+.29*S(1.85*t+.55)+.09*S(4.35*t))*motionEase(t*2.7)*cl((len/5+1.3-t)/1.2);
-   chest.rotation.set(.018*S(t*1.7),.083*S(.97*t+id),.02*C(t));
+   chest.rotation.set(.019*S(t*1.7)+.083*proximity,.061*S(.97*t+id),.02*C(t));
    spine.rotation.y=.106+.02*S(.8*t);
    neck.rotation.x=.034*C(1.7*t)+.064*emphasis;
-   head.position.y=72+1.75*S(t*1.5);head.rotation.set(.069*pause-.032*S(t*3.26)*speak+-.028-.037*C(1.5*t)+.015*S(8*t)*speak-.065*tone,.079+.073*S(1.33*t+.6*id),.048*S(t+beat)-tone*.061);
+   head.position.y=82+1.75*S(t*1.5);head.rotation.set(.069*pause-.032*S(t*3.26)*speak+-.028-.037*C(1.5*t)+.015*S(8*t)*speak-.065*tone,.079+.073*S(1.33*t+.6*id),.048*S(t+beat)-tone*.061);
    for(const {s,shoulder,elbow,wrist,fingers} of arms){
     const gesture=(id+beat)%5,active=(id+beat)%2===(s>0?1:0);
     const recoil=motionEase((t-.14)/.54)*gauss((t-1.56-.14*gesture)/.95);
-    const e=(active?emphasis:gesture===3?.74*emphasis:0)*(.9+.12*C(t*2.2+s))+.12*recoil;
-    const handoff=beat===5?recoil:0,guard=beat===6?recoil:0;
+    const e=(active?emphasis:gesture===3?.6*emphasis:0)*(.64+.11*C(t*2.2+s))+.06*recoil;
+    const handoff=beat===5?recoil:proximity*(active?.85:.12),guard=beat===6?recoil:0;
     shoulder.rotation.set(-.14-handoff*.78-guard*.36-e*(gesture===2?.88:.68),-.05*s,s*(.12+.14*e+.037*S(t+s)));
     elbow.rotation.set(-.48-.49*guard+.2*handoff-e*(gesture===2?1.11:1.63),-s*e*(gesture===4?.35:.68),-.02*s);
-    wrist.rotation.set(-.11+.23*e*C(3*t),s*(e*1.83+handoff*.71),s*(.2*S(t*2.6)+guard*.48));
+    wrist.rotation.set(-.11+.23*e*C(3*t),s*(e*.92+handoff*.64),s*(.2*S(t*2.6)+guard*.48));
     fingers.forEach(([base,tip],i)=>{
      const bend=(gesture===2&&i===3?.04:1-e*.74)*(.37+.04*i);
      base.rotation.z=-s*bend;tip.rotation.z=-s*bend*.96;
@@ -475,8 +488,8 @@ function film11(container,beat,words){
    start??=now;last=now;
    const t=still?1.27:(now-start)*.001;
    actor.perform(t,beat,words,still);
-   const gap=motionEase(t/2.9),side=[-.037,.211,.063][beat%3],view=actor.camera;
-   const z=[1640,1550,1580][beat%3]-58*gap,y=1462+(beat%3===1?36:0);
+   const gap=motionEase(t/2.9),side=[-.037,.118,.063][beat%3],view=actor.camera;
+   const z=[2020,1940,1960][beat%3]-39*gap,y=1462+(beat%3===1?36:0);
    view.position.set(z*(side-.072*gap),y+50+23*Math.sin(t*.4),z);view.lookAt(0,y,0);
    const r=rig.renderer;
    if(rig.canvas.width<800)r.setSize(1080,1080,false);

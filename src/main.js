@@ -222,10 +222,10 @@ function loadImage(key,priority='high'){
 function waitForArt(names,again){
  const missing=names.filter(n=>!img[n]);
  if(!missing.length)return false;
- busy=true;dropInput();say('正在接收场景数据…',60000);
+ busy=true;dropInput();loading15(true);say('正在接收场景数据…',60000);
  Promise.all(missing.map(n=>loadImage(n))).then(()=>{
-  busy=false;hideToast();again()
- },()=>{busy=false;say('未能接收场景，检查网络后可再次尝试。')});
+  loading15(false);busy=false;hideToast();again()
+ },()=>{loading15(false);busy=false;say('未能接收场景，检查网络后可再次尝试。')});
  return true
 }
 async function prefetchArt(files){
@@ -243,7 +243,11 @@ async function start(){
  if(!rig)files.push('unit','drone','parts');
  const initial=location.protocol.startsWith('http')&&!window.packagedArt?
    [region().bg+(high()?'High':''),'objects',...(!rig?['unit','drone','parts']:[])]:files;
- await Promise.all([generated,...initial.map(k=>loadImage(k))]);
+ let loaded=0;
+ await Promise.all([generated,...initial.map(k=>loadImage(k).then(()=>{
+  const node=$('loading8');loaded++;
+  if(node)node.firstChild.textContent='AFTERTRACE　/　正在读取现场　'+loaded+' / '+initial.length
+ }))]);
  const portrait=new Image();portrait.onload=()=>{
    const c=$('face').getContext('2d');c.clearRect(0,0,168,168);
    c.drawImage(portrait,512*3+157,27,202,202,0,0,168,168)

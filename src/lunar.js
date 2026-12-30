@@ -375,8 +375,9 @@ function buildObservatory(){
   const lift=a.fly,opening=reduce?0:1-ease(a.elapsed/2.1),over=a.book?1:0;
   a.focus=mix(a.focus,beat*.83+over*.48,1-Math.exp(-dt*4.3));
   const az=a.azimuth+opening*.34;
-  const D=(WIDE?5.0:6.35)+a.dist+opening*2.15-a.focus*.85;
-  eye.fov=(WIDE?47:57)+a.speed*.82+(fx?a.dash*9:0);eye.updateProjectionMatrix();
+  const portrait=clamp((1.38-eye.aspect)/.9,0,1);
+  const D=5.38+portrait*1.54+a.dist+opening*1.75-a.focus*.64;
+  eye.fov=46+portrait*6;eye.updateProjectionMatrix();
   eye.position.set(a.x+D*s(az),2.03+D*s(a.pitch)+lift*.41+opening*2.8,a.z+D*c(az));
   target.set(a.x-s(az)*2.1,1.52+lift*.42+opening*.72,a.z-c(az)*2.1);
   eye.lookAt(target);eye.updateMatrixWorld();

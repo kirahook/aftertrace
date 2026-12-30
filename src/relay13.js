@@ -31,26 +31,32 @@ function crewNote13(k){
 }
 const crewBenefit13=r=>['两地亮起引路灯，可直接开启闸门。','对方寄来节拍记录，可直接校准。','回收到备用电芯，重返现场即充满。','调阅封存证据，可远程询问闸后的证人。'][r]||'';
 function crewReport13(){
- return [0,2].flatMap(k=>rescueResult13(k)<0?[]:[[rescue13[k].name+' 与 '+rescue13[k+1].name,crewNote13(k)]])
+ return [0,2].flatMap(k=>rescueResult13(k)<0?[]:[[rescue13[k].name+' 与 '+rescue13[k+1].name,crewNote13(k)]]).concat(signalReport14())
 }
 
 // Source GLBs stay in Tripo13. One lazy file per operator, no network dependency in the standalone edition.
 window.nightMesh13??=[];
 const pendingCrew13=new Map();
 let lastCrew13;
-function actor13(i){
- if(lastCrew13?.id===i)return Promise.resolve(lastCrew13);
- if(pendingCrew13.has(i))return pendingCrew13.get(i);
- const action=(async()=>{
+const dataLoads13=new Map();
+function meshData13(i){
+ if(dataLoads13.has(i))return dataLoads13.get(i);
+ const promise=(async()=>{
   if(!window.nightMesh13[i]){
    await new Promise((ok,bad)=>{
      const sc=document.createElement('script');
-     sc.src=window.packedCrew13?.[i]||'assets/shift0'+(i+1)+'.js?v=13';
+     sc.src=window.packedCrew13?.[i]||'assets/shift0'+(i+1)+'.js?v=14';
      sc.onload=()=>{sc.remove();ok()};sc.onerror=()=>{sc.remove();bad(Error('模型包不可用'))};document.head.append(sc)
    })
   }
-  return buildShift13(i,window.nightMesh13[i])
- })().finally(()=>pendingCrew13.delete(i));
+  return window.nightMesh13[i]
+ })().finally(()=>dataLoads13.delete(i));
+ dataLoads13.set(i,promise);return promise
+}
+function actor13(i){
+ if(lastCrew13?.id===i)return Promise.resolve(lastCrew13);
+ if(pendingCrew13.has(i))return pendingCrew13.get(i);
+ const action=meshData13(i).then(data=>buildShift13(i,data)).finally(()=>pendingCrew13.delete(i));
  pendingCrew13.set(i,action);return action
 }
 function keepCrew13(o){
@@ -58,7 +64,7 @@ function keepCrew13(o){
  lastCrew13=o
 }
 async function buildShift13(id,data){
- const T=THREE,group=new T.Group(),geo=new T.BufferGeometry(),bones=[],b={},unit=[1.85,1.69,1.78,1.81][id]/1000;
+ const T=THREE,group=new T.Group(),geo=new T.BufferGeometry(),bones=[],b={},unit=[1.85,1.69,1.78,1.81,1.69][id]/1000;
  const maps=await Promise.all(data.textures.map(async(src,i)=>{
    const im=new Image();im.src=src;await im.decode();const tex=new T.Texture(im);tex.flipY=false;tex.anisotropy=4;
    if(!i)tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;return tex
@@ -77,7 +83,7 @@ async function buildShift13(id,data){
  geo.setAttribute('skinWeight',new T.Uint8BufferAttribute(arr('weights',Uint8Array),4,true));
  const [map,rm,normalMap]=maps;
  const material=new T.MeshStandardMaterial({map,metalnessMap:rm,roughnessMap:rm,normalMap,normalScale:new T.Vector2(.62,.62),metalness:.44,roughness:1.38,side:T.DoubleSide});
- group.name=['Shen','Li','Cen','Bai'][id];const mesh=new T.SkinnedMesh(geo,material);mesh.name='Uniform';mesh.frustumCulled=false;
+ group.name=['Shen','Li','Cen','Bai','Wen'][id];const mesh=new T.SkinnedMesh(geo,material);mesh.name='Uniform';mesh.frustumCulled=false;
  const axis=new T.Vector3(0,0,1);group.add(mesh);
  for(const [name,parent,x,y,z,roll] of data.bones){
    const j=new T.Bone(),[, ,px,py,pz,r]=data.bones[parent]||['',0,0,0,0,0];
@@ -88,36 +94,38 @@ async function buildShift13(id,data){
  group.updateMatrixWorld(true);const skeleton=new T.Skeleton(bones);mesh.bind(skeleton);
  const mood={value:new T.Vector2()};
  faceCrew13(material,mood,unit,id);
- function animate(t,beat=0,low=false){
+ const motion=operatorMotion14(T,b,id);
+ function animate(t,beat=0,low=false,pose='',signal=0){
    if(low)t=1.35;
    const phase=t+id*1.35,s=Math.sin(phase*1.79),look=Math.sin(.81*phase),response=beat===2||beat===3;
    const active=beat===0?0:motionEase(t*1.36)*(.78+.19*Math.sin(2.2*t+id));
    const nod=response?Math.sin(Math.min(t*4,Math.PI)):0;
    const refuse=beat===3;
    const blink=low?0:Math.max(0,1-Math.abs((t+.43*id+1.7)%3.89-3.6)/.115);
-   const talk=beat&&!low&&t<5.7&&Math.sin(6*t)>-.86?Math.pow(Math.sin(t*12.6+.66*Math.sin(t*7.3)),2):0;
+   const talk=beat&&!low&&t<6.3&&Math.sin(4.9*t)>-.73?.61*Math.pow(Math.sin(t*12.6+.66*Math.sin(t*7.3)),2):0;
    mood.value.set(blink,talk);
    b.Spine.rotation.set(.014*s+.021*active,look*.024,.009*s);
    b.Chest.rotation.set(-.011*s,active*(id%2?.09:-.085),-.013*s);
    b.Neck.rotation.set(.025*s,look*.04,.01*s);
-   b.Head.rotation.set(.018*s+.08*nod+.035*refuse,.08*look+(refuse?.17*Math.sin(t*5)*Math.exp(-t):0),[.04,-.048,.036,-.014][id]+.019*s+.043*active);
+   b.Head.rotation.set(.018*s+.08*nod+.035*refuse,.08*look+(refuse?.17*Math.sin(t*5)*Math.exp(-t):0),[.04,-.048,.036,-.014,-.025][id]+.019*s+.043*active);
    b.Hair.rotation.set(.038+.033*Math.sin(phase*1.55),0,.023*s);
    b.HairTips.rotation.set(.033*Math.sin(phase*1.6-.56),.01*s,.039*look);
    for(const sign of [-1,1]){
-     const j=key=>b[key+'.'+sign],lead=sign===[1,-1,-1,1][id];
-     const reach=active*(lead?1:id===3?.58:.11),bend=[.95,1.66,1.02,1.24][id];
+     const j=key=>b[key+'.'+sign],lead=sign===[1,-1,-1,1,-1][id];
+     const reach=active*(lead?(beat===3?1:0):id===3?.58:.11),bend=[.95,1.66,1.02,1.24,1.28][id];
      j('Clavicle').rotation.set(-.048*reach,0,.042*sign*reach);
-     j('Shoulder').rotation.set(.052*s-.46*reach,-sign*reach*(refuse?.48:.21),sign*(.19+.019*look+.055*(id===1)+reach*(id===1?.44:.14)));
+     j('Shoulder').rotation.set(.052*s-.46*reach,-sign*reach*(refuse?.48:.21),sign*(.19+.019*look+.055*(id===1)+.042*(id===4)+reach*(id===1?.44:.14)));
      j('Elbow').rotation.set(-.17-.04*s-reach*bend,-sign*.14*reach,-sign*(.045+reach*(refuse?.39:.11)));
      j('Hand').rotation.set(.045*s+.15*reach,sign*.32*reach,sign*.12*Math.sin(3*t)*reach);
      j('Fingers').rotation.x=-.12-.13*reach
    }
+   motion.mix(performance.now()*.001,pose||(beat===1?'receive':beat===2?'pass':''),low,signal)
  }
- return {id,group,mesh,bones,animate,mood,dispose(){group.removeFromParent();for(const v of [...maps,skeleton,geo,material])v.dispose()}}
+ return {id,group,mesh,bones,animate,mood,dispose(){motion.dispose();group.removeFromParent();for(const v of [...maps,skeleton,geo,material])v.dispose()}}
 }
 // Correctives in bind coordinates follow the head through every camera and every pose.
 function faceCrew13(material,mood,unit,id){
- const [eye,half,lip,z,cx,w]=[[912,22,882,27,0,13],[893,21,862,24,-1,12],[914.5,21,884,72,-1.9,12.5],[904,22.5,872,44,.4,12.2]][id];
+ const [eye,half,lip,z,cx,w]=[[912,22,882,27,0,13],[893,21,862,24,-1,12],[914.5,21,884,72,-1.9,12.5],[904,22.5,872,44,.4,12.2],[928,18,897,32,1,10]][id];
  material.customProgramCacheKey=()=> 'night-watch-13';
  material.onBeforeCompile=s=>{
   s.uniforms.emotion13=mood;
@@ -132,11 +140,11 @@ function faceCrew13(material,mood,unit,id){
      float x=(abs(p13.x)-features13.y)/origin13.y;
      float y=p13.y-features13.x-1.1*x;
      float lineY=9.-13.*emotion13.x+(3.-5.*emotion13.x)*(1.-x*x);
-     float lid=1.-smoothstep(1.,1.24,length(vec2(.93*x,y/9.0)));
+     float lid=1.-smoothstep(1.,1.24,length(vec2(.93*x,y/6.3)));
      float line=(1.-smoothstep(.48,1.55,abs(y-lineY)))*(1.-smoothstep(.79,1.14,abs(x)));
-     vec3 skin=vec3(.89,.593,.514)*(1.-.18*max(0.,1.-abs(y-lineY)*.13));
-     lid13=vec4(mix(skin*.75,vec3(.026,.009,.018),line),area13*lid*smoothstep(lineY-1.5,lineY+.2,y)*smoothstep(.03,.36,emotion13.x));
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.024,.04),line*area13*smoothstep(.04,.32,emotion13.x));
+     vec3 skin=mix(diffuseColor.rgb, vec3(.82,.504,.432),.62)*(1.-.18*max(0.,1.-abs(y-lineY)*.13));
+     lid13=vec4(mix(skin*.75,vec3(.026,.009,.018),line),area13*lid*smoothstep(.006,.073,diffuseColor.r)*smoothstep(lineY-1.5,lineY+.2,y)*smoothstep(.03,.36,emotion13.x));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.024,.04),line*area13*.64*smoothstep(.04,.32,emotion13.x));
    }
    if(area13>0. && emotion13.y>.001){
      vec2 a=vec2(p13.x/(7.2-emotion13.y), (p13.y-features13.z+emotion13.y*1.3)/(.62+emotion13.y*2.7));
@@ -157,7 +165,7 @@ function playShift13(scope,k,beat){
    const light=(c,p,x,y,z)=>{const l=new T.DirectionalLight(c,p);l.position.set(x,y,z);scene.add(l)};
    scene.add(actor.group,new T.HemisphereLight(0xfffaff,0xefe2ee,1.84));
    light(0xfff6ec,2.25,-2,4,5);light(0x98d4ff,.75,4,3,2);light(0xd7eaff,3.12,3,3,-3);
-   const height=[1.85,1.69,1.78,1.81][k];
+   const height=[1.85,1.69,1.78,1.81,1.69][k];
    const cv=document.createElement('canvas'),ctx=cv.getContext('2d');cv.width=cv.height=940;
    let start,last=-1;
    scope.end(()=>{actor.group.removeFromParent();actor.group.rotation.y=0;lastRigFrame=-1});
@@ -175,17 +183,18 @@ function playShift13(scope,k,beat){
    })
  }).catch(e=>console.warn('夜班影像读取失败',e))
 }
-function meetCrew13(k,beat=0){
+function meetCrew13(k,beat=0,returnToRadio=null){
  const a=rescue13[k],mate=rescue13[k^1],id=a.id,v=shift13(),r=rescueResult13(k),i=v[k],m=v[k^1];
  const reply=m<0?mate.name+'在'+fullName13(mate.id)+'等待回音。':mate.name+'已选择「'+(m?mate.alt:mate.line)+'」。';
  const hint=beat===2?crewBenefit13(r)||'已存入共命档案。':reply+(i<0?'':'　上次选择「'+(i?a.alt:a.line)+'」。');
- const words=beat===0?a.opening:beat===1?a.extra:r<0?'好，我记下了。'+crewNote13(k):crewNote13(k);
- const actions=beat===1?btn8('order',a.line,0)+btn8('order',a.alt,1)+btn8('close','先别接通'):beat===2?btn8('close','回到现场',0,'primary'):btn8('more','检查'+a.tool,0,'primary')+btn8('close','暂别');
+ const words=beat===0?(returnToRadio?['温栀，听见了。你把录音往后放一秒。','听筒里这个声音……温栀，你还记得我姐吗？','温栀，替我看一眼水尺，最下面有字。','温栀，交班簿上还有你的空格。'][k]:'')+a.opening:beat===1?a.extra:r<0?'好，我记下了。'+crewNote13(k):crewNote13(k);
+ const actions=beat===1?btn8('order',a.line,0)+btn8('order',a.alt,1)+btn8('close','先别接通'):beat===2?btn8('close',returnToRadio?'回到电台':'回到现场',0,'primary'):btn8('more','检查'+a.tool,0,'primary')+btn8('close','暂别');
  const body=scene10({art:art13(id),who:a.name,detail:a.role+'　/　'+names13[id],words,actions,shot:beat,tag:k<2?'第四声敲击':'水尺上的人',hint})
   .replace('<div class="rin10"','<div class="actor10 duty13" style="--call:'+a.color+'"><div><img alt="'+a.name+'" src="'+source9('night'+k)+'"></div></div><div class="rin10"');
  const click=(act,n)=>{
-   if(act==='order'){v[k]=n;music.cue('find');save();trace12('cloud');return meetCrew13(k,2)}
-   if(act==='more')return meetCrew13(k,1);
+   if(act==='order'){v[k]=n;music.cue('find');save();trace12('cloud');return meetCrew13(k,2,returnToRadio)}
+   if(act==='more')return meetCrew13(k,1,returnToRadio);
+   if(returnToRadio)return returnToRadio();
    openWalk13(id)
  };
  const scope=panel8('talk9',body,click,key=>{

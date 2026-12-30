@@ -54,8 +54,8 @@ function cameraGoal(){
 }
 function frameCamera(){
  const {focusX:fx,focusY:fy,amount,follow}=cam;
- const base=48-14*follow;
- const fov=base+amount*(8.4+5.6*follow);
+ const base=48-9*follow;
+ const fov=base+amount*(2.4+1.2*follow);
  const lens=Math.tan(base*Math.PI/360)/Math.tan(fov*Math.PI/360);
  const zoom=high()?1:1/(2*plateFocal*Math.tan(fov*Math.PI/360));
  const w=Math.max(W,H*16/9)*zoom,h=w*9/16;
@@ -63,7 +63,7 @@ function frameCamera(){
  // The optical zoom and the dolly travel share the same tangent ratio.
  // Lower the eye as the camera moves in, keeping the projected feet on
  // the source floor. Never blend the character towards a fixed screen size.
- const eyeHeight=eye*lens*Math.max(1,W/H/1.91,Math.min(1.17,.65*H/W));
+ const eyeHeight=eye*Math.max(1,W/H/1.91,Math.min(1.17,.65*H/W));
  const py=projection(fy);
  const drift=high()?.40:mix(.281,.165,follow);
  const screenX=.5+drift*Math.tanh((fx-.5)*2.6)-cam.pan;
@@ -98,7 +98,7 @@ function fieldView(x,y){
  if(high())return {k,pitch:.857,eye:.94,side:0,depth:15};
  // Decentre the film gate for edge framing, limiting the obliqueness of
  // the view of the face while maintaining a level camera.
- const side=.36*Math.tanh((x-W*.5)/(.36*cam.focal));
+ const side=.22*Math.tanh((x-W*.5)/(.22*cam.focal));
  return {k,pitch:0,eye:cam.eyeHeight,side,depth:cam.focal/k}
 }
 function ellipse(x,y,w,h,color,line=1){

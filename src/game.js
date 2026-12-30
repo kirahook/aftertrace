@@ -86,7 +86,7 @@ function go(p){
 }
 function performInteraction(p){
   if(!p||mode||busy)return;
-  dropInput();hideToast();hero.yaw=p.kind==='gate'?0:hero.yaw;
+  ping15($('prompt'));dropInput();hideToast();hero.yaw=p.kind==='gate'?0:hero.yaw;
   const i=state.area;
   if(p.kind==='depth13'){visit13();return}
   if(p.kind==='supply'){supply9(p.id);return}
@@ -120,7 +120,7 @@ function solve(z){
 function toggleView(){
   const next=region().bg+(state.camera===1?'High':'');
   if(waitForArt([next],()=>{toggleView();if(mode==='settings')openMenu('settings')}))return;
-  const old=high();if(old||state.camera===1)passage('station');
+  const old=high();if(old||state.camera===1){depart15($('world'));passage('station')}
   state.camera=(state.camera+1)%3;save();music.cue('tap');
   if(old!==high()||matchMedia('(prefers-reduced-motion: reduce)').matches||mode==='settings'){
     resetCamera();lastRigFrame=-1;firstDraw=true;syncMarkers(time);

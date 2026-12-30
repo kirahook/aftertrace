@@ -269,7 +269,7 @@ function buildDistrict13(id,deep){
  const main=new T.DirectionalLight(warm,wet?1.66:2.19);main.position.set(-4,10,-7);
  const fill=new T.DirectionalLight(0xfff1da,1.57);fill.position.set(6,7,6);scene.add(main,fill,new T.HemisphereLight(sky,wet?0x516884:0x98938e,wet?1.36:1.57));
  scene.fog=new T.FogExp2(sky,deep?.016:rail?.023:.017);
- let barriers,reflection,mirror,floor,building,foot;
+ let barriers,reflection,mirror,floor,foot;
  if(deep&&result.code===0){
    // Relief work leaves a permanent installation at both ends of each route.
    if(result.pair===0)railCar(-1,-.01,-28.68,3);
@@ -345,7 +345,7 @@ function buildDistrict13(id,deep){
    }
    for(let k=-14;k<14;k+=4)tube([[k,4.6,-2.56],[k+2,4.27,-2.56],[k+4,4.6,-2.56]],.021,dark)
  }else{
-   // Four bays, an inspection gate, alternating side structures and an axial view into the original painting.
+   // Four bays, an inspection gate, alternating side structures and an axial view over the skyline.
    for(let j=0;j<=6;j++){
      const z=7-j*6;
      if(id!==1&&id!==5&&id!==7)arch(0,.01,z,6.61,4.26,green&&j%2===0);
@@ -381,7 +381,7 @@ function buildDistrict13(id,deep){
     if(j===0)lantern(x-.7,0,z-.5,true);
     if(j===2)box(sign('转 运  /  07',warm),x,1.92,z,2.11,.49,.08)
    }
-   barriers=new T.Group();scene.add(barriers);
+   barriers=new T.Group();scene.add(barriers);if(links13().fuses[id]===3&&(!guided15(id)||found15(id))&&(links13().pos[id]?.[1]??8)<-10)barriers.position.y=6.35;
    for(let j=-5;j<=5;j++){
      box(shell,j*1.1,1.18,-12.6,1.1,2.32,.19,0,0,0,barriers);
      box(j%2===0?brass:dark,j*1.1,.8,-12.48,1.06,.34,.09,0,0,0,barriers)
@@ -528,8 +528,67 @@ function buildDistrict13(id,deep){
      const [ax,az]=points13(id)[3];machine(ax,0,az,false,1);
      box(sign('留 声　/　断 联',0xf1977a),ax,1.47,az+.1,1.29,.33,.05)
    }
-   const plate=img[rail?railStops[id-7].art:areas[id].bg];
-   building=keep(new T.Texture(plate));building.colorSpace=T.SRGBColorSpace;building.needsUpdate=true;scene.background=building;
+   // Distant districts sit in world space. Sky tint is independent of the orbit.
+   scene.background=new T.Color(sky);
+   const far=new T.Color(steel).lerp(new T.Color(sky),.08).getHex();
+   for(let layer=0;layer<3;layer++){
+    for(let n=-9;n<=9;n++){
+     const seed=id*813+layer*67+n*17;
+     const x=n*6.9+hash(seed)*3,z=-48-layer*16-hash(seed+2)*9;
+     const h=(5+hash(seed+1)*24)*(n===0?.47:1)+layer*5;
+     const wall=layer===2?iron:metal(far);
+     box(wall,x,h*.5-2,z,6,h+4,6.5);
+     box(shell,x,h-.28,z,6.28,.55,6.8);
+     box(steel,x,h+.75,z,2.1,1.5,2.1);
+     if(n%3===0)cyl(brass,x,h+2,z,.082,6,.082);
+     if(layer<2)for(let a=0;a<3;a++)for(let b=0;b<Math.floor(h/2.1);b++){
+      box(hash(seed+a+b*9)>.72?lamp(warm):dark,x+1.58*(a-1),1.2+b*2.04,z+3.31,1.14,.79,.1)
+     }
+    }
+   }
+   // A broken elevated line, supports and railings. Distinct silhouettes for each pair.
+   for(let n=-5;n<=5;n++){
+    const x=6*n;
+    box(stone,x,2,-37,.92,11,1.46);box(iron,x,6.8,-37,6.05,.71,3.1);
+    box(frame,x,8,-35.55,6.01,.11,.12);
+    for(let k=-2;k<=2;k++)box(steel,x+k*1.2,7.56,-35.55,.07,.92,.08);
+    if((rail||id===0)&&n>=-3&&n<1)railCar(x,7.17,-37,n+5);
+    if(id===1||id===5||id===8)cyl(steel,x,3,-32,.69,10,.69);
+    if(green&&n%2===0)plant(x,7.24,-35,3.3,n+6)
+   }
+   if([2,6,9,11].includes(id)){
+    ring(iron,0,13,-41,6,.39);ring(brass,0,13,-41,5.5,.16);
+    for(let i=0;i<24;i++){const a=i*PI/12;box(lamp(warm),5*S(a),13+5*C(a),-40,.16,.64,.16,0,0,-a)}
+   }
+   // Terminal window, maintenance deck and a gantry behind the witness.
+   for(let m=-8;m<=8;m++){
+    const x=m*1.42,alt=Math.abs(m)%3===0;
+    box(shell,x,2.86,-29.62,alt?.19:.069,5.72,.22);
+    if(alt){
+     box(brass,x,1.25,-29.36,.063,2.55,.071);
+     box(iron,x+.62,4.85,-29.56,1.57,.059,.12,0,0,.62)
+    }
+    box(lamp(activeColor),x,.54,-29.36,1.3,.023,.025)
+   }
+   for(const y of [.14,.69,1.02,3.84,5.08])box(iron,0,y,-29.57,22,.082,.16);
+   for(let i=0;i<6;i++){
+    const x=(i-3)*2.8;
+    if(green)vines(x,4.98,-29.15,3.4,9);
+    else {
+      box(frame,x,2.9,-29.25,.041,1.97,.066);
+      orb(lamp(warm),x,1.92,-29.25,.23,.36,.23);halo(warm,x,1.92,-29.14,.71)
+    }
+   }
+   box(shell,0,.17,-29.54,24,.36,.7);
+   // Runway lights and three-dimensional floor guides.
+   for(const side of [-1,1])for(let n=0;n<18;n++){
+    const z=7.2-n*2;
+    box(frame,side*2.71,.021,z,.14,.035,1.84);
+    box(lamp(n%4===0?warm:activeColor),side*2.71,.046,z,.08,.022,.38)
+   }
+   const guide15=new T.Group();scene.add(guide15);
+   for(const k of [-1,1])box(lamp(0xffdf9e),k*.09,0,0,.232,.034,.05,0,0,k*.53,guide15);
+   scene.userData.guide15=guide15;
    mirror=new T.PerspectiveCamera();reflection=keep(new T.WebGLRenderTarget(720,406));
    const surface=keep(new T.ShaderMaterial({
     uniforms:{rt:{value:reflection.texture},clock:{value:0},weather:{value:wet?1:0},base:{value:new T.Color(steel)},sun:{value:new T.Color(warm)}},
@@ -575,13 +634,22 @@ function buildDistrict13(id,deep){
    if(deep){
      const {x,z,look,camX,camZ}=p;
      foot.position.set(x,.058,z);
-     const focus=1.14+look*.5;
-     const gap=6.4+Math.max(0,1-ratio)*4-1.97*look;
-     camera.position.set(camX-gap*S(p.angle),2.56+Math.max(0,1-ratio)*1.05-.54*look,camZ+gap*C(p.angle));
-     camera.aspect=ratio;camera.fov=48+Math.max(0,1-ratio)*10;camera.lookAt(camX+.54*S(p.angle),focus,camZ-3.85);camera.updateProjectionMatrix();camera.updateMatrixWorld();
-     const textureAspect=building.image.width/building.image.height;
-     const u=Math.min(1,ratio/textureAspect),v=Math.min(1,textureAspect/ratio);
-     building.repeat.set(u,v);building.offset.set(clamp((1-u)*(.5+.027*x+.31*p.angle),0,1-u),(1-v)*.5);
+     // One pivot for both aim and eye. Limit orbit near walls, keep the lens fixed.
+     const intro=motionEase(p.intro||0);
+     const gap=5.82+Math.max(0,1-ratio)*2.34-1.31*look+intro*1.7;
+     const eyeX=clamp(camX-gap*S(p.angle),-5.1,5.1);
+     const dx=camX-eyeX,dz=Math.sqrt(Math.max(.1,gap*gap-dx*dx));
+     const focus=1.04+.12*look+.44*intro;
+     const focusX=camX+dx*.25,focusZ=camZ-dz*.25;
+     camera.position.set(eyeX,2.31+.47*Math.max(0,1-ratio)-.34*look+intro*1.05,camZ+dz);
+     camera.aspect=ratio;camera.fov=clamp(41+Math.max(0,1-ratio)*11,38,48);
+     camera.lookAt(focusX,focus,focusZ);camera.updateProjectionMatrix();camera.updateMatrixWorld();
+     const marker=scene.userData.guide15;
+     marker.visible=!!p.destination;
+     if(marker.visible){
+       const [mx,mz]=p.destination;
+       marker.position.set(mx,2.37+(gentleMotion()?0:.085*S(t*3.4)),mz)
+     }
      barriers.position.y+=(p.unlocked?6.35-barriers.position.y:-barriers.position.y)*p.blend;
      barriers.visible=barriers.position.y<5.52;
      const pos=drops.geometry.attributes.position;
@@ -593,7 +661,7 @@ function buildDistrict13(id,deep){
      floor.material.uniforms.clock.value=state.fx?t:0;
      if(t-last>1/23){
        last=t;mirror.copy(camera);mirror.position.y*=-1;
-       mirror.lookAt(camX+.54*S(p.angle),-focus,camZ-3.85);
+       mirror.lookAt(focusX,-focus,focusZ);
        const bg=scene.background;
        scene.background=new T.Color(sky).multiplyScalar(.38);
        floor.visible=false;r.setRenderTarget(reflection);r.render(scene,mirror);r.setRenderTarget(null);

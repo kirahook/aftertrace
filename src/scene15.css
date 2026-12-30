@@ -1,0 +1,64 @@
+#archive8.card15{display:flex;overflow:auto;touch-action:pan-y;isolation:isolate;background:radial-gradient(ellipse at 16% 5%,#294346 0,transparent 56%),linear-gradient(135deg,#101e25,#080d13 80%);color:#f0ede1}
+#archive8.card15:before{content:"";position:fixed;pointer-events:none;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10vw - 1px),#85c7c30b calc(10vw - 1px) 10vw),repeating-linear-gradient(0deg,transparent 0 3px,#0001 3px 4px)}
+.card15 article{position:relative;width:min(82vw,856px);margin:auto;padding:5vh 0;font:400 clamp(14px,1.34vw,20px)/1.8 "Microsoft YaHei",sans-serif}
+.card15 header,.card15 footer,.sprocket15{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card15 header{font:13px var(--mono);letter-spacing:.14em;color:#9cd9ce}
+#archive8.card15 button{border:1px solid #ade2da55;padding:.75em 1.45em;font-size:clamp(12px,1.2vw,17px);background:#11232a99;color:#daf3f1}
+#archive8.card15 button:hover,#archive8.card15 button:focus-visible{border-color:#ffd7a4;background:#417071}
+#archive8.card15 footer button:first-child,#archive8.evidence15 [data-a=read]{background:#ffe2ae;color:#162123}
+#archive8.card15 footer button{flex:1;min-height:48px}
+.card15 h1{letter-spacing:.09em;font-weight:500;font-size:clamp(34px,5vw,76px);line-height:1.2;margin:.68em 0 .55em}
+.card15 p{max-width:39em;text-wrap:pretty;line-height:1.97}
+.sprocket15{margin:5vh auto 3vh;gap:6px}
+.sprocket15 i{flex:1;height:4px;background:#74889055}
+.sprocket15 .lit{background:#83d6c7}.sprocket15 .now{background:#fbd497;box-shadow:0 0 12px #ffb46c73}
+.memo15{border-left:2px solid #d0a969;padding:4px 0 4px 1.3em;color:#d7c8b0;font-size:.88em;margin:4vh 0 6vh}
+.memo15 div{margin:.35em 0}
+.evidence15 h1{font-size:clamp(24px,3vw,40px);margin:1vh 0}
+#object15{height:40vh;position:relative;display:grid;place-items:center;cursor:grab;touch-action:none;background:radial-gradient(ellipse,#42737457,transparent 70%),linear-gradient(#070f1744,#111d2455);border-block:1px solid #99c9c433}
+#object15 canvas{width:100%;height:100%;position:absolute;inset:0}
+#object15 span{position:absolute;right:2%;bottom:3%;font:14px var(--mono);color:#a8ebe4;z-index:1}
+#dial15{position:relative;height:13px;margin:12px 0;background:repeating-linear-gradient(90deg,#8ac6ce77 0 1px,transparent 1px 2%)}
+#dial15:before{content:"";position:absolute;left:46%;width:8%;height:100%;background:#93d6c43d}
+#dial15 i{position:absolute;height:23px;width:4px;top:-5px;background:#ffb477;left:var(--turn);transition:left .13s}
+#dial15.aligned i{background:#a3ffdd;box-shadow:0 0 10px #afffdf}
+#read15{font-size:clamp(13px,1.25vw,18px);min-height:3.55em;color:#b8e5db}
+.wipe15,#wait15{position:fixed;z-index:300;pointer-events:none;background:#0e1a21;inset:0}
+#wait15,.loading15:after{color:#acf4e6;display:grid;place-content:center;letter-spacing:.26em}
+.loading15:after{content:"正在接收现场";position:absolute;inset:0;background:#0e1a21}
+@media(prefers-reduced-motion:no-preference){
+ #archive8 button,#overlay button,#stage button{transition:color .15s,border-color .2s,background-color .2s,translate .16s}
+ #archive8 button:active,#overlay button:active,#stage button:active{translate:0 2px}
+ .card15 .memo15,.card15 footer,.walking13 .legend12,.walking13 .right12,#message14,.walking13 .marks12 button:not([hidden]),#overlay:not([hidden]) .menuHead{animation:read15 .34s ease-out both}
+ #wait15,.loading15:after{animation:breathe15 1.2s ease infinite alternate}
+ .walking13 #well12 canvas{animation:read15 .32s ease-out}
+ @keyframes read15{from{opacity:.1;translate:0 7px}to{opacity:1;translate:0 0}}
+ @keyframes breathe15{from{color:#82b3b9}to{color:#ffe9c4}}
+}
+@media(max-width:660px){.card15 article{width:88vw}.card15 header{letter-spacing:.03em;font-size:11px}.card15 footer{gap:6px}#archive8.card15 button{padding:.7em .56em}.memo15{margin:3vh 0}.card15 h1{font-size:30px}}
+@media(max-height:510px){.card15 article{padding:3vh 0}.card15 h1{font-size:23px}.sprocket15{margin:2vh 0}.memo15{margin:2vh 0}#object15{height:32vh}#read15{margin:7px 0;min-height:1.9em}#archive8.card15 footer button{min-height:34px;padding:6px}}
+
+
+#archive8 .stage10.live15>.place10,#archive8 .stage10.live15>.actor10,#archive8 .stage10.live15>.rin10{display:none}
+.stage10.live15>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage10.live15 .wash10{background:linear-gradient(90deg,#07132033,transparent 43%,#09112155),linear-gradient(#05162780,transparent 25%,transparent 52%,#04101fde)}
+#archive8.evidence15 footer button[data-a=turn]{background:#162932;color:#d2e8e3}
+@media(prefers-reduced-motion:no-preference){
+ .stage10.live15 .dialog10{animation:read15 .34s ease-out both}
+}
+
+#archive8.opening15{background:#08121b}
+.opening15>canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2}
+#archive8.opening15:before{z-index:-1;background:linear-gradient(90deg,#07131afc,#091822da 34%,#07151a40 69%,#080d1555),linear-gradient(transparent 58%,#020913db)}
+#archive8.opening15 article{width:min(84vw,1350px)}
+.opening15 :is(h1,p,.memo15,footer){max-width:min(43vw,680px)}
+.opening15 .memo15{line-height:1.58}
+.opening15 .sprocket15{max-width:min(43vw,680px);margin-inline:0}
+@media(max-width:740px),(max-aspect-ratio:1/1){
+ #archive8.opening15:before{background:linear-gradient(#06131b30,#06131bb3 35%,#06131bfa 75%)}
+ .opening15 :is(h1,p,.memo15,footer){max-width:none}
+ .opening15 article{margin-top:auto;margin-bottom:0;text-shadow:0 2px 8px #000}
+ .opening15 h1{margin-block:.32em}
+}
+@media(max-height:500px){.opening15 :is(h1,p,.memo15,footer){max-width:65vw}.opening15 p{line-height:1.52}}
+@media(prefers-reduced-motion:no-preference){.opening15>canvas{animation:read15 .6s ease-out both}}

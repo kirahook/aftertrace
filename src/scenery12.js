@@ -373,8 +373,8 @@ function diorama12(host,index,stations){
     bridges.forEach((o,i)=>{o.position.y+=((mask&1<<i?0:-2.5)-o.position.y)*k})
   }else{
     const step=rain?8.4:8.05;
-    lens.position.set(a*.85+angle*.78, (rain?2.88:2.33)-.66*angle, b+step-3.45*angle+Math.max(0,1-ratio)*3);
-    aim.set(a,(rain?3.44:2.99)-1.28*angle,b-6);lens.aspect=ratio;lens.fov=47+Math.max(0,1-ratio)*14
+    lens.position.set(a*.93+angle*.35, (rain?2.88:2.33)-.66*angle, b+step-2.55*angle+Math.max(0,1-ratio)*3);
+    aim.set(a,(rain?3.44:2.99)-1.28*angle,b-6);lens.aspect=ratio;lens.fov=45+Math.max(0,1-ratio)*8
   }
   cam.lookAt(aim);cam.updateProjectionMatrix();cam.updateMatrixWorld();
   rig.move(t,p.cycle,p.gait,p.yaw,scan?1:0,0,{run:p.fast});

@@ -7,7 +7,7 @@ function panel8(kind,body,click,key){
  clean8();hideToast();dropInput();drag=null;
  archive8.style.removeProperty('--a');
  if(ready)mode='archive8';
- archive8.hidden=false;archive8.className=kind;archive8.innerHTML=body;
+ archive8.hidden=false;archive8.className=kind;archive8.innerHTML=body;arrival15(archive8,kind);
  const scope=new AbortController(),add=(n,k,f,opts={})=>n.addEventListener(k,f,{...opts,signal:scope.signal});
  const held=new Set(),cleanup=[],ctx={add,held,end:f=>cleanup.push(f),animate(f){
   let prev=performance.now(),raf;
@@ -26,16 +26,19 @@ function panel8(kind,body,click,key){
  add(window,'keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.key==='Tab')return;
   held.add(e.key.toLowerCase());e.stopImmediatePropagation();
-  if(['Enter',' '].includes(e.key)&&archive8.contains(e.target)&&e.target.closest('button'))return;
+  if(['Enter',' '].includes(e.key)&&archive8.contains(e.target)&&e.target.closest('button')){if(e.repeat)e.preventDefault();return}
   e.preventDefault();if(!e.repeat){music.sound();key?.(e.key.toLowerCase())}
  },{capture:true});
  return ctx
 }
 function quit8(){
+ depart15(archive8);
  clean8();archive8.hidden=true;archive8.replaceChildren();mode='';dropInput();firstDraw=true;
  if(ready){save();if(onLine())lineHUD();else updateHUD();prev=performance.now()}
 }
 function dispatch8(i){
+ if(i===11)return begin15();
+ if(i===10)return signal14(1);
  if(i===9)return hub12();
  if(i===8)return hub11();
  if(i===6||i===7)return begin9(i-6);
@@ -73,7 +76,7 @@ const tapeInfo=[
 function tapeProgress(){
  const f=folio8(),l=state.line,t=state.tide;
  return [
-  [['现场遗物',state.bag.length,9],['推理',state.solved.length,3],['发信',+(state.ending>=0),1],['天井',night9().answers.length+night9().aid.length+ +(night9().end>=0)+(night9().restored?.length||0),10]],
+  [['主线证词',ledger15().records.length,12],['现场遗物',state.bag.length,9],['推理',state.solved.length,3],['发信',+(state.ending>=0),1],['天井',night9().answers.length+night9().aid.length+ +(night9().end>=0)+(night9().restored?.length||0),10]],
   [['街区夹页',f.pages.filter(n=>n>=27).length,9],['复写密钥',f.cleared.length,3],['落款',+(f.ending>=0),1]],
   [['零件',l?.parts.length||0,10],['工时',l?.rings.length||0,5],['见证者',l?.answers.filter(x=>Number.isInteger(x)&&x>=0).length||0,5]],
   [['潮光',t?.found.length||0,12],['音钟',t?.scores.filter(Boolean).length||0,3],['第十三拍',+(t?.end>=0),1]],
@@ -89,9 +92,10 @@ const deckIntro={prepare(cb,site,continuing){
 }};
 function openDeck(index=0,intro=null,site=region().name,continuing=true){
  let sel=index,locked=false;
- const progress=tapeProgress(),[n,m]=count8(progress.flat().concat([['高架巡航',total11(),84],['零号保管室',score12(0)+score12(1)+score12(2),15],['共命档案',signed13()+links13().claims.filter(Boolean).length+links13().fuses.reduce((n,b)=>n+count12(b),0)+shift13().filter(x=>x>=0).length,52]])),low=gentleMotion()||!state.fx;
+ const progress=tapeProgress(),[n,m]=count8(progress.flat().concat([['夜班回线',signalCount14(),4],['高架巡航',total11(),84],['零号保管室',score12(0)+score12(1)+score12(2),15],['共命档案',signed13()+links13().claims.filter(Boolean).length+links13().fuses.reduce((n,b)=>n+count12(b),0)+shift13().filter(x=>x>=0).length,52]])),low=gentleMotion()||!state.fx;
  const body='<img aria-hidden="true" id="deckBackdrop" alt=""><div class="dShade"></div><canvas id="spins"></canvas>'+
  '<div class="dTitle"><div>'+stamp8(0)+'余迹 <b>AFTERTRACE</b></div><small>市政录音局　/　档案播放器　2118</small></div>'+
+ btn8('bypass','<span>◉</span>　夜班回线　<kbd>U</kbd>',10,'radioEntry14')+
  '<div class="dMeter"><small>总进度　 /　 '+n+' · '+m+'</small><b>'+Math.floor(n/m*100)+'<i>%</i></b><div><i style="width:'+(100*n/m)+'%"></i></div></div>'+
  '<div class="dDetail"><small id="dStamp"></small><h1 id="dName"></h1><div id="dStory"></div><button id="startRide" data-a="play"></button>'+
  '<button id="launchFold" data-a="launch" data-i="1">复写街区 ↗</button><button id="launchMoon" data-a="launch" data-i="3">月潮回廊 ↗</button></div>'+
@@ -103,7 +107,7 @@ function openDeck(index=0,intro=null,site=region().name,continuing=true){
    if(['arrowright','arrowdown','d'].includes(k))pick(sel+1);
    if(k==='escape')handle('exit');
    if(k==='enter'||k===' ')handle('play');
-   if(k==='n')handle('bypass',9);if(k==='h')handle('launch',3);
+   if(k==='u')handle('bypass',10);if(k==='n')handle('bypass',9);if(k==='h')handle('launch',3);
    if(+k>=1&&+k<=6)pick(+k-1)
  });
  const cv=$('spins');let visual;
@@ -127,7 +131,7 @@ function openDeck(index=0,intro=null,site=region().name,continuing=true){
    if(a==='launch')pick(i);
    if(blocked()){music.cue('error');return}
    locked=true;music.cue('spool');visual.enter=true;
-   const id=sel;
+   const id=sel===0?11:sel;
    let timer=setTimeout(()=>{
     quit8();
     if(intro)intro(id);else dispatch8(id)
@@ -144,12 +148,14 @@ function openDeck(index=0,intro=null,site=region().name,continuing=true){
    $('deckBackdrop').src=tapeJackets[bg];
    archive8.querySelectorAll('.dTab').forEach((el,j)=>{const [x,y]=count8(progress[j]);el.style.setProperty('--fill',100*x/y+'%');el.classList.toggle('active',j===sel);el.setAttribute('aria-pressed',j===sel)});
    $('dStamp').textContent='SIDE A  /  '+pad(sel+1)+'     '+en;
-   $('dName').textContent=name;
+   $('dName').textContent=sel===0?'第十三人':name;
    $('dStory').textContent=blocked()?(sel===4?'先在穹顶车站拾取回溯透镜':'请先把手中的信件送达或退回'):
-    [(continuing?'继续调查':'从此出发')+'　·　'+site,'翻阅散页，穿过一张折叠的城市地图。','跟随时空流质者，找回五段工时。','潜入月下天文台，听见第十三拍。','三封没有送到的人类来信。','从证物和证词里找回同一个夜晚。'][sel];
+    [ledger15().step===12?'尾声　/　归档台':'主线 '+pad(ledger15().step+1)+' / 12　·　'+names13[current15()],'翻阅散页，穿过一张折叠的城市地图。','跟随时空流质者，找回五段工时。','潜入月下天文台，听见第十三拍。','三封没有送到的人类来信。','从证物和证词里找回同一个夜晚。'][sel];
    $('startRide').disabled=blocked();
-   $('startRide').innerHTML=(blocked()?'未接通':[intro?(continuing?'继续调查':'开始探索'):'返回现场','进入街区','查看线路','音律挑战','查看委托','查看档案'][sel])+'　 ⟶';
-   $('launchFold').hidden=sel===1;$('launchMoon').hidden=sel===3||carried();
+   $('startRide').innerHTML=(blocked()?'未接通':[ledger15().step===12?'查看结局':ledger15().step||ledger15().found?'继续主线':'开始主线','进入街区','查看线路','音律挑战','查看委托','查看档案'][sel])+'　 ⟶';
+   const free=$('launchFold');free.hidden=sel===1;
+   free.textContent=sel===0?'自由探索 ↗':'复写街区 ↗';
+   free.dataset.a=sel===0?'bypass':'launch';free.dataset.i=sel===0?'0':'1';$('launchMoon').hidden=sel===3||carried();
    $('dStats').innerHTML='<small>调查进度　/　'+pad(a)+' of '+pad(b)+'</small>'+rows.map(([k,v,n])=>'<div>'+k+'<b>'+pad(v)+' / '+pad(n)+'</b><i style="--v:'+100*v/n+'%"></i></div>').join('');
    archive8.querySelector('.dCounter').textContent='TAPE　'+pad(sel+1)+' / 06　　　拖动选带　·　点击播放';
    if(!start&&!low)for(const el of [$('dName'),$('dStats')])el.animate([{opacity:0,transform:'translateY(11px)'},{opacity:1,transform:'none'}],{duration:350});
