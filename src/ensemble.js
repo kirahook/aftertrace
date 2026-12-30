@@ -100,7 +100,15 @@ function buildCitizen11(id,atlas){
  const wide=male?1.13:1,q=male?1.02:1,sw=wide*183,full=id===3||id===13;
  const torso=y=>y<1130?[pelvis,spine,cl((y-966)/164)]:[spine,chest,cl((y-1130)/135)];
  suit([[811,198,137],[879,193,136],[938,184,127],[1032,full?176:146,full?142:102],[1090,full?178:141,full?144:101],[1180,164,115],[1260,182,128],[1310,183,123],[1370,192,108],[1411,189,91],[1438,133,76],[1460,76,59],[1467,38,44]].map(([y,x,z])=>[y,x*wide,z*q]),fabric,torso,112,94,1);
- suit([[1405,76,58],[1455,68,62],[1505,60,55],[1548,58,55],[1571,50,51]],flesh,y=>[neck,head,cl((y-1490)/82)],56,22);
+ // Blend the throat into the skull behind the jaw. Shade it under the chin and at the collar.
+ const throat=flesh.clone();throat.vertexColors=true;
+ const nape=suit([[1405,76,58],[1455,65,57],[1499,52,49],[1526,49,47],[1554,55,54],[1581,63,60],[1602,64,62]].map(([y,w,d])=>[y,w*(male?1.08:1),d,0,-6]),throat,y=>[neck,head,cl((y-1490)/79)],56,30);
+ const shade=[],points=nape.geometry.attributes.position;
+ for(let i=0;i<points.count;i++){
+   const h=points.getY(i),v=cl((h-1495)/55),a=1-.58*v-.27*gauss((h-1498)/9);
+   shade.push(a,a*(.96-v*.18),a*(.99-v*.09))
+ }
+ nape.geometry.setAttribute('color',new T.Float32BufferAttribute(shade,3));
  suit([[1382,105,86],[1440,102,84],[1475,99,83],[1495,87,77],[1498,81,70],[1452,67,64]],accent,()=>[chest],76,26,.36);
  // Woven collars, flap pockets, copper clasps and a sewn harness.
  const sides=[-1,1],arms=[];
@@ -125,6 +133,9 @@ function buildCitizen11(id,atlas){
     const x=sw+(v>1100?23:40),r=(v>1100?76:61)*wide;
     suit([[v-7,r,r,s*x],[v,r+1,r+1,s*x],[v+9,r,r,s*x]],m,()=>[v>1100?shoulder:elbow],44,4)
    }
+   // A fitted knit lining and articulated wrist keep the palm attached at full flexion.
+   suit([[872,30,35],[879,38,41],[892,43,46],[900,43,46],[915,34,38]].map(([y,x,z])=>[y,x,z,s*(sw+40)]),black,y=>[elbow,wrist,cl((909-y)/42)],36,12);
+   ell(wrist,hands,0,-15,1,26,36,32);
    ell(wrist,hands,0,-44,3,29,55,39);
    const fingers=[];
    for(let j=0;j<5;j++){
@@ -215,6 +226,14 @@ function buildCitizen11(id,atlas){
     const wrist=arms[id-18].wrist;
     if(id===18){
       rim(wrist,gold,-5,-115,51,39,5);ell(wrist,glass,-4,-115,51,34,34,4);
+      // Etched registration marks on the hand lens distinguish its back from a hollow ring.
+      for(const z of [46,56]){
+       for(let k=0;k<12;k++){
+        const a=k*PI/6;
+        box(wrist,gold,-4+27*S(a),-115+27*C(a),z,2,k%3?5:10,1,.4).rotation.z=-a
+       }
+       ell(wrist,light,-4,-115,z,6,6,1)
+      }
       box(wrist,trim,0,-51,54,13,82,14)
     }else{
       box(wrist,black,0,-61,51,114,149,21,4);
@@ -294,8 +313,8 @@ function buildCitizen11(id,atlas){
    const orbit=gauss(dx/40)*gauss(dy/21)*8;
    const cheek=gauss(dx/56)*gauss((dy-46)/36)*5;
    const z=zbase+(back?-1:1)*curve(section,f,1)*Math.pow(Math.max(0,C(a)),back?.9:.74);
-   const y=baseChin+(chin-py)*scale-12*Math.pow(1-f,37)+13*Math.pow(f,19);
-   const width=1+.14*gauss((f-.907)/.108);
+   const y=baseChin+(chin-py)*scale-12*Math.pow(1-f,37)+15*Math.pow(f,15);
+   const width=1+.18*gauss((f-.893)/.105);
    const px=x*half*width;
    if(back)return [px,y,z+S(29*a+f*6)*1.35,head];
    const lift=cl(1-(x/lipW)**2),near=gauss((py-my)/28);
@@ -322,7 +341,7 @@ function buildCitizen11(id,atlas){
  // Fitted eyelids and tear line. Reuse the face's exact deformation deltas.
  const eyeGlints=[],tresses=[],twill=dye('a9acaa',.24,.51),glint=new T.MeshBasicMaterial({color:0xfff4de});
  const lowerJaw=dye(id===23?'b6a4a1':male?'9f6f58':'cc9280',0,.89);
- ell(head,lowerJaw,0,24,10,53,43,55);
+ ell(head,lowerJaw,0,21,18,58,39,57);
  for(const side of sides){
    const sample=(x,py)=>sculpt(py,.5+Math.asin(cl(x/curve(section,(py-top)/(chin-top),0),-.998,.998))/PI,false,false);
    const lash=surface(40,3,dye(elderly?'58443e':'321e21'),(u,t)=>{
@@ -439,7 +458,7 @@ function buildCitizen11(id,atlas){
    chest.rotation.set(.019*S(t*1.7)+.083*proximity,.061*S(.97*t+id),.02*C(t));
    spine.rotation.y=.106+.02*S(.8*t);
    neck.rotation.x=.034*C(1.7*t)+.064*emphasis;
-   head.position.y=82+1.75*S(t*1.5);head.rotation.set(.069*pause-.032*S(t*3.26)*speak+-.028-.037*C(1.5*t)+.015*S(8*t)*speak-.065*tone,.079+.073*S(1.33*t+.6*id),.048*S(t+beat)-tone*.061);
+   head.position.y=76+1.75*S(t*1.5);head.rotation.set(.069*pause-.032*S(t*3.26)*speak+-.028-.037*C(1.5*t)+.015*S(8*t)*speak-.065*tone,.079+.073*S(1.33*t+.6*id),.048*S(t+beat)-tone*.061);
    for(const {s,shoulder,elbow,wrist,fingers} of arms){
     const gesture=(id+beat)%5,active=(id+beat)%2===(s>0?1:0);
     const recoil=motionEase((t-.14)/.54)*gauss((t-1.56-.14*gesture)/.95);
