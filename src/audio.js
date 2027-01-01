@@ -62,6 +62,7 @@ const music=(()=>{
   apply();
  }
  function apply(){
+  if(document.hidden||!state.audio||state.voiceOff)hush17();
   if(ac)master.gain.setTargetAtTime(!document.hidden&&state.audio?state.volume:0,ac.currentTime,.055)
  }
  function cue(k){
@@ -114,8 +115,64 @@ const music=(()=>{
   g.gain.exponentialRampToValueAtTime(.00001,ac.currentTime+.16);
   w.connect(bp).connect(g).connect(master);w.start(0,Math.random(),.17)
  }
+ // Wind is filtered noise. Vocal gestures use a voiced glottal source plus breath,
+ // routed through three moving formants. No speech service or microphone.
+ let wind17,low17,voice17;
+ function breeze17(gust,wet){
+  if(!ac||!state.audio||document.hidden)return;
+  if(!wind17){
+   const w=ac.createBufferSource();
+   w.buffer=noise;w.loop=true;low17=ac.createBiquadFilter();low17.type='bandpass';low17.Q.value=.74;
+   wind17=ac.createGain();wind17.gain.value=0;
+   w.connect(low17).connect(wind17).connect(master);w.start()
+  }
+  const time=ac.currentTime,g=state.fx?Math.max(0,gust):0;
+  low17.frequency.setTargetAtTime(240+390*g+(wet?240:0),time,.14);
+  wind17.gain.cancelScheduledValues(time);
+  wind17.gain.setTargetAtTime(.042*g,time,.12);
+  wind17.gain.setTargetAtTime(0,time+.16,.24)
+ }
+ function hush17(){
+  if(!voice17)return;
+  const {source,breath,gain}=voice17,t=ac.currentTime;
+  voice17=null;gain.gain.cancelScheduledValues(t);
+  gain.gain.setTargetAtTime(0,t,.012);
+  source.stop(t+.06);breath.stop(t+.06)
+ }
+ function speak17(id,text,shot){
+  hush17();
+  if(!ac||!state.audio||!state.volume||state.voiceOff||document.hidden||air||!text||shot.classList.contains('silent13'))return;
+  const start=ac.currentTime+.025,source=ac.createOscillator(),breath=ac.createBufferSource(),gain=ac.createGain();
+  const pitch=[189,112,208,88,134,165,110,210,124,187,133,203,161,98,194,202,96,157,198,124,109,181,144,223,108,209,120,174,193][id]||162;
+  const mouth=[[730,1160,2440],[380,2010,2720],[490,950,2210],[590,1710,2490],[355,820,2060]];
+  const band=mouth[0].map((_,k)=>{
+   const filter=ac.createBiquadFilter(),level=ac.createGain();
+   filter.type='bandpass';filter.Q.value=[5,7,9][k];level.gain.value=[1,.6,.32][k];
+   source.connect(filter);filter.connect(level).connect(gain);return filter
+  });
+  const airGain=ac.createGain();airGain.gain.value=.15;
+  breath.buffer=noise;breath.loop=true;breath.connect(airGain).connect(band[2]);
+  source.type='sawtooth';gain.gain.value=.00001;gain.connect(master);
+  const pace=5.07*(.93+.04*(id%5)),question=/[？?]/.test(text);
+  let end=start;
+  for(let i=0;i<Math.min(text.length,76);i++){
+   if(/[，。？！、…：；\s]/.test(text[i]))continue;
+   const t=start+i/pace,code=text.charCodeAt(i),form=mouth[(code+id)%mouth.length];
+   const f=pitch*(1+.058*Math.sin(.91*i)+.014*(code%7-3)+(question&&i>text.length-5?.12:0));
+   source.frequency.setValueAtTime(f*.98,t);source.frequency.linearRampToValueAtTime(f*(.96+.022*(code%5)),t+.117);
+   band.forEach((b,j)=>b.frequency.setTargetAtTime(form[j]*(.87+pitch*.00089),t,.024));
+   gain.gain.setValueAtTime(.00001,t);gain.gain.linearRampToValueAtTime(.097+.018*(code%3),t+.032);
+   end=t+.16;gain.gain.exponentialRampToValueAtTime(.00001,end)
+  }
+  voice17={source,breath,gain,shot};source.start(start);breath.start(start);
+  source.stop(end+.02);breath.stop(end+.02);
+  source.onended=()=>{if(voice17?.source===source)voice17=null;gain.disconnect()};
+  return ()=>{if(voice17?.source===source)hush17()}
+ }
+
  let air=null;
  function silence(){
+  hush17();
   if(air){air.pause();air=null}
   if($('playhead'))$('playhead').style.width='0';
  }
@@ -137,5 +194,5 @@ const music=(()=>{
   if(document.hidden)air.pause();
   else if(mode==='radio')air.play().catch(silence)
  });
- return {sound,cue,step,apply,tick,tune,broadcast,silence,chime}
+ return {breeze17,speak17,sound,cue,step,apply,tick,tune,broadcast,silence,chime}
 })();

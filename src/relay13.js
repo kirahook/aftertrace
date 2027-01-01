@@ -83,7 +83,7 @@ async function buildShift13(id,data){
  geo.setAttribute('skinWeight',new T.Uint8BufferAttribute(arr('weights',Uint8Array),4,true));
  const [map,rm,normalMap]=maps;
  const material=new T.MeshStandardMaterial({map,metalnessMap:rm,roughnessMap:rm,normalMap,normalScale:new T.Vector2(.62,.62),metalness:.44,roughness:1.38,side:T.DoubleSide});
- group.name=['Shen','Li','Cen','Bai','Wen'][id];const mesh=new T.SkinnedMesh(geo,material);mesh.name='Uniform';mesh.frustumCulled=false;
+ group.name=['Shen','Li','Cen','Bai','Wen'][id];const mesh=new T.SkinnedMesh(geo,material);mesh.castShadow=true;mesh.name='Uniform';mesh.frustumCulled=false;
  const axis=new T.Vector3(0,0,1);group.add(mesh);
  for(const [name,parent,x,y,z,roll] of data.bones){
    const j=new T.Bone(),[, ,px,py,pz,r]=data.bones[parent]||['',0,0,0,0,0];
@@ -203,7 +203,9 @@ function meetCrew13(k,beat=0,returnToRadio=null){
   if(beat===1&&(key==='1'||key==='2'))click('order',+key-1);
   if(beat!==1&&(key==='e'||key==='enter'))click(beat===2?'close':'more')
  });
- play10(archive8);playShift13(scope,k,beat)
+ play10(archive8);playShift13(scope,k,beat);
+ const stop17=music.speak17(24+k,words,archive8.querySelector('.stage10'));
+ if(stop17)scope.end(stop17)
 }
 function crewBook13(){
  return [0,2].map(k=>{

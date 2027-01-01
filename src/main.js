@@ -84,6 +84,7 @@ function cmd(name,arg){
   case 'ending':finish(i);break;
   case 'audio':state.audio=!state.audio;music.apply();music.cue('tap');save();openMenu('settings');break;
   case 'dolly':state.dolly=!state.dolly;resetCamera();firstDraw=true;save();openMenu('settings');break;
+  case 'voice17':state.voiceOff=!state.voiceOff;if(state.voiceOff)music.silence();save();openMenu('settings');break;
   case 'effects':state.fx=!state.fx;save();openMenu('settings');break;
   case 'full':
    (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.catch(()=>say('此窗口不支持全屏'));

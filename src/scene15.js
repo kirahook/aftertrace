@@ -163,7 +163,7 @@ function shoot15(scope,id,person,beat,words){
   hero.position.set(x+offset*2.09,0,z+.59);
   rig.move(t,0,0,.92,0,0,{listen:.36*motionEase(t*1.56),lean:.14*Math.sin(t*1.5),read:beat===1?.38:0});
   scene.userData.guide15.visible=false;
-  r.render(scene,camera)
+  env.cinema17(r,t,{x,z,hero17:hero})
  });
  return true
 }
@@ -200,6 +200,6 @@ function establishing15(scope,id,last){
   camera.fov=36;
   camera.position.set(-.6+u*.74,1.11+.55*u,2.4+dist);
   camera.lookAt(-.17*dist*Math.min(2.35,a),a<1?1:1.24,2.4);
-  camera.updateProjectionMatrix();r.render(scene,camera)
+  camera.updateProjectionMatrix();env.cinema17(r,t,{x:0,z:2.4,hero17:hero})
  })
 }

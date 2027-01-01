@@ -37,7 +37,8 @@ function card15(kicker,title,line,note,actions,accept,close=exit15){
 function brief15(){
  const s=ledger15(),i=s.step,id=current15(),ch=chapters15[i>>1],a=effect13(id);
  const last=s.seals.at(-1);
- const access=last===0?'上次保留的署名能给这一章的设备供电，校准时可用旁路。':last===1?'上次的署名已遮去。证人得到了保护，这一章需要亲手校准。':'找到证物，校准升闸器，再听取当事人的证词。';
+ const path17=rig&&lively15();
+ const access=last===0?'设备认得上一卷的署名，校准时可用旁路。'+(path17?'按 Q 跟随金色箭头。':''):last===1?'上一卷的姓名已遮去。你需要亲手校准设备。'+(path17?'按 Q 跟随青色箭头。':''):'找到证物，校准升闸器，再听取当事人的证词。';
  const line=(i===0?'五十七年前，衡把所有没有回答的人算成了同意。今天轮到你替他们签字。<br>':'')+ch[1+(i%2)];
  const scope=card15('凛　/　调查卷 '+pad((i>>1)+1)+'　·　'+pad(i+1)+' / 12',ch[0],line,
    (i%2?'上一站的决定　'+receipt15(i-1).choice+'<br>':'')+access,

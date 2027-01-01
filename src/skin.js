@@ -19,7 +19,7 @@ function makeLin(parent,{T,mat,group,box}){
   if(im.complete)m.needsUpdate=true;else im.addEventListener('load',()=>m.needsUpdate=true,{once:true});return m
  });
  const surface=new T.MeshStandardMaterial({map,metalnessMap:orm,roughnessMap:orm,normalMap,normalScale:new T.Vector2(.74,.74),metalness:.36,roughness:1.66,side:T.DoubleSide});
- const hero=new T.SkinnedMesh(geo,surface);hero.name='Rin_PBR';hero.frustumCulled=false;root.add(hero);
+ const hero=new T.SkinnedMesh(geo,surface);hero.castShadow=true;hero.name='Rin_PBR';hero.frustumCulled=false;root.add(hero);
  const b={},bones=[],rest=[];
  for(const [name,parentId,x,y,z,roll] of skin9.bones){
   const joint=new T.Bone(),p=parentId<0?root:bones[parentId];
@@ -36,14 +36,19 @@ function makeLin(parent,{T,mat,group,box}){
    box(bag,cloth,s*.067,-.056,-.074,.119,.132,.05);box(bag,trim,s*.071,.009,-.096,.03,.23,.012);
    box(bag,brass,s*.071,.015,-.104,.037,.041,.009)
  }
+ // Waist-mounted rescue streamer. Its pin follows the pelvis, not the camera.
+ const tag17=fabric17(T,.055,.33,webbing17(T));
+ tag17.mesh.position.set(.153,.036,-.165);tag17.mesh.material.map.repeat.x=-1;tag17.mesh.material.map.offset.x=1;tag17.mesh.visible=false;
+ b.Pelvis.add(tag17.mesh);root.userData.tag17=tag17;
  const pelvis=b.Pelvis,legs=[-1,1].map(s=>['Shoulder','Elbow','Hand','Fingers','Clavicle','Thigh','Knee','Boot','Toe','Skirt'].map(k=>b[k+'.'+s]));
  function move(t,p,w,yaw,scan,pose=0,a={}){
   const {hang=0,jump=0,land=0,run=0,pick=0,read=0,wave=0,carry=0,brace=0,reach=0,listen=0,lean=0,burst=0,conduct=0,rest:attune=0,twist=0,climb=0,patch=0,hold=0}=a;
-  root.rotation.y=pi+yaw;bag.scale.setScalar(carry?.999:.00001);
+  tag17.mesh.visible=false;root.rotation.y=pi+yaw;bag.scale.setScalar(carry?.999:.00001);
   if(pose){bones.forEach((o,i)=>{o.position.copy(rest[i][0]);o.quaternion.copy(rest[i][1])});return}
   const pulse=S(t*1.77),rush=run*w,air=jump+hang+burst,sway=S(p-.24)*w,turn=C(p-.18)*w;
   const down=pick*171+land*82+brace*44+hold*66+burst*33+w*(8+14*S(p)**2)+rush*(14+17*C(p*2-.64));
-  pelvis.position.set((-turn*10+1.3*S(t*1.2)-10*pick)*unit,(532+1.2*pulse-down)*unit,(14-pick*81-land*38+climb*19)*unit);
+  const support17=-C(p)*w*(1-air),transfer17=12*support17+7*lean+5*reach;
+  pelvis.position.set((transfer17-turn*10+1.3*S(t*1.2)-10*pick)*unit,(532+1.2*pulse-down)*unit,(14-pick*81-land*38+climb*19)*unit);
   pelvis.rotation.set(.04*jump+.085*burst,.113*sway-.085*pick+.24*twist,.041*turn+.096*lean);
   const bow=.015+w*.075+.2*rush+.81*pick+.18*brace+.15*carry+.24*land+.28*burst+.21*hold+.13*patch;
   b.Spine.rotation.set(.6*bow,-.135*sway-.18*twist,.051*lean);
@@ -60,7 +65,7 @@ function makeLin(parent,{T,mat,group,box}){
    const front=w*(step*(126+42*run)-lift*run*42)+pick*(81+s*45)+brace*44*s+hang*(77*s-81)+jump*(121*s-44)+burst*(98*s-84)+attune*s*58+climb*98+land*(46*s+33)+hold*37;
    const length=441-down-up,d=limit(Math.hypot(front,length),26,441.65);
    const A=-Math.atan2(front,length)-Math.acos(limit((d*d+229*229-212*212)/(458*d),-1,1)),B=pi-Math.acos(limit((229*229+212*212-d*d)/(2*229*212),-1,1));
-   thigh.rotation.set(A-.037,0,s*(.018+.131*pick+.05*brace-.027*w*lift)-.05*lean);
+   thigh.rotation.set(A-.037,0,s*(.018+.131*pick+.05*brace-.027*w*lift)-.05*lean-transfer17/441);
    knee.rotation.set(B-.05,0,0);foot.rotation.set(-A-B+.087+footYaw,.065*s,0);
    toe.rotation.x=-.22*Math.max(0,-step)*w;
    hem.rotation.set(A*.61-.05*pick,.048*sway,s*(.026+.098*pick+.027*w));

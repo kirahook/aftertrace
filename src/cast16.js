@@ -45,6 +45,7 @@ function witness16(id){
 
 function talk16(id,group,mesh,bones,b,unit,maps,skeleton){
  group.name='Cast_'+id;
+ const restX17=b.Pelvis.position.x;
  expression16(id,mesh,unit);
  const {sin,cos,exp}=Math,gauss=x=>exp(-x*x);
  function perform(t,beat=0,words='',still=false,proximity=0){
@@ -60,6 +61,13 @@ function talk16(id,group,mesh,bones,b,unit,maps,skeleton){
   if(mesh.morphTargetInfluences){
    mesh.morphTargetInfluences[0]=voice;
    mesh.morphTargetInfluences[1]=blink
+  }
+  // Move pelvis over the supporting leg. Counter-rotate legs to keep the boots planted.
+  const load17=.017*sin(.68*phase)+.014*weight*(id%2?1:-1);
+  b.Pelvis.position.x=restX17+load17;
+  for(const s of [-1,1]){
+   b['Thigh.'+s].rotation.z=-load17/.775;
+   b['Boot.'+s].rotation.z=load17/.775
   }
   b.Spine.rotation.set(.014*breath+.025*proximity,.032*look,.012*sin(phase));
   b.Chest.rotation.set(-.021*breath+.049*proximity,.081*weight*(id%2?1:-1),-.014*sin(phase));

@@ -51,8 +51,10 @@ function play10(host,inScene=false){
    const bottom=innerHeight-subtitle.getBoundingClientRect().top;
    shot.style.setProperty('--choice10',Math.min(innerHeight-choices.offsetHeight-34,bottom+Math.max(16,innerHeight*.05))+'px')
  };
+ const portrait=shot.querySelector('[data-cast]');
+ const stop17=portrait?music.speak17(+portrait.dataset.cast,shot.querySelector('.speechText10 p').textContent,shot):null;
  const observer=new ResizeObserver(fit);observer.observe(shot);observer.observe(shot.querySelector('.speechText10'));
- const detach=new MutationObserver(()=>{if(!shot.isConnected||host.hidden){observer.disconnect();detach.disconnect()}});
+ const detach=new MutationObserver(()=>{if(!shot.isConnected||host.hidden){stop17?.();observer.disconnect();detach.disconnect()}});
  detach.observe(host,{childList:true,attributes:true,attributeFilter:['hidden']});
  if(host.id==='transcript')detach.observe($('scope'),{childList:true});fit();
  if(inScene)return;

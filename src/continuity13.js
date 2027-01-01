@@ -369,6 +369,9 @@ function openWalk13(id,establish=false){
          operator.animate(t,0,gentleMotion()||!state.fx,near?(hasSignal14(member)?'pass':'receive'):'',scan)
         }
        }
+       p.route17=goal?.[2]!=null?goal:null;
+       p.private17=story&&ledger15().seals.at(-1)===1;
+       p.step17=Math.floor(phase/Math.PI);p.hero17=rig.root;p.scan17=scan;p.gait17=gait;
        mesh.render(rig.renderer,t,p)
      }else Object.assign(host.firstChild.style,{left:(.5+p.x/16)*100+'%',top:(.78+(p.z-6)/55)*100+'%'});
      let best=1.66;nearest=-1;const occupied=[];

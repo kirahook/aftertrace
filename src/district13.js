@@ -594,7 +594,7 @@ function buildDistrict13(id,deep){
     uniforms:{rt:{value:reflection.texture},clock:{value:0},weather:{value:wet?1:0},base:{value:new T.Color(steel)},sun:{value:new T.Color(warm)}},
     vertexShader:`varying vec3 p;varying vec4 q;
      void main(){p=(modelMatrix*vec4(position,1.)).xyz;q=projectionMatrix*viewMatrix*vec4(p,1.);gl_Position=q;}`,
-    fragmentShader:`varying vec3 p;varying vec4 q;uniform float clock,weather;uniform vec3 base,sun;uniform sampler2D rt;
+    fragmentShader:`varying vec3 p;varying vec4 q;uniform float clock,weather;uniform vec3 base,sun;uniform sampler2D rt,mask17;uniform float moss17,gain17;
      float rnd(vec2 v){return fract(sin(dot(v,vec2(98.03,76.1)))*7231.96);}
      float field(vec2 x){vec2 i=floor(x),f=smoothstep(vec2(0),vec2(1),fract(x));return mix(mix(rnd(i),rnd(i+vec2(1,0)),f.x),mix(rnd(i+vec2(0,1)),rnd(i+1.),f.x),f.y);}
      void main(){
@@ -603,7 +603,9 @@ function buildDistrict13(id,deep){
       float n=field(v*.87)*.52+field(v*6.)*.28+field(v*27.)*.2;
       float f=fract(rnd(floor(v*1.7))+clock*.82);
       float d=length(fract(v*1.7)-.5)-f*.55;
-      float drops=weather*sin(85.*d)*(1.-smoothstep(0.,.085,abs(d)))*(1.-f);
+      vec3 layers17=texture2D(mask17,v/16.+.5/256.).rgb;
+      float wet17=smoothstep(.48,.77,layers17.g+.22*weather+.12*(.5-layers17.r));
+      float drops=gain17*wet17*weather*sin(85.*d)*(1.-smoothstep(0.,.085,abs(d)))*(1.-f);
       vec2 uv=q.xy/q.w*vec2(.5,-.5)+.5;
       uv.y+=.037*(n-.48)+.008*drops;
       vec3 r=texture2D(rt,uv).rgb*.5;
@@ -613,7 +615,13 @@ function buildDistrict13(id,deep){
       float bars=smoothstep(.34,.4,abs(fract(v.y*.33+.1*v.x)-.5));
       float lightmix=smoothstep(.44,.64,field(v*.62)+.09*field(v*6.))*(1.-bars*.73);
       vec3 color=mix(.013+base*.33,base*1.5,n)+sun*lightmix*(.13-.09*weather);
-      color=mix(color,r,clamp(.21+.58*fres-.35*rough+.15*weather,.08,.86))+.013*drops;
+      float patina=moss17*smoothstep(.51,.8,layers17.b*.63+n*.37)*smoothstep(1.54,4.3,abs(v.x));
+      color=mix(color,vec3(.09,.13,.051)*(.36+n),patina*.82);
+      color*=1.-.25*wet17;
+      vec3 high17=texture2D(mask17,v/16.+vec2(.007,0.)).rgb;
+      color+=.055*(high17.r-layers17.r);
+      float reflectance=mix(.048+.14*fres,.36+.54*fres,wet17)*(1.-.4*rough);
+      color=mix(color,r,reflectance)+.038*drops;
       color*=.51+.49*min(seam.x,seam.y);color+=rnd(floor(132.*v))*.023;
       gl_FragColor=vec4(color,1.);
       #include <colorspace_fragment>
@@ -628,7 +636,24 @@ function buildDistrict13(id,deep){
  for(const [geo,m,list] of batches.values()){
    const o=keep(new T.InstancedMesh(geo,m,list.length));list.forEach((a,i)=>o.setMatrixAt(i,a));scene.add(o)
  }
+ const air17=deep?field17({T,id,scene,camera,main,floor,leafMat,drops,keep,hash,wet,green,warm,sky,glow}):null;
  let last=-5;
+ const look17=new T.Vector3();
+ function reflect17(r,t){
+   if(t>=last&&t-last<1/20)return;
+   last=t;mirror.copy(camera);mirror.position.y*=-1;
+   camera.getWorldDirection(look17);look17.y*=-1;
+   mirror.lookAt(look17.add(mirror.position));
+   const bg=scene.background,prev=r.getRenderTarget();
+   scene.background=new T.Color(sky).multiplyScalar(.38);
+   try{floor.visible=false;r.setRenderTarget(reflection);r.render(scene,mirror)}
+   finally{r.setRenderTarget(prev);floor.visible=true;scene.background=bg}
+ }
+ function cinema17(r,t,p){
+   air17.update(t,p);floor.material.uniforms.clock.value=state.fx&&!gentleMotion()?t:0;
+   if(camera.getWorldDirection(look17).y<-.1)reflect17(r,t);
+   air17.draw(r,t)
+ }
  function render(r,t,p=null){
    const ratio=r.domElement.width/r.domElement.height;
    if(deep){
@@ -652,21 +677,9 @@ function buildDistrict13(id,deep){
      }
      barriers.position.y+=(p.unlocked?6.35-barriers.position.y:-barriers.position.y)*p.blend;
      barriers.visible=barriers.position.y<5.52;
-     const pos=drops.geometry.attributes.position;
-     drops.visible=state.fx&&!gentleMotion();
-     if(drops.visible){
-      for(let i=1;i<pos.array.length;i+=3)pos.array[i]=(8+pos.array[i]-p.dt*(wet?9:.24))%8;
-      pos.needsUpdate=true
-     }
-     floor.material.uniforms.clock.value=state.fx?t:0;
-     if(t-last>1/23){
-       last=t;mirror.copy(camera);mirror.position.y*=-1;
-       mirror.lookAt(focusX,-focus,focusZ);
-       const bg=scene.background;
-       scene.background=new T.Color(sky).multiplyScalar(.38);
-       floor.visible=false;r.setRenderTarget(reflection);r.render(scene,mirror);r.setRenderTarget(null);
-       floor.visible=true;scene.background=bg
-     }
+     air17.update(t,p);
+     floor.material.uniforms.clock.value=state.fx&&!gentleMotion()?t:0;
+     reflect17(r,t)
    }else{
      // Principal point and horizon exactly follow the existing field cameras.
      let fx,cx,cy;
@@ -688,9 +701,9 @@ function buildDistrict13(id,deep){
      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
    }
    spin.forEach((o,j)=>o.rotation.z=(state.fx?t:0)*(j%2?.21:-.18));
-   r.render(scene,camera)
+   if(deep)air17.draw(r,t);else r.render(scene,camera)
  }
- return {scene,camera,render,dispose(){for(const a of trash)a.dispose();trash.clear()},batches:batches.size}
+ return {scene,camera,render,cinema17,dispose(){for(const a of trash)a.dispose();trash.clear()},batches:batches.size}
 }
 let baseRenderer13,place13=null,placeKey13='',stamp13=-9,renew13=false;
 function clear13(){
