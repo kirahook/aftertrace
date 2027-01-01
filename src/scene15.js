@@ -133,13 +133,14 @@ function shoot15(scope,id,person,beat,words){
  const T=THREE,shot=archive8.querySelector('.stage10'),env=buildDistrict13(id,true),{scene,camera}=env;
  const [x,z]=points13(id)[3],r=rig.renderer,subject=actor.group,hero=rig.root;
  const key=new T.DirectionalLight(0xffefdc,1.02);key.position.set(-3,4,5);scene.add(key);
- subject.scale.setScalar(.001);subject.position.set(x,0,z);
+ subject.visible=true;subject.scale.setScalar(.001);subject.position.set(x,0,z);
  scene.add(hero,subject);hero.visible=true;
  const rim=new T.PointLight(0xffc596,3.2,3);rim.position.set(x-.65,2.21,z-.75);scene.add(rim);
  play10(archive8,true);
  shot.prepend(rig.canvas);shot.classList.add('live15');
  let start,last=-1,w,h;
  const calm=!lively15();
+ actor.ready.then(()=>{last=-1});
  scope.end(()=>{
   subject.position.set(0,0,0);subject.rotation.y=0;subject.scale.setScalar(1);actor.set.add(subject);
   hero.visible=true;hero.position.set(0,0,0);rig.scene.add(hero);rig.canvas.remove();env.dispose();r.setSize(640,640,false);lastRigFrame=-1

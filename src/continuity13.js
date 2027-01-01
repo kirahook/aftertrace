@@ -256,7 +256,7 @@ function openWalk13(id,establish=false){
     if(operator){operator.group.removeFromParent();operator.group.position.set(0,0,0);operator.group.rotation.y=0}
     if(!mesh)return;
     for(const {o} of occupants){
-      o.group.position.set(0,0,0);o.group.scale.setScalar(1);o.group.rotation.set(0,0,0);o.set.add(o.group)
+      o.group.visible=true;o.group.position.set(0,0,0);o.group.scale.setScalar(1);o.group.rotation.set(0,0,0);o.set.add(o.group)
     }
     rig.scene.add(rig.root,rig.drone);rig.root.position.set(0,0,0);rig.drone.position.set(0,0,0);
     rig.drone.visible=false;rig.canvas.remove();rig.renderer.setSize(640,640,false);lastRigFrame=-1;
@@ -387,8 +387,9 @@ function openWalk13(id,establish=false){
      if($('signal12').textContent!==readout)$('signal12').textContent=readout
    })
  };
- const wait=[art13(id),...(rig?cast.map(n=>headFiles11[Math.floor(n/6)]):['unit'])].filter(k=>!img[k]);
- if(wait.length){help('正在接收现场影像…',60000);host.classList.add('loading15');Promise.allSettled(wait.map(k=>loadImage(k))).then(()=>{if(!invalid()){$('hint12').textContent='';host.classList.remove('loading15');setup()}})}else setup()
+ const wait=[art13(id),...(rig?[]:['unit'])].filter(k=>!img[k]).map(k=>loadImage(k));
+ if(rig)for(const n of cast){const o=castMember11(n);if(o&&!o.source)wait.push(o.ready)}
+ if(wait.length){help('正在接收现场影像…',60000);host.classList.add('loading15');Promise.allSettled(wait).then(()=>{if(!invalid()){$('hint12').textContent='';host.classList.remove('loading15');setup()}})}else setup()
 }
 function report13(){
  const events=aftermath13();if(!events.length)return '';

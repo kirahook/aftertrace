@@ -320,5 +320,5 @@ function field12(i,visit=-1,position=null,notice=''){
     else sig.textContent=iso?'字桥　'+progress+' / 3':'物证　'+a.proof.length+' / 3';
    })
  };
- if(rig&&!img.headsD12)loadImage('headsD12').then(start,start);else start()
+ if(rig)Promise.allSettled([0,1].map(j=>castMember11(18+i*2+j).ready)).then(start);else start()
 }

@@ -483,11 +483,15 @@ function buildCitizen11(id,atlas){
 
 const cast11=new Map();
 function castMember11(id){
- if(cast11.has(id))return cast11.get(id);
- const art=img[headFiles11[Math.floor(id/6)]];
- if(!art)return;
- while(cast11.size>=2){const [k,o]=cast11.entries().next().value;o.dispose();cast11.delete(k)}
- const actor=buildCitizen11(id,art);
+ if(!Number.isInteger(id)||!citizens11[id])return;
+ const cached=cast11.get(id);
+ if(cached){cast11.delete(id);cast11.set(id,cached);return cached}
+ while(cast11.size>=3){
+  const cold=[...cast11].find(([,o])=>o.source&&o.group.parent===o.set);
+  if(!cold)break;
+  cold[1].dispose();cast11.delete(cold[0])
+ }
+ const actor=witness16(id);
  const set=new THREE.Scene(),camera=new THREE.PerspectiveCamera(26,1,10,6000);
  const light=(color,power,x,y,z)=>{let l=new THREE.DirectionalLight(color,power);l.position.set(x,y,z);set.add(l)};
  set.add(actor.group,new THREE.HemisphereLight(0xe4eeff,0xd8b8a8,1.43));
@@ -496,7 +500,7 @@ function castMember11(id){
 }
 function film11(container,beat,words){
  const parent=container.querySelector('.actor10[data-cast]');if(!rig||!parent)return;
- const id=+parent.dataset.cast,key=headFiles11[Math.floor(id/6)];
+ const id=+parent.dataset.cast;
  const canvas=document.createElement('canvas');canvas.width=canvas.height=846;
  const ctx=canvas.getContext('2d'),still=gentleMotion()||!state.fx;
  let last=-1,start;
@@ -517,23 +521,23 @@ function film11(container,beat,words){
   }
   if(!still)requestAnimationFrame(render)
  };
- loadImage(key).then(()=>requestAnimationFrame(render)).catch(()=>{})
+ castMember11(id)?.ready.then(o=>{if(o)requestAnimationFrame(render)})
 }
 
 const holograms11=new Map();
 // Draw the two speakers on the current floor live. Keep a render for distant floors.
 function hologram11(id,t,near,flip){
  if(!rig)return;
- const key=headFiles11[Math.floor(id/6)];
- if(!img[key]){loadImage(key).catch(()=>{});return}
  let item=holograms11.get(id);
  if(item&&(!near||Math.abs(t-item.t)<.115))return item.canvas;
+ const o=castMember11(id);
+ if(!o?.source)return item?.canvas;
  if(!item){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=320;
   item={canvas};holograms11.set(id,item)
  }
  item.t=t;
- const o=castMember11(id),r=rig.renderer;
+ const r=rig.renderer;
  const cam=item.cam??=new THREE.OrthographicCamera(-1030,1030,1030,-1030,10,6000);
  cam.position.set(flip?1870:-840,994,3200);cam.lookAt(0,956,0);
  o.perform(t+id,0,'');r.setViewport(0,0,320,320);r.render(o.set,cam);

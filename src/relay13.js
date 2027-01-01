@@ -92,6 +92,7 @@ async function buildShift13(id,data){
    (bones[parent]||group).add(j);b[name]=j;bones.push(j)
  }
  group.updateMatrixWorld(true);const skeleton=new T.Skeleton(bones);mesh.bind(skeleton);
+ if(Number.isInteger(data.cast))return talk16(data.cast,group,mesh,bones,b,unit,maps,skeleton);
  const mood={value:new T.Vector2()};
  faceCrew13(material,mood,unit,id);
  const motion=operatorMotion14(T,b,id);
