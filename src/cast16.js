@@ -5,7 +5,7 @@ async function loadWitness16(id){
  script.src='assets/cast16/'+id+'.js';
  try{
   await new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(Error('Witness timeout '+id)),18000);
+   const timer=setTimeout(()=>reject(Error('Witness timeout '+id)),180000);
    script.onload=()=>{clearTimeout(timer);resolve()};
    script.onerror=()=>{clearTimeout(timer);reject(Error('Missing witness '+id))};
    document.head.append(script)
@@ -18,28 +18,44 @@ async function loadWitness16(id){
  }finally{script.remove();script.payload=null}
 }
 
+// Let slow connections enter the scene while retaining the in-flight Tripo download.
+// The outer group is shared with the camera, so changing bodies never resets framing.
 function witness16(id){
- const group=new THREE.Group(),actor={group,bones:[],perform(){},dispose(){gone=true;group.removeFromParent();body?.dispose()}};
+ const group=new THREE.Group();
  group.name='Witness_'+id;
- let gone=false,body;
- actor.ready=(async()=>{
-  try{
-   body=await loadWitness16(id);
-   body.group.scale.setScalar(1800/1.69);
-   actor.source='Tripo';
-   actor.tris=body.mesh.geometry.index.count/3
-  }catch(e){
-   if(gone)return;
-   console.warn('NPC '+id+' fallback',e);
+ let gone=false,body,timer,resolveFirst,pose;
+ const actor={group,bones:[],ready:new Promise(done=>resolveFirst=done),
+  perform(...args){pose=args;body?.perform(...args)},
+  dispose(){
+   gone=true;clearTimeout(timer);group.removeFromParent();body?.dispose();resolveFirst()
+  }
+ };
+ function install(next,source){
+  if(gone||source==='legacy'&&body){next.dispose();return}
+  if(body){body.group.removeFromParent();body.dispose()}
+  body=next;
+  if(source==='Tripo')body.group.scale.setScalar(1800/1.69);
+  actor.source=source;actor.bones=body.bones;actor.tris=body.tris??body.mesh.geometry.index.count/3;
+  if(pose)body.perform(...pose);
+  group.add(body.group);holograms11.delete(id);resolveFirst(actor);
+  return actor
+ }
+ let backup;
+ function fallback(){
+  return backup??=(async()=>{
+   if(gone||body)return;
    const key=headFiles11[Math.floor(id/6)];
    if(!img[key])await loadImage(key);
-   if(gone)return;
-   body=buildCitizen11(id,img[key]);actor.source='legacy';actor.tris=body.tris
-  }
-  if(gone){body.dispose();return}
-  group.add(body.group);actor.perform=body.perform;actor.bones=body.bones;
-  return actor
- })().catch(e=>console.warn('NPC '+id,e));
+   if(!gone&&!body)return install(buildCitizen11(id,img[key]),'legacy')
+  })().catch(e=>{console.warn('NPC portrait',id,e);resolveFirst()})
+ }
+ timer=setTimeout(fallback,3200);
+ actor.complete=loadWitness16(id).then(model=>{
+  clearTimeout(timer);return install(model,'Tripo')
+ },e=>{
+  clearTimeout(timer);if(gone)return;
+  console.warn('NPC '+id+' fallback',e);return fallback()
+ });
  return actor
 }
 

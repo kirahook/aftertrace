@@ -141,6 +141,7 @@ function shoot15(scope,id,person,beat,words){
  let start,last=-1,w,h;
  const calm=!lively15();
  actor.ready.then(()=>{last=-1});
+ if(calm)actor.complete.then(()=>{last=-1});
  scope.end(()=>{
   subject.position.set(0,0,0);subject.rotation.y=0;subject.scale.setScalar(1);actor.set.add(subject);
   hero.visible=true;hero.position.set(0,0,0);rig.scene.add(hero);rig.canvas.remove();env.dispose();r.setSize(640,640,false);lastRigFrame=-1

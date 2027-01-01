@@ -1654,6 +1654,7 @@ html:not(:has(#archive8[hidden])) #loading:not(.interrupted){background:#101214}
  .dDeck #dStory{font-size:12px;line-height:1.45;margin-bottom:1.4vh}
  #archive8.dDeck #startRide{padding:9px 20px;font-size:13px}
  #archive8.dDeck :is(#launchFold,#launchMoon),.dDeck .dCounter{display:none}
+ #archive8.dDeck #launchFold[data-a="bypass"]:not([hidden]){display:block;margin:0;min-height:34px;font-size:12px;color:#e5f8ff}
  .dDeck #dStats{top:35%;height:auto;width:88%;gap:3vw}
  .dDeck #dStats b{float:right;display:inline;font-size:10px;line-height:1.4}
  .dDeck .dTab span{font-size:clamp(14px,4vw,23px)}

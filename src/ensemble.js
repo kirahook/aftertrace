@@ -521,7 +521,14 @@ function film11(container,beat,words){
   }
   if(!still)requestAnimationFrame(render)
  };
- castMember11(id)?.ready.then(o=>{if(o)requestAnimationFrame(render)})
+ const speaker=castMember11(id);
+ speaker?.ready.then(o=>{
+  if(!o)return;
+  requestAnimationFrame(render);
+  if(still&&o.source==='legacy')speaker.complete.then(upgraded=>{
+   if(upgraded&&parent.isConnected){last=-1;requestAnimationFrame(render)}
+  })
+ })
 }
 
 const holograms11=new Map();
