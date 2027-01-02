@@ -49,6 +49,7 @@ function signal14(index=1,back=()=>openDeck()){
    if(key==='e'||key==='enter')action('send')
  });
  wen14(scope,view);
+ scope.end(()=>music.hush17());
  const buttons=[...archive8.querySelectorAll('[data-a=station]')];
  function row(label,bits,err){
   return '<label>'+label+'</label>'+Array.from({length:8},(_,i)=>{
@@ -57,6 +58,7 @@ function signal14(index=1,back=()=>openDeck()){
   }).join('')
  }
  function paint(msg=''){
+  if(msg.includes('温栀'))music.speak17(28,msg.split('“')[1].split('”')[0],archive8);
   const c=channels14[index],d=drafts[index],done=hasSignal14(index),a=rescue13[index];
   const value=done?c.code:decode14(c,d.phase,d.mask),error=value^c.code;
   view.preview=0;view.pose=done?'pass':'receive';view.power=1-error.toString(2).replace(/0/g,'').length/8;
@@ -84,14 +86,14 @@ function signal14(index=1,back=()=>openDeck()){
  }
  function action(act,n){
   if(act==='exit')return back();
-  if(act==='station'){index=n;return paint()}
+  if(act==='station'){music.hush17();index=n;return paint()}
   if(act==='route'&&signalCount14()===4){
    state.route14=n;save();music.cue('portal');return paint()
   }
   if(act==='call'&&route14()===2)return meetCrew13(index,0,()=>signal14(index,back));
   if(hasSignal14(index)){
    if(act==='send'){
-    let i=order.indexOf(index);
+    music.hush17();let i=order.indexOf(index);
     for(let j=1;j<=4;j++){const next=order[(i+j)%4];if(!hasSignal14(next)||signalCount14()===4){index=next;break}}
     paint()
    }
@@ -108,6 +110,7 @@ function signal14(index=1,back=()=>openDeck()){
   }
   if(act==='send'){
    if(error){music.cue('error');return paint('温栀　“还有 '+(error.toString(2).split('1').length-1)+' 位不一致。先别发，让我帮你听听。”　按 Q 获取提示。')}
+   music.speak17(24+index,c.note,archive8);
    state.signal14=((state.signal14||0)|(1<<index))&15;
    save();music.cue('find');trace12('cloud')
   }

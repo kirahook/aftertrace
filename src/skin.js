@@ -29,6 +29,7 @@ function makeLin(parent,{T,mat,group,box}){
   joint.rotation.z=roll-r;b[name]=joint;bones.push(joint);rest.push([joint.position.clone(),joint.quaternion.clone()])
  }
  root.updateMatrixWorld(true);hero.bind(new T.Skeleton(bones));
+ const drape=tailor18(hero,bones,unit,31);
  const bag=group(b.Chest,0,-.042,-.234);bag.name='Satchel';
  const cloth=mat(0x494b3c,.09,.85),trim=mat(0x171d25),brass=mat(0xc9a456,.6);
  box(bag,cloth,0,0,0,.279,.322,.119,.023);box(bag,trim,0,.09,-.062,.292,.11,.032);
@@ -44,7 +45,7 @@ function makeLin(parent,{T,mat,group,box}){
  function move(t,p,w,yaw,scan,pose=0,a={}){
   const {hang=0,jump=0,land=0,run=0,pick=0,read=0,wave=0,carry=0,brace=0,reach=0,listen=0,lean=0,burst=0,conduct=0,rest:attune=0,twist=0,climb=0,patch=0,hold=0}=a;
   tag17.mesh.visible=false;root.rotation.y=pi+yaw;bag.scale.setScalar(carry?.999:.00001);
-  if(pose){bones.forEach((o,i)=>{o.position.copy(rest[i][0]);o.quaternion.copy(rest[i][1])});return}
+  if(pose){drape(t,0,true);bones.forEach((o,i)=>{o.position.copy(rest[i][0]);o.quaternion.copy(rest[i][1])});return}
   const pulse=S(t*1.77),rush=run*w,air=jump+hang+burst,sway=S(p-.24)*w,turn=C(p-.18)*w;
   const down=pick*171+land*82+brace*44+hold*66+burst*33+w*(8+14*S(p)**2)+rush*(14+17*C(p*2-.64));
   const support17=-C(p)*w*(1-air),transfer17=12*support17+7*lean+5*reach;
@@ -82,6 +83,7 @@ function makeLin(parent,{T,mat,group,box}){
    hand.rotation.set(.056*S(t*1.4+s)-.34*read+.21*scan+.13*sway*s-.24*conduct,read*s*.63,s*(.12+wave*.31*S(t*9)));
    fingers.rotation.set(-.05-.24*run-.37*brace-.25*pick-.28*hang,0,-.035*s)
   }
+  drape(t,w*(1+run)+pick+land+reach)
  }
  move(0,0,0,pi,0);
  return {root,move}

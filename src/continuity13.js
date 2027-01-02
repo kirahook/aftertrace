@@ -148,7 +148,8 @@ function manual13(id){
   else if(value!==target){$('echo12').textContent='偏差 '+Math.abs(value-target)+'，需要继续调整。';music.cue('error');return}
   log.fuses[id]=3;save();music.cue('portal');openWalk13(id);trace12('fold')
  };
- panel8('zero12',frame12(body,art13(id)),click,k=>{if(k==='escape')click('back');if(k==='enter'||k==='e')click('apply');if(k==='1'||k==='2')click('step',+k-1)})
+ const panel=panel8('zero12',frame12(body,art13(id)),click,k=>{if(k==='escape')click('back');if(k==='enter'||k==='e')click('apply');if(k==='1'||k==='2')click('step',+k-1)});
+ const stop18=music.speak17(29,text,archive8);if(stop18)panel.end(stop18)
 }
 function device13(id,index){
  const log=links13(),clue=clue13[id],a=effect13(id),unlocked=log.fuses[id]===3;
@@ -308,7 +309,7 @@ function openWalk13(id,establish=false){
      const axis=(k,n)=>+(keys.has(k)||keys.has(n));
      if(keys.has('z')||keys.has('x'))angle=clamp(angle+(keys.has('x')?1:-1)*dt,-.72,.72);
      let u=axis('d','arrowright')-axis('a','arrowleft'),v=axis('s','arrowdown')-axis('w','arrowup'),len=Math.hypot(u,v);
-     if(contact15){goal=null;len=0;if(performance.now()-contact15.at>=420){stop(contact15.j);return}}
+     if(contact15){goal=null;len=0;if(performance.now()-contact15.at>=620){stop(contact15.j);return}}
      if(len){goal=null;[u,v]=[u*Math.cos(p.angle)-v*Math.sin(p.angle),v*Math.cos(p.angle)+u*Math.sin(p.angle)]}
      if(goal){
        u=goal[0]-p.x;v=goal[1]-p.z;len=Math.hypot(u,v);
@@ -350,15 +351,17 @@ function openWalk13(id,establish=false){
         w=innerWidth;h=innerHeight;const ratio=Math.min(1.36,devicePixelRatio,1570/w,1000/h);rig.renderer.setSize(Math.floor(w*ratio),Math.floor(h*ratio),false)
        }
        p.destination=goal||places[next];
-       const reach15=contact15?motionEase((performance.now()-contact15.at)/360):0;
-       rig.move(t,phase,gait,p.yaw,scan,0,{run:runBlend,lean:lean15*.83,twist:lean15*.53,land:Math.max(0,stop15)*.16,reach:reach15*.85,read:reach15*.28});rig.root.position.set(p.x,0,p.z);
+       const touch=contact15?(performance.now()-contact15.at)/620:0;
+       const reach15=motionEase(touch*2.18)*(1-.51*motionEase((touch-.72)/.28));
+       const j18=contact15?.j,parcel=j18===0||j18===2,person=j18>=3;
+       rig.move(t,phase,gait,p.yaw,scan,0,{run:runBlend,lean:lean15*.83,twist:lean15*.53,land:Math.max(0,stop15)*.16,pick:parcel?reach15*.72:0,patch:j18===1?reach15*.85:0,reach:person?reach15*.82:0,listen:person?reach15*.28:0});rig.root.position.set(p.x,0,p.z);
        rig.drone.position.set(p.x+.69,1.61+.074*Math.sin(t*2.6)+scan*.29,p.z+.19);
        rig.drone.rotation.set(.057,Math.sin(t)*.54,.13*Math.cos(t*1.23));
        for(const {o,x,z} of occupants){
         o.group.visible=!silent&&unlock&&p.z<z+16&&p.z>z-5;
         if(o.group.visible){const angle=clamp(Math.atan2(p.x-x,Math.max(.2,p.z-z)),-1.08,1.08);
         o.group.rotation.y+=(angle-o.group.rotation.y)*blend;
-        o.perform(t,0,'',gentleMotion()||!state.fx,Math.max(0,1-Math.hypot(p.x-x,p.z-z)/4))}
+        o.perform(t,0,'',gentleMotion()||!state.fx,Math.max(0,1-Math.hypot(p.x-x,p.z-z)/4),person&&places[j18][0]===x&&places[j18][1]===z?reach15:0)}
        }
        if(operator){
         const [x,z]=places[dutyIndex];operator.group.visible=p.z>z-6;

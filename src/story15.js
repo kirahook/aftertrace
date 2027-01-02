@@ -28,11 +28,14 @@ function begin15(){
 }
 function card15(kicker,title,line,note,actions,accept,close=exit15){
  const html='<article><header><span>'+kicker+'</span>'+btn8('back','返回　Esc')+'</header><div class="sprocket15" aria-hidden="true">'+order15.map((_,i)=>'<i class="'+(i<ledger15().records.length?'lit':i===ledger15().step?'now':'')+'"></i>').join('')+'</div><h1>'+title+'</h1><p>'+line+'</p><div class="memo15">'+note+'</div><footer>'+actions.map((t,i)=>btn8('choose',t,i)).join('')+'</footer></article>';
- return panel8('card15',html,(a,n)=>a==='back'?close():accept(n),k=>{
+ const scope=panel8('card15',html,(a,n)=>a==='back'?close():accept(n),k=>{
   if(k==='escape')return close();
   if(actions.length===1&&(k==='e'||k==='enter'))accept(0);
   if(+k>=1&&+k<=actions.length)accept(+k-1)
- })
+ });
+ const stop=music.speak17(29,archive8.querySelector('article>p').textContent,archive8);
+ if(stop)scope.end(stop);
+ return scope
 }
 function brief15(){
  const s=ledger15(),i=s.step,id=current15(),ch=chapters15[i>>1],a=effect13(id);

@@ -39,6 +39,7 @@ function well9(line=-1){
  const notice=(msg,d=2.4)=>{delay=clock+d;$('wHint').textContent=msg};
  function persist(){if(side)decks[line]={x,floor};else{a.x=x;a.floor=floor}save()}
  m.end(persist);
+ const deck18=trackSet18(m,side?line+7:4,heights);
  const showName=()=>$('wFloor').textContent=levels[floor]+'　0'+(floor+1)+'F';
  showName();
  function target(){
@@ -148,7 +149,8 @@ function well9(line=-1){
  }
  function paint(w,h){
   const now=gentleMotion()||!state.fx?0:clock;
-  if(side){
+  if(deck18)deck18(c,cx,0,1536,1024);
+  else if(side){
    const view=bg.height*1.5,pan=(bg.width-view)*clamp(.5+(cx-768)/2500,0,1);
    c.drawImage(bg,pan,0,view,bg.height,0,0,1536,1024);
    c.fillStyle='#08171d55';c.fillRect(0,0,1536,1024);

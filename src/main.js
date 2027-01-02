@@ -19,7 +19,7 @@ function cmd(name,arg){
  if(name==='moon'&&!mode){enterTide();return}
  if(mode==='lens'){lensCmd(name);return}
  if(mode==='film'){
-  if(name==='pause'){roll.paused=!roll.paused;$('pause').textContent=roll.paused?'继续':'暂停'}
+  if(name==='pause'){roll.paused=!roll.paused;music.pause18(roll.paused);$('pause').textContent=roll.paused?'继续':'暂停'}
   if(['skip','close','settings'].includes(name))stopFilm();
   return
  }

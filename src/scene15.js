@@ -39,9 +39,14 @@ function inspect15(id,back){
  });
  const holder=$('object15'),msg=$('read15'),dial=$('dial15');
  const delta=()=>((angle-target)%360+540)%360-180;
+ let locked18=false;
+ scope.end(()=>music.hush17());
  function refresh(){
    const d=delta(),lock=Math.abs(d)<=14;
    dial.style.setProperty('--turn',50+d/3.75+'%');dial.classList.toggle('aligned',lock);
+   if(lock&&!locked18)music.speak17(29,clue[1],holder);
+   if(!lock&&locked18)music.hush17();
+   locked18=lock;
    msg.textContent=lock?clue[1]+'　按 E 记录。':'拖动旋转，找到背面的刻痕。'+(d<0?'向右':'向左')+'转 '+Math.round(Math.abs(d))+'°';
    holder.querySelector('span').textContent=lock?'痕迹吻合':Math.round((angle%360+360)%360)+'°'
  }
@@ -160,9 +165,10 @@ function shoot15(scope,id,person,beat,words){
   camera.position.set(x+offset+.33-.15*dolly,1.59+.035*beat,z+dist);
   camera.fov=31.2;camera.lookAt(x+offset,narrow?1.39:1.505,z);camera.updateProjectionMatrix();
   subject.rotation.y=.28+.032*Math.sin(t*.71);
-  actor.perform(t,beat,words,calm);
+  const answer=calm?0:motionEase((t-.18)*1.8)*(1-motionEase((t-1.24)*1.4));
+  actor.perform(t,beat,words,calm,0,beat===1?.74*answer:0);
   hero.position.set(x+offset*2.09,0,z+.59);
-  rig.move(t,0,0,.92,0,0,{listen:.36*motionEase(t*1.56),lean:.14*Math.sin(t*1.5),read:beat===1?.38:0});
+  rig.move(t,0,0,.92,0,0,{listen:.36*motionEase(t*1.56),lean:.14*Math.sin(t*1.5),read:beat===1?.38:0,reach:beat===1?.45*answer:0,hold:.16*answer});
   scene.userData.guide15.visible=false;
   env.cinema17(r,t,{x,z,hero17:hero})
  });

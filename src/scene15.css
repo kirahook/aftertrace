@@ -62,3 +62,10 @@
 }
 @media(max-height:500px){.opening15 :is(h1,p,.memo15,footer){max-width:65vw}.opening15 p{line-height:1.52}}
 @media(prefers-reduced-motion:no-preference){.opening15>canvas{animation:read15 .6s ease-out both}}
+:is(#overlay,#scope,#archive8) .stage10 .speechText10 .rewind18{
+ pointer-events:auto;display:inline-flex;align-items:center;vertical-align:middle;
+ min-height:30px;margin-left:16px;padding:0 7px;cursor:pointer;
+ font:normal 12px "Microsoft YaHei UI",sans-serif;color:#c4e4eb;letter-spacing:.08em;
+ background:linear-gradient(to right,#97dce5 var(--played,0%),#c1e6ff47 0) bottom left/100% 1px no-repeat;
+}
+:is(#overlay,#scope,#archive8) .stage10 .speechText10 .rewind18:hover{color:#ffe6b2}

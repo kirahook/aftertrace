@@ -94,7 +94,7 @@ async function buildShift13(id,data){
  group.updateMatrixWorld(true);const skeleton=new T.Skeleton(bones);mesh.bind(skeleton);
  if(Number.isInteger(data.cast))return talk16(data.cast,group,mesh,bones,b,unit,maps,skeleton);
  const mood={value:new T.Vector2()};
- faceCrew13(material,mood,unit,id);
+ const face=expression16(24+id,mesh,unit),drape=tailor18(mesh,bones,unit,id+24);
  const motion=operatorMotion14(T,b,id);
  function animate(t,beat=0,low=false,pose='',signal=0){
    if(low)t=1.35;
@@ -103,8 +103,9 @@ async function buildShift13(id,data){
    const nod=response?Math.sin(Math.min(t*4,Math.PI)):0;
    const refuse=beat===3;
    const blink=low?0:Math.max(0,1-Math.abs((t+.43*id+1.7)%3.89-3.6)/.115);
-   const talk=beat&&!low&&t<6.3&&Math.sin(4.9*t)>-.73?.61*Math.pow(Math.sin(t*12.6+.66*Math.sin(t*7.3)),2):0;
-   mood.value.set(blink,talk);
+   const talk=low?0:music.level18(id+24);
+   const words=beat?archive8.querySelector('.speechText10 p')?.textContent||'':'';
+   face(t,words,blink,talk,low);mood.value.set(blink,talk);
    b.Spine.rotation.set(.014*s+.021*active,look*.024,.009*s);
    b.Chest.rotation.set(-.011*s,active*(id%2?.09:-.085),-.013*s);
    b.Neck.rotation.set(.025*s,look*.04,.01*s);
@@ -120,41 +121,11 @@ async function buildShift13(id,data){
      j('Hand').rotation.set(.045*s+.15*reach,sign*.32*reach,sign*.12*Math.sin(3*t)*reach);
      j('Fingers').rotation.x=-.12-.13*reach
    }
-   motion.mix(performance.now()*.001,pose||(beat===1?'receive':beat===2?'pass':''),low,signal)
+   motion.mix(performance.now()*.001,pose||(beat===1?'receive':beat===2?'pass':''),low,signal);
+   drape(t,active,low)
  }
  return {id,group,mesh,bones,animate,mood,dispose(){motion.dispose();group.removeFromParent();for(const v of [...maps,skeleton,geo,material])v.dispose()}}
 }
-// Correctives in bind coordinates follow the head through every camera and every pose.
-function faceCrew13(material,mood,unit,id){
- const [eye,half,lip,z,cx,w]=[[912,22,882,27,0,13],[893,21,862,24,-1,12],[914.5,21,884,72,-1.9,12.5],[904,22.5,872,44,.4,12.2],[928,18,897,32,1,10]][id];
- material.customProgramCacheKey=()=> 'night-watch-13';
- material.onBeforeCompile=s=>{
-  s.uniforms.emotion13=mood;
-  s.uniforms.unit13={value:unit};
-  s.uniforms.features13={value:new THREE.Vector4(eye,half,lip,z)};
-  s.uniforms.origin13={value:new THREE.Vector2(cx,w)};
-  s.vertexShader='varying vec3 local13; uniform float unit13;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlocal13=position/unit13;');
-  s.fragmentShader='varying vec3 local13; uniform vec2 emotion13,origin13; uniform vec4 features13;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-   vec2 p13=local13.xy-vec2(origin13.x,0.);
-   float area13=smoothstep(features13.w-4.,features13.w+3.,local13.z)*(1.-smoothstep(36.,47.,abs(p13.x)))*smoothstep(features13.z-14.,features13.z-6.,p13.y)*(1.-smoothstep(features13.x+8.,features13.x+16.,p13.y));
-   vec4 lid13=vec4(0.); if(area13>0. && emotion13.x>0.001){
-     float x=(abs(p13.x)-features13.y)/origin13.y;
-     float y=p13.y-features13.x-1.1*x;
-     float lineY=9.-13.*emotion13.x+(3.-5.*emotion13.x)*(1.-x*x);
-     float lid=1.-smoothstep(1.,1.24,length(vec2(.93*x,y/6.3)));
-     float line=(1.-smoothstep(.48,1.55,abs(y-lineY)))*(1.-smoothstep(.79,1.14,abs(x)));
-     vec3 skin=mix(diffuseColor.rgb, vec3(.82,.504,.432),.62)*(1.-.18*max(0.,1.-abs(y-lineY)*.13));
-     lid13=vec4(mix(skin*.75,vec3(.026,.009,.018),line),area13*lid*smoothstep(.006,.073,diffuseColor.r)*smoothstep(lineY-1.5,lineY+.2,y)*smoothstep(.03,.36,emotion13.x));
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.024,.04),line*area13*.64*smoothstep(.04,.32,emotion13.x));
-   }
-   if(area13>0. && emotion13.y>.001){
-     vec2 a=vec2(p13.x/(7.2-emotion13.y), (p13.y-features13.z+emotion13.y*1.3)/(.62+emotion13.y*2.7));
-     float openLip=(1.-smoothstep(.81,1.16,length(a)))*smoothstep(.05,.3,emotion13.y);
-     diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.129,.028,.035),vec3(.64,.21,.19),smoothstep(.26,.83,-a.y)),area13*openLip);
-   }`).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=1.-area13;').replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,lid13.rgb,lid13.a);\n#include <opaque_fragment>')
- }
-}
-
 function playShift13(scope,k,beat){
  const parent=archive8.querySelector('.duty13');
  if(!rig)return;

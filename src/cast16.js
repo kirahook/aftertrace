@@ -35,7 +35,7 @@ function witness16(id){
   if(body){body.group.removeFromParent();body.dispose()}
   body=next;
   if(source==='Tripo')body.group.scale.setScalar(1800/1.69);
-  actor.source=source;actor.bones=body.bones;actor.tris=body.tris??body.mesh.geometry.index.count/3;
+  actor.mesh=body.mesh;actor.source=source;actor.bones=body.bones;actor.tris=body.tris??body.mesh.geometry.index.count/3;
   if(pose)body.perform(...pose);
   group.add(body.group);holograms11.delete(id);resolveFirst(actor);
   return actor
@@ -62,22 +62,18 @@ function witness16(id){
 function talk16(id,group,mesh,bones,b,unit,maps,skeleton){
  group.name='Cast_'+id;
  const restX17=b.Pelvis.position.x;
- expression16(id,mesh,unit);
+ const face=expression16(id,mesh,unit),drape=tailor18(mesh,bones,unit,id);
  const {sin,cos,exp}=Math,gauss=x=>exp(-x*x);
- function perform(t,beat=0,words='',still=false,proximity=0){
+ function perform(t,beat=0,words='',still=false,proximity=0,exchange=0,channel=id){
   if(still)t=1.42;
   const pace=.93+.04*(id%5),phase=pace*t+id*.77;
   const breath=sin(1.71*phase),look=sin(.78*phase),pause=gauss(((phase+3)%4.7-2.4)/.52);
   const tone=/[？?]/.test(words)?1:/死|救|停|失|夜|等不到|最后|抹去|怕|病|错|碎/.test(words)?-1:0;
-  const tick=t*5.07*pace,syl=words[Math.floor(tick)]||'。';
-  const voice=still||/[，。？！、…：；\s]/.test(syl)?0:gauss((tick%1-.47)/.29);
-  const lift=words.length?motionEase(t*2.4)*motionEase((words.length/5.07/pace+.87-t)*1.45):0;
-  const weight=(.57+.28*sin(2.21*t+.8*beat)+.14*sin(3.71*t))*lift;
-  const blink=still?0:gauss(((phase+1.9)%3.89-1.47)/.085);
-  if(mesh.morphTargetInfluences){
-   mesh.morphTargetInfluences[0]=voice;
-   mesh.morphTargetInfluences[1]=blink
-  }
+  const voice=still||!words?0:music.level18(channel);
+  const lift=words.length?motionEase(t*2.4)*(.21+.79*voice):0;
+  const weight=(.56+.26*sin(2.21*t+.8*beat)+.14*sin(3.71*t))*lift;
+  const blink=still?0:Math.max(gauss(((phase+1.9)%3.89-1.47)/.092),.91*gauss((t-.73-(id%5)*.31)/.079));
+  face(t,words,blink,voice,still);
   // Move pelvis over the supporting leg. Counter-rotate legs to keep the boots planted.
   const load17=.017*sin(.68*phase)+.014*weight*(id%2?1:-1);
   b.Pelvis.position.x=restX17+load17;
@@ -95,13 +91,14 @@ function talk16(id,group,mesh,bones,b,unit,maps,skeleton){
    const j=k=>b[k+'.'+s],lead=(id+beat)%2===(s>0?1:0),kind=(id+beat)%4;
    const e=weight*(lead?1:kind===2?.68:.06);
    const handoff=beat===5?gauss((t-1.38)/.75):proximity*.46;
-   const reach=lead?handoff:0;
+   const reach=lead?Math.max(handoff,exchange):0;
    j('Clavicle').rotation.set(-.046*e,0,.043*s*e);
    j('Shoulder').rotation.set(-.045-.021*breath-.39*e-.54*reach,-s*(.18*e+.14*reach),s*(-.076+.018*look+.074*e));
    j('Elbow').rotation.set(-.22-.046*look-(kind===1?.86:1.26)*e-.23*reach,-s*(.08+.32*e),-s*(.03+.15*e));
-   j('Hand').rotation.set(.053*breath+.16*e*cos(3*t),s*(.48*e+.2*reach),s*.125*sin(2.4*t)*e);
-   j('Fingers').rotation.x=-.093-.065*e
+   j('Hand').rotation.set(.053*breath+.16*e*cos(3*t),s*(.48*e+.5*reach),s*.125*sin(2.4*t)*e);
+   j('Fingers').rotation.x=-.093-.065*e-.26*reach
   }
+  drape(t,weight+exchange,still)
  }
  return {id,group,mesh,bones,perform,dispose(){group.removeFromParent();for(const v of [...maps,skeleton,mesh.geometry,mesh.material])v.dispose()}}
 }
@@ -117,36 +114,3 @@ const features16=[
  [0,910,18,875,29],[-3,913,20,878,70],[10,920,20,881,32],[3,929,18,893,37],
  [10,930,18,894,32],[7,928,19,886,25],[4,930,19,886,30],[4,930,21,887,31]
 ];
-function expression16(id,mesh,unit){
- const [cx,eye,half,lip,depth]=features16[id];
- const geo=mesh.geometry,src=geo.attributes.position;
- const jaw=new Float32Array(src.count*3),lid=new Float32Array(src.count*3);
- const bell=v=>Math.exp(-v*v),ramp=x=>Math.max(0,Math.min(x,1));
- for(let i=0;i<src.count;i++){
-  const x=src.getX(i)/unit-cx,y=src.getY(i)/unit,z=src.getZ(i)/unit;
-  if(z<depth||Math.abs(x)>43||y<lip-39||y>eye+18)continue;
-  const front=ramp((z-depth)/8),a=front*bell(x/20)*bell((y-lip+9)/17)*ramp((lip+4-y)/7);
-  jaw[3*i]=-unit*.04*x*a;
-  jaw[3*i+1]=-unit*3.6*a;
-  jaw[3*i+2]=-unit*1.24*a;
-  const dy=y-eye,dx=Math.abs(x)-half;
-  const emphasis=[1,5,7,10,14,19,22].includes(id)?.37:.83;
-  lid[3*i+1]=-unit*front*emphasis*bell(dx/10)*bell(dy/9)*(dy+1.3)
- }
- geo.morphTargetsRelative=true;
- geo.morphAttributes.position=[jaw,lid].map(a=>new THREE.BufferAttribute(a,3));
- mesh.updateMorphTargets();
- const m=mesh.material;
- m.customProgramCacheKey=()=>'witness16';
- m.onBeforeCompile=s=>{
-  s.uniforms.centre16={value:new THREE.Vector3(cx,(eye+lip)*.5,depth)};
-  s.uniforms.unit16={value:unit};
-  s.vertexShader='varying vec3 bind16; uniform float unit16;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nbind16=position/unit16;');
-  s.fragmentShader='varying vec3 bind16; uniform vec3 centre16;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-   vec3 local16=bind16-centre16;
-   float face16=smoothstep(-7.,6.,local16.z)*(1.-smoothstep(.78,1.16,length(local16.xy/vec2(53.,72.))));
-   roughnessFactor=mix(roughnessFactor,max(.79,roughnessFactor),face16);
-   diffuseColor.rgb*=1.+face16*.08;
-  `).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=1.-face16;')
- }
-}

@@ -6,6 +6,7 @@ function run11(i){
  '<div class="help11">A D　移动　　　 空格　连跳　　　 Shift　冲刺　　　 F　切换苔藓　　　 Q　脉冲　　　 E　互动</div>'+
  '<div class="touch11">'+['a','d','w','s','shift','f','q','e'].map((k,j)=>'<button data-key="'+k+'">'+['◀','▶','▲','▼','冲刺','切换','脉冲','互动'][j]+'</button>').join('')+'</div>'+
  '<aside id="guide11" hidden><h2>高架巡航</h2><p>起点按 E 背起物资，送到 05。左右移动，空格或 W 连跳两次，Shift 飞越缺口。坠落会消耗耐久，交货前留意红色灯束。</p><p>F 切换到苔藓，用方向键或 WASD 飞行。接近 03 按 E 接管巡灯，把红光变成维修光。靠近 06 按 Q 显影后按 E 搜救。F 返回凛。</p><p>在 04 等白针经过亮区按 E。校准后下层多一条捷径。交货、接管、校准完成后，在 07 决定这片街区的命运。01 测绘和 02 取证可在重访时补齐。</p><p>每次出发只带一个临时模块。已完成的目标和苔藓改装永久保留。触屏长按方向，双击上箭头连跳。</p>'+btn8('guide','返回巡航　↗')+'</aside>',act,key);
+ const skyline18=trackSet18(ctx,i);
  const cv=$('road11'),c=cv.getContext('2d'),manual=$('guide11'),label=archive8.querySelector('.read11 b'),bar=archive8.querySelector('.power11 i'),track=archive8.querySelector('.track11');
  archive8.style.setProperty('--ice',m.accent);
  sim.msg(done(4)?'重访　·　寻找尚未点亮的标记':'按 E 背起物资。连跳登台，F 切换苔藓。',4);
@@ -83,7 +84,8 @@ function run11(i){
   y+=(clamp((a.remote?a.by:a.y)-H*.704,-100,1190-H)-y)*(1-Math.exp(-dt*6.7));
   c.setTransform(z*d,0,0,z*d,0,0);
   const bg=img[plate11(i)],s=Math.max(W*1.12/bg.width,H*1.18/bg.height);
-  c.drawImage(bg,-(bg.width*s-W)*(.08+.84*x/(2780-W)),-(bg.height*s-H)*clamp((100+y)/(1290-H),0,1),bg.width*s,bg.height*s);
+  if(skyline18)skyline18(c,x,y,W,H);
+  else c.drawImage(bg,-(bg.width*s-W)*(.08+.84*x/(2780-W)),-(bg.height*s-H)*clamp((100+y)/(1290-H),0,1),bg.width*s,bg.height*s);
   const fog=c.createLinearGradient(0,0,0,H);
   const dim=m.danger==='停电'&&!done(2)&&!a.scan;
   fog.addColorStop(0,'#051526b6');fog.addColorStop(.44,dim?'#020a17d5':'#111b2c39');fog.addColorStop(1,'#04101abd');c.fillStyle=fog;c.fillRect(0,0,W,H);

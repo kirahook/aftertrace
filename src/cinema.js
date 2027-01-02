@@ -32,7 +32,7 @@ function portrait10(sheet,id,cls=''){
 }
 function scene10({art,focus='50% 50%',sheet,id=0,who,detail,words,actions,page='',shot=0,cls='',lead=false,close=false,tag='档案回声',hint=''}) {
  const motion=lead?shot%4:(id+shot)%4;
- return '<section data-beat="'+shot+'" class="stage10 '+cls+(lead?' lead10':'')+' shot'+shot%3+'">'+
+ return '<section data-set="'+art+'" data-beat="'+shot+'" class="stage10 '+cls+(lead?' lead10':'')+' shot'+shot%3+'">'+
  '<img alt="" class="place10" style="object-position:'+focus+'" src="'+source9(art)+'"><div class="wash10"></div>'+
  '<div class="rim10"></div><div class="slate10">'+stamp8(0)+'<div>'+tag+'<small>'+detail+'</small></div></div>'+
  (page?'<div class="count10">'+page+'</div>':'')+(close?dismiss():'')+
@@ -52,9 +52,17 @@ function play10(host,inScene=false){
    shot.style.setProperty('--choice10',Math.min(innerHeight-choices.offsetHeight-34,bottom+Math.max(16,innerHeight*.05))+'px')
  };
  const portrait=shot.querySelector('[data-cast]');
- const stop17=portrait?music.speak17(+portrait.dataset.cast,shot.querySelector('.speechText10 p').textContent,shot):null;
+ if(state.audio&&state.volume&&!state.voiceOff&&!shot.classList.contains('silent13')){
+   const rewind=document.createElement('button');
+   rewind.type='button';rewind.textContent='↺  重听';rewind.className='rewind18';
+   rewind.setAttribute('aria-label','重新播放这句中文配音');
+   shot.querySelector('.speechText10>b')?.append(rewind)
+ }
+ const speaker=portrait?+portrait.dataset.cast:shot.querySelector('.mos10')?30:29;
+ const stop17=shot.querySelector('.duty13')?null:music.speak17(speaker,shot.querySelector('.speechText10 p').textContent,shot);
+ const stopSet=!inScene&&rig?backdrop18(shot):null;
  const observer=new ResizeObserver(fit);observer.observe(shot);observer.observe(shot.querySelector('.speechText10'));
- const detach=new MutationObserver(()=>{if(!shot.isConnected||host.hidden){stop17?.();observer.disconnect();detach.disconnect()}});
+ const detach=new MutationObserver(()=>{if(!shot.isConnected||host.hidden){stop17?.();stopSet?.();observer.disconnect();detach.disconnect()}});
  detach.observe(host,{childList:true,attributes:true,attributeFilter:['hidden']});
  if(host.id==='transcript')detach.observe($('scope'),{childList:true});fit();
  if(inScene)return;
@@ -140,6 +148,9 @@ function witness10(j,step,done,actions){
 }
 function sceneKeys10(e){
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;
+ if(e.target?.classList?.contains('rewind18')&&['Enter',' '].includes(e.key)){
+  e.preventDefault();e.stopImmediatePropagation();e.target.click();return
+ }
  const box=document.querySelector('.stage10 .answers10');
  if(!box||!box.getClientRects().length)return;
  const btns=[...box.querySelectorAll('button')],k=e.key.toLowerCase();

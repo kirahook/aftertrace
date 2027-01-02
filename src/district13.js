@@ -283,6 +283,89 @@ function buildDistrict13(id,deep){
      for(let j of [-1,1])for(let k of [-1,1])cyl(dark,4*s+j*.41,.3,-18+k*.83,.081,.66,.081)
    }
  }
+ // A complete near, middle and far set for the field and the Old Line.
+ if(!deep){
+  scene.background=new T.Color(sky);
+  const masonry=painted(new T.Color(steel).lerp(new T.Color(sky),.17).getHex(),2);
+  const paving=painted(wet?0x303f50:id===6?0x634e3e:0x59605a,2);
+  for(let row=0;row<3;row++)for(let k=-10;k<=10;k++){
+   const v=hash(id*171+row*53+k*7),x=k*6.2+row*2,z=-30-row*15-v*4,y=7+v*23;
+   box(row===2?iron:masonry,x,y/2-3,z,5.4,y,5.3);
+   box(steel,x,y-3,z,4,.56,3.5);
+   if(row>1)continue;
+   for(let a=-1;a<=1;a++)for(let f=0;f<y-3;f+=2.35){
+    const lit=hash(x*31+a*9+f*11)>.73;
+    box(lit?lamp(warm):dark,x+a*1.57,f,z+2.69,1.08,.64,.11)
+   }
+   if(v>.42)cyl(iron,x,y-1,z,.09,5,.09)
+  }
+  box(steel,0,-.32,-23,82,.51,5);
+  for(let k=-5;k<=5;k++){
+   const x=k*6.32;
+   if(rail||id===0||id===3||id===5)railCar(x,rail?-1.15:0,rail?-11:-22,k+5);
+   else panelWall(x,0,-22,k+5);
+   if(k%2===0){girder(x,0,-19,7.4);box(iron,x,6.24,-19,12.75,.26,.36)}
+  }
+  if(!rail){
+   box(dark,0,-.14,-13,44,.215,32);
+   for(let a=-9;a<=9;a++)for(let j=0;j<12;j++){
+    const x=a*2.12,z=.4-j*2.12;
+    box((a+j)%5?paving:frame,x,-.068,z,2.102,.121,2.102)
+   }
+   for(const side of [-1,1]){
+    for(let k=0;k<4;k++){
+     const z=-5.6-k*4.27,x=side*(7.4+k*1.45);
+     girder(x,0,z,7.1,.92);
+     localBay=new T.Matrix4().makeRotationY(-side*PI/2).setPosition(x+side*1.05,0,z);
+     panelWall(0,0,0,k);localBay=null;
+     if(green){plant(x-side*.84,0,z,2.15,k);vines(x,6.3,z,3.7)}
+     box(iron,0,6.5,z,Math.abs(x)*2,.29,.38);
+     box(lamp(warm),x*.6,6.28,z,2.56,.062,.079);
+     if(k%2)lantern(x*.68,0,z,lit)
+    }
+    for(let j=0;j<15;j++){
+     box(iron,side*2.6,.005,-2-j*1.45,.099,.024,1.37);
+     box(lamp(j%4?warm:activeColor),side*2.73,.009,-2-j*1.45,.024,.022,.76)
+    }
+   }
+   box(sign(regionName+'  /  '+pad(id+1),warm),0,4.37,-13.3,5,1.16,.27);
+   for(const side of [-1,1])cyl(iron,side*1.54,5.47,-13.3,.04,2.07,.04);
+   if(id===0||id===4)arch(0,0,-17,5.3,2.76,id===0);
+   if(id===5)for(let side of [-1,1]){
+    box(shell,side*3.71,1.62,-15,1.09,2.85,.46);
+    for(const angle of [0,PI/2])box(lamp(0xfa4743),side*3.71,2.12,-14.73,.68,.18,.08,0,0,angle)
+   }
+   if(id===3)for(let side of [-1,1]){
+    for(let n=0;n<4;n++)cyl(iron,side*(3.5+n*.27),2.6,-17,.19,4.1+n*.52,.19);
+    ring(brass,side*3.86,2.44,-16.66,.82,.13);
+    tube([[side*4,5,-17],[side*2,3.88,-17],[0,4.37,-17]],.037,iron)
+   }
+   if(id===3||id===5)for(let k=-2;k<=2;k++)seat(k*3,0,-16);
+   if(wet)for(let k=0;k<6;k++){
+    const l=keep(new T.PointLight(k%2?0xff4a58:0x49ccef,6,6));
+    l.position.set((k%2?1:-1)*3.74,1.15,-5-Math.floor(k/2)*5);scene.add(l)
+   }
+  }else{
+   // A loaded train needs a continuous bed and piers across the channel.
+   box(shell,0,-1.42,-11,86,.51,3.48);
+   for(const side of [-1,1])box(iron,0,-1.15,-11+side*.73,86,.12,.23);
+   for(let n=-7;n<=7;n++){
+    box(masonry,n*5,-4,-11,1.35,5.2,2.35);
+    box(iron,n*5,-1.98,-11,3.82,.69,2.87);
+    if(id===8||id===10){plant(n*5,-1.19,-9.51,1.5,n);vines(n*5,-1.28,-9.31,2.33)}
+    if(id===9)for(let k=0;k<4;k++)cyl(brass,n*5+k*.32,-3.28,-9.5,.17,3.85,.17);
+    if(id===11)wheel(n*5,-3.42,-9.28,1.23,12,true)
+   }
+   box(masonry,0,-6.39,-8,96,.34,41);
+   for(let k=-7;k<=7;k++){
+    const x=k*4.35;
+    box(shell,x,-3.64,-5.6,.89,8,.87);
+    box(lamp(k%3?warm:activeColor),x,-1.57,-5.12,.43,.13,.11);
+    box(steel,x,5.61,-6,4.38,.27,.38);
+    if(green)vines(x,5.6,-5.8,4,9)
+   }
+  }
+ }
  if(!deep&&!rail){
    const [horizon,eye]=stageLens[id];
    const p=(u,v)=>[(u-.5)*1.77778*eye/(v-horizon),-eye*.86/(v-horizon)];
@@ -638,7 +721,7 @@ function buildDistrict13(id,deep){
  }
  const air17=deep?field17({T,id,scene,camera,main,floor,leafMat,drops,keep,hash,wet,green,warm,sky,glow}):null;
  let last=-5;
- const look17=new T.Vector3();
+ const look17=new T.Vector3(),overview18=new T.OrthographicCamera(-1,1,1,-1,.1,120);
  function reflect17(r,t){
    if(t>=last&&t-last<1/20)return;
    last=t;mirror.copy(camera);mirror.position.y*=-1;
@@ -701,7 +784,13 @@ function buildDistrict13(id,deep){
      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
    }
    spin.forEach((o,j)=>o.rotation.z=(state.fx?t:0)*(j%2?.21:-.18));
-   if(deep)air17.draw(r,t);else r.render(scene,camera)
+   if(deep)air17.draw(r,t);
+   else if(!rail&&high()){
+    const k=cam.h*.115,ox=cam.l+cam.w*.5,oy=cam.t+cam.h*.54;
+    const v=overview18;
+    v.left=-ox/k;v.right=(W-ox)/k;v.top=oy/k;v.bottom=(oy-H)/k;
+    v.position.set(0,21,10);v.lookAt(0,0,-8.2);v.updateProjectionMatrix();r.render(scene,v)
+   }else r.render(scene,camera)
  }
  return {scene,camera,render,cinema17,dispose(){for(const a of trash)a.dispose();trash.clear()},batches:batches.size}
 }
@@ -710,7 +799,7 @@ function clear13(){
  place13?.dispose();place13=null;placeKey13='';stamp13=-9
 }
 function scenery13(t,id){
- if(!rig||id<7&&high())return;
+ if(!rig)return;
  try{
   if(!baseRenderer13){
     baseRenderer13=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
